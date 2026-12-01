@@ -1,0 +1,222 @@
+[
+ {
+  "t": "english",
+  "p": "BBC Learning English",
+  "n": "Easy English",
+  "u": "https://www.bbc.com/learningenglish/english/easy_course",
+  "f": 1,
+  "pc": 0,
+  "l": "en",
+  "lv": "b",
+  "note": ""
+ },
+ {
+  "t": "english",
+  "p": "USA Learns",
+  "n": "English Courses (1st, English 1 Plus, 2nd)",
+  "u": "https://www.usalearns.org/free-online-english-courses",
+  "f": 1,
+  "pc": 0,
+  "l": "en",
+  "lv": "b",
+  "note": ""
+ },
+ {
+  "t": "english",
+  "p": "Saylor",
+  "n": "ESL001: Elementary English (A2)",
+  "u": "https://learn.saylor.org/course/esl001",
+  "f": 1,
+  "pc": 0,
+  "l": "en",
+  "lv": "b",
+  "note": ""
+ },
+ {
+  "t": "english",
+  "p": "Alison",
+  "n": "Beginner Level English 1 - Foundations",
+  "u": "https://alison.com/course/beginner-level-english-1-foundations",
+  "f": 1,
+  "pc": 0,
+  "l": "en",
+  "lv": "b",
+  "note": "الشهادة مدفوعة"
+ },
+ {
+  "t": "english",
+  "p": "VOA Learning English",
+  "n": "Let's Learn English Level 1",
+  "u": "https://learningenglish.voanews.com/p/5644.html",
+  "f": 1,
+  "pc": 0,
+  "l": "en",
+  "lv": "b",
+  "note": ""
+ },
+ {
+  "t": "mkt",
+  "p": "HubSpot Academy",
+  "n": "Digital Marketing",
+  "u": "https://academy.hubspot.com/courses/digital-marketing",
+  "f": 1,
+  "pc": 0,
+  "l": "en",
+  "lv": "b",
+  "note": ""
+ },
+ {
+  "t": "mkt",
+  "p": "Google Skillshop",
+  "n": "Google Ads",
+  "u": "https://skillshop.withgoogle.com/googleads/?locale=en",
+  "f": 1,
+  "pc": 0,
+  "l": "en",
+  "lv": "b",
+  "note": ""
+ },
+ {
+  "t": "mkt",
+  "p": "Semrush Academy",
+  "n": "Influencer Marketing Campaigns for Beginners",
+  "u": "https://www.semrush.com/academy/courses/influencer-marketing-campaigns-for-beginners/",
+  "f": 1,
+  "pc": 0,
+  "l": "en",
+  "lv": "b",
+  "note": ""
+ },
+ {
+  "t": "mkt",
+  "p": "HP LIFE",
+  "n": "Your Target Audience",
+  "u": "https://www.life-global.org/course/27-your-target-audience",
+  "f": 1,
+  "pc": 0,
+  "l": "en",
+  "lv": "b",
+  "note": ""
+ },
+ {
+  "t": "mkt",
+  "p": "Santa Clara University MOBI",
+  "n": "Sales & Marketing",
+  "u": "https://www.scu.edu/mobi/business-courses/sales-and-marketing-course/",
+  "f": 1,
+  "pc": 0,
+  "l": "en",
+  "lv": "b",
+  "note": ""
+ },
+ {
+  "t": "data",
+  "p": "Microsoft Learn",
+  "n": "Prepare data for analysis with Power BI",
+  "u": "https://learn.microsoft.com/en-us/training/paths/prepare-data-power-bi/",
+  "f": 1,
+  "pc": 0,
+  "l": "en",
+  "lv": "b",
+  "note": "امتحان الشهادة منفصل"
+ },
+ {
+  "t": "data",
+  "p": "IBM SkillsBuild",
+  "n": "Data Analysis with Python",
+  "u": "https://skillsbuild.skillsnetwork.site/courses/course-v1:CognitiveClass+DA0101EN+v1",
+  "f": 1,
+  "pc": 0,
+  "l": "en",
+  "lv": "b",
+  "note": ""
+ },
+ {
+  "t": "data",
+  "p": "Kaggle",
+  "n": "Kaggle Learn (Python, Pandas, SQL, Visualization)",
+  "u": "https://www.kaggle.com/learn",
+  "f": 1,
+  "pc": 0,
+  "l": "en",
+  "lv": "b",
+  "note": ""
+ },
+ {
+  "t": "data",
+  "p": "OpenLearn",
+  "n": "Data analysis: visualisations in Excel",
+  "u": "https://www.open.edu/openlearn/science-maths-technology/data-analysis-visualisations-excel",
+  "f": 1,
+  "pc": 0,
+  "l": "en",
+  "lv": "b",
+  "note": ""
+ },
+ {
+  "t": "data",
+  "p": "Cisco Networking Academy",
+  "n": "Introduction to Data Science",
+  "u": "https://www.netacad.com/courses/introduction-data-science",
+  "f": 1,
+  "pc": 0,
+  "l": "en",
+  "lv": "b",
+  "note": ""
+ },
+ {
+  "t": "biz",
+  "p": "HP LIFE",
+  "n": "Strategic Planning in the AI Age",
+  "u": "https://www.life-global.org/course/447-strategic-planning-in-the-ai-age",
+  "f": 1,
+  "pc": 0,
+  "l": "en",
+  "lv": "b",
+  "note": ""
+ },
+ {
+  "t": "biz",
+  "p": "Saylor",
+  "n": "BUS101: Introduction to Business",
+  "u": "https://learn.saylor.org/course/bus101",
+  "f": 1,
+  "pc": 0,
+  "l": "en",
+  "lv": "b",
+  "note": ""
+ },
+ {
+  "t": "biz",
+  "p": "Alison",
+  "n": "Introduction to Business Management",
+  "u": "https://alison.com/course/introduction-to-business-management",
+  "f": 1,
+  "pc": 0,
+  "l": "en",
+  "lv": "b",
+  "note": "الشهادة مدفوعة"
+ },
+ {
+  "t": "biz",
+  "p": "Santa Clara University MOBI",
+  "n": "Starting a Business",
+  "u": "https://www.scu.edu/mobi/business-courses/starting-a-business/",
+  "f": 1,
+  "pc": 0,
+  "l": "en",
+  "lv": "b",
+  "note": ""
+ },
+ {
+  "t": "biz",
+  "p": "OpenLearn",
+  "n": "Introduction to business agility",
+  "u": "https://www.open.edu/openlearn/money-business/introduction-business-agility",
+  "f": 1,
+  "pc": 0,
+  "l": "en",
+  "lv": "b",
+  "note": ""
+ }
+]
