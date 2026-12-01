@@ -3,7 +3,10 @@ const http=require('node:http'),fs=require('node:fs'),path=require('node:path'),
 const {DatabaseSync}=require('node:sqlite');
 try{for(const l of fs.readFileSync(path.join(__dirname,'.env'),'utf8').split('\n')){const m=/^\s*([A-Z_]+)\s*=\s*(.*?)\s*$/.exec(l);if(m&&!(m[1] in process.env))process.env[m[1]]=m[2]}}catch{}
 const E=process.env,PORT=+E.PORT||3000,TRACKS=['prog','english','mkt','data','biz','mech'];
-const db=new DatabaseSync(E.DB_FILE||path.join(__dirname,'mehara.db'));
+const DBF=E.DB_FILE||path.join(__dirname,'mehara.db');
+const BK=require('./backup.js');let backupOk=true;
+if(BK.enabled()){try{require('node:child_process').execFileSync(process.execPath,[path.join(__dirname,'backup.js'),'restore'],{stdio:'inherit',timeout:60000})}catch{backupOk=false;console.error('[backup] restore failed, saving disabled so the old snapshot is not overwritten')}}
+const db=new DatabaseSync(DBF);
 db.exec(`CREATE TABLE IF NOT EXISTS users(id INTEGER PRIMARY KEY,name TEXT,email TEXT UNIQUE,hash TEXT,salt TEXT,domain TEXT DEFAULT 'both',created INTEGER);
 CREATE TABLE IF NOT EXISTS sessions(th TEXT PRIMARY KEY,uid INTEGER,exp INTEGER);
 CREATE TABLE IF NOT EXISTS results(id INTEGER PRIMARY KEY,uid INTEGER,kind TEXT,data TEXT,created INTEGER);
@@ -106,3 +109,5 @@ http.createServer(async(req,res)=>{try{
  if(path.dirname(full)!==__dirname||!MIME[path.extname(full)]||(path.extname(full)==='.js'&&path.basename(full)!=='app.js')||!fs.existsSync(full))return send(res,404,'Not found',{'Content-Type':'text/plain'});
  send(res,200,fs.readFileSync(full),{'Content-Type':MIME[path.extname(full)],'Cache-Control':'no-cache'});
 }catch(e){const s=e instanceof HE?e.s:500;if(s===500)console.error(e);const h={'Content-Type':'application/json'};const sc=res.getHeader&&res.getHeader('Set-Cookie');send(res,s,JSON.stringify({error:e instanceof HE?e.message:'server'}),h)}}).listen(PORT,()=>console.log(`Mehara on http://localhost:${PORT}  AI: ${provider()||'OFF (set ANTHROPIC_API_KEY or GEMINI_API_KEY)'}`));
+const BKR=backupOk?BK.start(db,DBF):{flush:async()=>{}};
+for(const sg of['SIGTERM','SIGINT'])process.on(sg,()=>{BKR.flush().finally(()=>process.exit(0))});
