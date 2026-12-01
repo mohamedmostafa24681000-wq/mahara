@@ -1,0 +1,326 @@
+const S=(k,v)=>{try{if(v===undefined)return JSON.parse(localStorage.getItem(k));localStorage.setItem(k,JSON.stringify(v))}catch(e){return null}};
+let L=S('mh_l')??0, TH=S('mh_t')||(matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light');
+const P=document.body.dataset.p, T=x=>Array.isArray(x)?x[L]:x, num=n=>n.toLocaleString(L?'en-US':'ar-EG');
+const date=d=>new Date(d).toLocaleDateString(L?'en-GB':'ar-EG',{day:'numeric',month:'short',year:'numeric'});
+async function api(u,m='GET',b){const r=await fetch('/api/'+u,{method:m,headers:{'Content-Type':'application/json'},body:b?JSON.stringify(b):undefined});const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(j.error||'server');return j}
+let ME=null,HIST=[],qz={i:0,a:[]},res=null,fm={mode:'login',domain:'both',err:''};
+const U={home:['الرئيسية','Home'],adv:['ساعدني أختار','Help me choose'],acc:['حسابي','My account'],login:['دخول / تسجيل','Log in / Sign up'],
+tag:['منصة تربط التعليم الفني بسوق العمل','Connecting technical education to the job market'],
+h1:['مِهارة.. اعرف تخصصك، وابدأ أول تدريب حقيقي','Mehara: find your track and land your first real internship'],
+lead:['مش عارف تدرس إيه أو تشتغل في إيه؟ جاوب أسئلة بسيطة ونرشحلك التخصصات المناسبة، وبعدها شوف المهارات المطلوبة والفرص المتاحة.','Not sure what to study or work in? Answer a few questions and we recommend fitting tracks, then see the skills and openings that match.'],
+go1:['ابدأ دلوقتي','Get started'],go2:['سجّل دخولك','Log in'],
+prob:['المشكلة اللي بنحلها','The problem we solve'],
+p1:['صعوبة الوصول لفرص تدريب مناسبة','Hard to reach suitable internships'],p1d:['الطالب مش عارف الشركات اللي بتقبل متدربين، ولا الشروط، ولا هل الفرصة لسه متاحة.','Students don\'t know which companies take trainees, the conditions, or whether a spot is still open.'],
+p2:['اختيار المسار من غير معرفة المهارات المطلوبة','Choosing a path without knowing required skills'],p2d:['الكورس أو المسار بيتختار من غير معلومات كافية عن اللي الشركات بتطلبه فعلاً.','Courses and paths are chosen without enough info on what companies actually ask for.'],
+src:['بحسب تقارير منظمة العمل الدولية (2024) ومؤسسة التدريب الأوروبية (2025).','Based on ILO (2024) and European Training Foundation (2025) reports.'],
+how:['إزاي المنصة بتشتغل','How it works'],
+s1:['سجّل حسابك','Create an account'],s1d:['بياناتك ونتايجك بتتحفظ على حسابك.','Your data and results are saved to your account.'],
+s2:['جاوب الأسئلة','Answer the questions'],s2d:['أسئلة عن ميولك ومستواك.','Questions about your interests and level.'],
+s3:['استلم ترشيحك','Get your recommendation'],s3d:['2-3 تخصصات مع السبب والشغل والمهارات.','2-3 tracks with reasons, jobs and skills.'],
+s4:['كمّل رحلتك','Continue your journey'],s4d:['فرص، كورسات، امتحان وانترفيو (المراحل الجاية).','Internships, courses, exams and interviews (coming phases).'],
+name:['الاسم','Name'],email:['الإيميل','Email'],pw:['كلمة السر (8 حروف على الأقل)','Password (min 8 chars)'],
+reg:['إنشاء حساب','Create account'],lg:['تسجيل الدخول','Log in'],lout:['تسجيل خروج','Log out'],
+dom:['مجالك','Your field'],voc:['التعليم الفني','Technical education'],tech:['تقنية وبرمجة','Tech & programming'],both:['الاتنين','Both'],
+e_exists:['الإيميل ده مسجل قبل كده.','This email is already registered.'],e_invalid:['راجع البيانات: إيميل صحيح وكلمة سر 8 حروف أو أكتر.','Check your details: valid email and a password of 8+ characters.'],e_creds:['الإيميل أو كلمة السر غلط.','Wrong email or password.'],e_rate:['محاولات كتير، جرب بعد شوية.','Too many attempts, try again later.'],e_server:['حصل خطأ، حاول تاني.','Something went wrong, try again.'],e_auth:['سجّل دخولك الأول.','Please log in first.'],
+q:['سؤال','Question'],next:['التالي','Next'],res:['ترشيحاتك','Your recommendations'],match:['توافق','match'],because:['لأنك اخترت:','Because you chose:'],jobs:['الشغل المتاح','Jobs'],skills:['المهارات','Skills'],
+again:['أعد الاختبار','Retake'],saved:['اتحفظت على حسابك ✓','Saved to your account ✓'],soon:['الفرص والكورسات: المرحلة الجاية','Internships & courses: next phase'],
+hist:['سجل نتايجك','Your history'],none:['لسه مفيش نتايج. جرب "ساعدني أختار".','No results yet. Try "Help me choose".'],hello:['أهلاً','Hello'],
+note:['* ترشيح مبني على قواعد بسيطة، مش اختبار ميول معتمد.','* Based on simple rules, not a certified aptitude test.'],
+foot:['© 2026 مِهارة','© 2026 Mehara'],change:['غيّر مجالك','Change field']};
+const TR={prog:['برمجة','Programming'],english:['اللغة الإنجليزية','English'],mkt:['تسويق رقمي','Digital Marketing'],data:['تحليل البيانات','Data Analysis'],biz:['إدارة الأعمال','Business Management'],mech:['ميكاترونكس','Mechatronics']};
+const DOM={voc:['mech'],tech:['prog','english','mkt','data','biz']};
+const INFO={
+prog:{j:['Front-end، Back-end، Full-Stack','Front-end, Back-end, Full-Stack developer'],k:'HTML/CSS, JavaScript, Git, REST APIs'},
+english:{j:['خدمة عملاء، دعم فني بالإنجليزي، مساعد إداري','Customer support, English-language tech support, admin assistant'],k:'Speaking, Writing emails, Listening, Business English'},
+mkt:{j:['مسوق رقمي، سوشيال ميديا، SEO، إعلانات','Digital marketer, social media, SEO, ads'],k:'SEO, Social media, Google Ads, Analytics'},
+data:{j:['محلل بيانات، محلل BI','Data analyst, BI analyst'],k:'Excel, SQL, Python, Power BI'},
+biz:{j:['مساعد إدارة، تخطيط، عمليات، استشارات junior','Management assistant, planning, operations, junior consulting'],k:'Planning, Budgeting, Communication, KPIs'},
+mech:{j:['فني ميكاترونكس، صيانة خطوط إنتاج، مشغل PLC','Mechatronics tech, production-line maintenance, PLC operator'],k:'PLC, Hydraulics, Sensors, OSHA'}};
+const V=['mech'],TE=['prog','english','mkt','data','biz'];
+const w=(ts,n)=>Object.fromEntries(ts.map(t=>[t,n]));
+const QS=[
+{q:['بتحب تعمل إيه في وقت فراغك؟','What do you enjoy in your free time?'],o:[
+ [['أفك الأجهزة وأصلحها','Take devices apart and fix them'],{mech:2}],
+ [['أبني مواقع أو تطبيقات أو ألعاب','Build websites, apps or games'],{prog:2}],
+ [['أصمم بوستات وأتابع الترندات','Make posts and follow trends'],{mkt:2}],
+ [['أحلل أرقام وأدور على أنماط','Analyze numbers and find patterns'],{data:2}],
+ [['أتفرج وأقرا بالإنجليزي وأتكلم مع ناس','Watch and read English and talk to people'],{english:2}],
+ [['أنظم وأخطط مشاريع','Organize and plan projects'],{biz:2}]]},
+{q:['تحب شغلك يبقى فين؟','Where do you want to work?'],o:[
+ [['في ورشة أو مصنع','In a workshop or factory'],{mech:2}],
+ [['قدام الكمبيوتر بكود أو بيانات','At a computer with code or data'],{prog:2,data:2}],
+ [['مع عملاء وناس','With clients and people'],{english:2,mkt:1,biz:1}],
+ [['مكتب وإدارة','Office and management'],{biz:2,mkt:1}]]},
+{q:['إيه اللي بيشدك أكتر؟','What excites you most?'],o:[
+ [['ماكينات وحاجات بتتحرك وتنتج','Machines and things that move and produce'],{mech:2}],
+ [['مواقع وتطبيقات بيلمسها المستخدم','Apps and sites users touch'],{prog:2}],
+ [['حملات توصل لناس كتير','Campaigns that reach many people'],{mkt:2}],
+ [['أرقام تطلع منها قرارات','Numbers that drive decisions'],{data:2}],
+ [['التواصل مع العالم بلغة تانية','Communicating in another language'],{english:2}],
+ [['تشغيل فريق أو شركة','Running a team or a company'],{biz:2}]]},
+{q:['مستواك في الرياضة؟','How comfortable are you with math?'],o:[
+ [['قوي','Strong'],{data:2,prog:1,mech:1}],
+ [['متوسط','Average'],{prog:1,biz:1,mkt:1,mech:1}],
+ [['مش أقوى حاجة','Not my strength'],{english:2,mkt:1,biz:1}]]},
+{q:['لما تقابل مشكلة؟','When you face a problem?'],o:[
+ [['أفككها خطوة خطوة','Break it down step by step'],{mech:2,prog:1,data:1}],
+ [['أجرب أفكار مبتكرة بسرعة','Try creative ideas fast'],{mkt:2,prog:1}],
+ [['أبحث وأقيس وأتأكد','Research, measure and verify'],{data:2,biz:1}],
+ [['أرتب الأولويات وأوزع الشغل','Prioritize and delegate'],{biz:2}]]},
+{q:['خبرتك الحالية؟','Your current experience?'],o:[
+ [['كهرباء أو صيانة أو ورش','Electrical, workshop or maintenance'],{mech:2}],
+ [['برمجة بسيطة','Some programming'],{prog:2,data:1}],
+ [['سوشيال ميديا أو محتوى','Social media or content'],{mkt:2}],
+ [['إكسل وأرقام','Excel and numbers'],{data:2,biz:1}],
+ [['شغل مع عملاء أو إدارة','Customer work or management'],{biz:2,english:1}],
+ [['لسه مفيش','None yet'],{}]]},
+{q:['إنجليزيك؟','Your English?'],o:[
+ [['كويس','Good'],{prog:1,data:1,mkt:1,biz:1}],
+ [['متوسط','Okay'],{mech:1,english:1}],
+ [['ضعيف','Weak'],{english:2}]]},
+{q:['بتحب تشتغل إزاي؟','How do you like to work?'],o:[
+ [['لوحدي بتركيز عميق','Alone, deep focus'],{data:2,prog:2}],
+ [['مع فريق على منتج أو حملة','In a team on a product or campaign'],{mkt:2,biz:1,prog:1}],
+ [['مع ناس وعملاء طول اليوم','With people and clients all day'],{english:2,biz:1,mkt:1}],
+ [['مع فرق ميدانية','With field teams'],{mech:2}]]}];
+const dom=()=>[...V,...TE];
+function calc(){const ts=dom(),sc={},why={};ts.forEach(t=>{sc[t]=0;why[t]=[]});let mx={};ts.forEach(t=>mx[t]=0);
+ QS.forEach((q,i)=>{ts.forEach(t=>{mx[t]+=Math.max(...q.o.map(o=>o[1][t]||0))});const o=q.o[qz.a[i]];ts.forEach(t=>{const v=o[1][t]||0;if(v){sc[t]+=v;why[t].push([v,o[0]])}})});
+ return ts.map(t=>({t,pc:mx[t]?Math.round(sc[t]/mx[t]*100):0,why:why[t].sort((a,b)=>b[0]-a[0]).slice(0,2).map(x=>x[1])})).sort((a,b)=>b.pc-a.pc).slice(0,3)}
+async function submitAdv(){res=calc();R();try{await api('advisor','POST',{answers:qz.a,recs:res.map(r=>({t:r.t,pc:r.pc}))});toast(T(U.saved));await load()}catch(e){toast(T(U['e_'+e.message])||e.message)}}
+function pick(i){qz.a[qz.i]=i;qz.i++;qz.i>=QS.length?submitAdv():R()}
+function again(){qz={i:0,a:[]};res=null;R()}
+let CAT={companies:[],courses:[],opps:[],ai:false},ENR=[];
+async function load(){try{const j=await api('me');ME=j.user;HIST=j.results;ENR=j.enroll||[];APPS=j.apps||[]}catch(e){ME=null}try{CAT=await api('catalog')}catch(e){}}
+async function auth(ev){ev.preventDefault();const f=new FormData(ev.target);fm.err='';try{const b={email:f.get('email'),password:f.get('pw')};if(fm.mode==='reg'){b.name=f.get('name');b.domain=fm.domain}const j=await api(fm.mode==='reg'?'register':'login','POST',b);ME=j.user;location.href=new URLSearchParams(location.search).get('next')||'advisor.html'}catch(e){fm.err=T(U['e_'+e.message])||e.message;R()}}
+async function out(){await api('logout','POST',{});ME=null;location.href='index.html'}
+async function setDom(d){try{const j=await api('profile','PUT',{domain:d});ME=j.user;R()}catch(e){}}
+function toast(t){const e=document.createElement('div');e.className='toast';e.textContent=t;document.body.appendChild(e);setTimeout(()=>e.remove(),2200)}
+const nav=[['index','home'],['advisor','adv'],['internships','int'],['companies','cmp'],['courses','crs'],['exam','exm'],['interview','itv'],['tutor','tut'],['account','acc']];
+const head=()=>`<header><div class="w hd"><a class="logo" href="index.html"><i>م</i><span>${L?'Mehara':'مِهارة'}</span></a><nav id="nv">${nav.map(n=>`<a href="${n[0]}.html" class="${n[0]===P?'on':''}">${T(U[n[1]])}</a>`).join('')}${ME&&ME.role==='admin'?`<a href="admin.html" class="${P==='admin'?'on':''}">${T(U.adm)}</a>`:''}${ME?'':`<a href="auth.html" class="${P==='auth'?'on':''}">${T(U.login)}</a>`}</nav><div class="tools"><button class="ic" onclick="L=1-L;S('mh_l',L);R()">${L?'ع':'EN'}</button><button class="ic" onclick="TT(event)">${TH==='dark'?'☀':'☾'}</button><button class="ic bg2" aria-label="menu" onclick="document.getElementById('nv').classList.toggle('open')">☰</button></div></div></header>`;
+const foot=()=>`<footer><div class="w ft"><span>${T(U.foot)}</span><a href="legal.html">${T(U.legal)}</a></div></footer>`;
+const chips=(arr,cur,fn)=>`<div class="row">${arr.map(k=>`<button class="chip ${cur===k?'on':''}" type="button" onclick="${fn}('${k}')">${T(U[k])}</button>`).join('')}</div>`;
+const recCard=r=>`<div class="card"><div class="row" style="justify-content:space-between"><h3>${T(TR[r.t])}</h3><span class="badge free">${num(r.pc)}% ${T(U.match)}</span></div><div class="bar"><i style="width:${r.pc}%"></i></div>${r.why&&r.why.length?`<div class="mut"><b>${T(U.because)}</b> ${r.why.map(T).join(' • ')}</div>`:''}<div class="mut"><b>${T(U.jobs)}:</b> ${T(INFO[r.t].j)}</div><div class="mut"><b>${T(U.skills)}:</b> ${INFO[r.t].k}</div><div class="row mt"><a class="btn" href="internships.html?t=${r.t}">${T(U.int)}</a><a class="btn" href="courses.html?t=${r.t}">${T(U.crs)}</a></div></div>`;
+function R(){document.documentElement.lang=L?'en':'ar';document.documentElement.dir=L?'ltr':'rtl';document.documentElement.dataset.theme=TH;document.title=L?'Mehara':'مِهارة';let b='';
+if(P==='index'){const s=n=>`<div class="card"><div class="n">${n}</div><h3>${T(U['s'+n])}</h3><div class="mut">${T(U['s'+n+'d'])}</div></div>`;const kw=['React','Python','Flutter','Docker','SQL','PLC','CNC','Linux','Git','AWS','EV','OSHA'];
+ const stat=(n,l)=>`<div class="card stat"><b class="big" data-c="${n}">0</b><div class="mut">${T(l)}</div></div>`;
+ b=`<section class="hero"><div class="w hg"><div><span class="tag">${T(U.tag)}</span><h1>${T(U.h1a)} <em>${T(U.h1b)}</em></h1><p>${T(U.lead)}</p><div class="row"><a class="btn pri" href="${ME?'advisor.html':'auth.html?mode=reg'}">${T(U.go1)}</a><a class="btn" href="internships.html">${T(U.int)}</a></div><div class="tw"><b id="tw"></b><span class="caret"></span></div></div><div class="hv"><div class="card"><div class="row" style="justify-content:space-between"><h3>${T(TR.data)}</h3><span class="badge free">92% ${T(U.match)}</span></div><div class="bar"><i style="width:92%"></i></div><div class="mut">Excel • SQL • Power BI</div></div><div class="card"><div class="row"><span class="badge free">${T(U.open)}</span><span class="badge">${T(TR.mkt)}</span></div><h3>${T(U.demo_i)}</h3><div class="stp"><b class="d"></b><b class="d"></b><b></b><b></b></div></div><div class="card"><div class="row"><div class="av">AI</div><div class="mut">${T(U.demo_ai)}</div></div></div></div></div></section><section style="padding-top:8px"><div class="w"><div class="g">${stat(CAT.opps.filter(isOpen).length,U.st_o)}${stat(CAT.companies.length,U.cmp)}${stat(CAT.courses.length,U.crs)}${stat(Object.keys(TR).length,U.st_t)}</div></div></section><section><div class="w"><h2>${T(U.prob)}</h2><p class="mut" style="margin-bottom:20px">${T(U.src)}</p><div class="g"><div class="card"><h3>${T(U.p1)}</h3><div class="mut">${T(U.p1d)}</div></div><div class="card"><h3>${T(U.p2)}</h3><div class="mut">${T(U.p2d)}</div></div></div></div></section><section><div class="w"><h2 style="margin-bottom:20px">${T(U.how)}</h2><div class="g">${[1,2,3,4].map(s).join('')}</div></div></section><section><div class="w"><h2 style="margin-bottom:20px">${T(U.track)}</h2><div class="g">${Object.keys(TR).map((k,j)=>`<a class="card" href="internships.html?t=${k}"><div class="n">${j+1}</div><h3>${T(TR[k])}</h3><div class="mut">${T(INFO[k].j)}</div></a>`).join('')}</div></div></section><section><div class="w"><div class="card cta"><h2>${T(U.cta_h)}</h2><p class="mut">${T(U.cta_p)}</p><a class="btn pri" href="${ME?'advisor.html':'auth.html?mode=reg'}">${T(U.go1)}</a></div></div></section>`}
+if(P==='auth'){const reg=fm.mode==='reg'||new URLSearchParams(location.search).get('mode')==='reg'&&!fm.touched;if(reg)fm.mode='reg';
+ b=`<section><div class="w narrow"><h1>${T(U.login)}</h1><div class="row f"><button type="button" class="chip ${fm.mode==='login'?'on':''}" onclick="setMode('login')">${T(U.lg)}</button><button type="button" class="chip ${fm.mode==='reg'?'on':''}" onclick="setMode('reg')">${T(U.reg)}</button></div><form class="card" onsubmit="auth(event)">${fm.mode==='reg'?`<label>${T(U.name)}<input name="name" required minlength="2" maxlength="60"></label>`:''}<label>${T(U.email)}<input name="email" type="email" required></label><label>${T(U.pw)}<input name="pw" type="password" required minlength="8"></label>${fm.err?`<div class="err">${fm.err}</div>`:''}<button class="pri" type="submit">${T(U[fm.mode==='reg'?'reg':'lg'])}</button></form></div></section>`}
+if(P==='advisor'){if(ME===null)b=`<section><div class="w narrow"><div class="card"><h2>${T(U.e_auth)}</h2><a class="btn pri" href="auth.html?next=advisor.html">${T(U.login)}</a></div></div></section>`;
+ else if(!res){const q=QS[qz.i];b=`<section><div class="w narrow"><b>${T(U.q)} ${num(qz.i+1)}/${num(QS.length)}</b><div class="bar" style="margin:12px 0"><i style="width:${qz.i/QS.length*100}%"></i></div><div class="card"><h2>${T(q.q)}</h2>${q.o.map((o,i)=>`<button class="opt" onclick="pick(${i})">${T(o[0])}</button>`).join('')}</div></div></section>`}
+ else b=`<section><div class="w"><h1>${T(U.res)}</h1><br><div class="g">${res.map(recCard).join('')}</div><p class="demo" style="margin:16px 0">${T(U.note)}</p><button onclick="again()">${T(U.again)}</button></div></section>`}
+if(P==='account'){if(ME===null)b=`<section><div class="w narrow"><div class="card"><h2>${T(U.e_auth)}</h2><a class="btn pri" href="auth.html?next=account.html">${T(U.login)}</a></div></div></section>`;
+ else{const last=HIST.find(r=>r.kind==='advisor');b=`<section><div class="w"><h1>${T(U.hello)} ${ME.name.replace(/[<>&"]/g,'')} 👋</h1><div class="card" style="margin:16px 0"><div class="mut">${ME.email.replace(/[<>&"]/g,'')}</div><form class="row" onsubmit="chPw(event)"><input name="o" type="password" required placeholder="${T(U.old_pw)}" style="max-width:210px"><input name="n" type="password" required minlength="8" placeholder="${T(U.new_pw)}" style="max-width:210px"><button>${T(U.chg_pw)}</button></form><div class="row"><a class="btn pri" href="advisor.html">${T(U.adv)}</a><button onclick="out()">${T(U.lout)}</button></div></div>${acStats()}<h2>${T(U.hist)}</h2><div class="g">${HIST.filter(r=>r.kind==='advisor').map(r=>`<div class="card"><div class="mut">${date(r.created)}</div>${r.data.recs.map(x=>`<div><b>${T(TR[x.t]||[x.t,x.t])}</b> — ${num(x.pc)}%</div>`).join('')}</div>`).join('')||`<div class="mut">${T(U.none)}</div>`}</div></div></section>`}}
+if(P==='companies'){const r=CAT.companies.filter(c=>st.track==='all'||c.t===st.track);
+ b=`<section><div class="w"><h1>${T(U.cmp)}</h1><div class="f"><div class="row"><button class="chip ${st.track==='all'?'on':''}" onclick="st.track='all';R()">${T(U.all)}</button>${Object.keys(TRC).map(k=>`<button class="chip ${st.track===k?'on':''}" onclick="st.track='${k}';R()">${T(TRC[k])}</button>`).join('')}</div></div><p class="mut">${num(r.length)} ${T(U.cnt)} <span class="demo">${T(U.demo)}</span></p><br><div class="g">${r.map(c=>`<div class="card"><div class="row"><span class="badge">${T(TRC[c.t])}</span><span class="mut">${esc(T(c.ci))}</span></div><h3>${esc(T(c.n))}</h3><div class="mut">${esc(T(c.a))}</div>${c.u?`<a class="btn" href="${esc(c.u)}" target="_blank" rel="noopener">${L?"Website":"الموقع"}</a>`:""}<div class="mut"><b>${T(U.roles)}</b> ${esc(T(c.r))}</div></div>`).join('')}</div></div></section>`}
+if(P==='courses'){const C=CAT.courses,pv=[...new Set(C.map(c=>c.p))];
+ const last=HIST.find(r=>r.kind==='advisor');let rec=[];
+ if(last){const top=last.data.recs[0];if(top)C.filter(c=>c.t===top.t).slice(0,3).forEach(c=>rec.push([c,T(U.rec_t)+' '+T(TRC[top.t])]))}
+ const r=C.filter(c=>(st.track==='all'||c.t===st.track)&&(st.price==='all'||(st.price==='free')===!!c.f)&&(st.prov==='all'||c.p===st.prov)&&(st.lang==='all'||c.l===st.lang));
+ const chp=(arr,key,lab)=>`<div class="row"><button class="chip ${st[key]==='all'?'on':''}" onclick="st.${key}='all';R()">${T(U.all)}</button>${arr.map(k=>`<button class="chip ${st[key]===k?'on':''}" onclick="st.${key}='${k}';R()">${lab(k)}</button>`).join('')}</div>`;
+ b=`<section><div class="w"><h1>${T(U.crs)}</h1>${ME?(rec.length?`<h2 style="margin-top:16px">⭐ ${T(U.recfor)}</h2><div class="g">${rec.map(x=>courseCard(x[0],x[1])).join('')}</div>`:`<p class="mut" style="margin:12px 0">${T(U.rec_none)} <a href="advisor.html" style="color:var(--ac)">→</a></p>`):''}<div class="f"><div><b>${T(U.price)}</b>${chp(['free','paid'],'price',k=>T(U[k]))}</div><div><b>${T(U.prov)}</b>${chp(pv,'prov',k=>esc(k))}</div><div><b>${T(U.track)}</b>${chp(Object.keys(TRC),'track',k=>T(TRC[k]))}</div><div><b>${T(U.lang)}</b>${chp(['ar','en'],'lang',k=>T(U[k]))}</div></div><p class="mut">${num(r.length)} ${T(U.cnt)} <span class="demo">${T(U.demo)}</span></p><br><div class="g">${r.map(c=>courseCard(c)).join('')}</div></div></section>`}
+if(P==='exam'){
+ if(ME===null)b=`<section><div class="w narrow"><div class="card"><h2>${T(U.e_auth)}</h2><a class="btn pri" href="auth.html?next=exam.html">${T(U.login)}</a></div></div></section>`;
+ else if(ex.ph==='pick')b=`<section><div class="w"><h1>${T(U.exm)}</h1><h2 style="margin-top:12px">${T(U.ex_h)}</h2><h3 style="margin:12px 0">${T(U.ex_builtin)}</h3><div class="g">${EXT.map(k=>`<div class="card"><h3>${k==='english'?T(U.ex_english):T(TRC[k])}</h3><div class="mut">${num(XB[k].length)} ${T(U.q)} • 10:00</div><button class="pri" style="margin-top:auto" onclick="exBuiltin('${k}')">${T(U.hi)}</button></div>`).join('')}</div><h3 style="margin:24px 0 12px">${T(U.ex_custom)}</h3><div class="card"><input id="xt" value="${esc(ex.topic||'')}" placeholder="${T(U.ex_ph)}" maxlength="80"><div class="row">${['easy','medium','hard'].map(l=>`<button class="chip ${ex.level===l?'on':''}" onclick="setLv('${l}')">${T(U[l])}</button>`).join('')}</div>${ex.err?`<div class="err">${ex.err}</div>`:''}<button class="pri" onclick="exAI()">${T(U.gen)}</button></div></div></section>`;
+ else if(ex.ph==='load')b=`<section><div class="w narrow"><div class="card" style="align-items:center"><div class="dots2"><i></i><i></i><i></i></div><h3>${T(U.gening)}</h3></div></div></section>`;
+ else if(ex.ph==='run'){const q=ex.qs[ex.i];b=`<section><div class="w narrow"><div class="row" style="justify-content:space-between"><b>${esc(ex.topic)} • ${T(U.q)} ${num(ex.i+1)}/${num(ex.qs.length)}</b><b id="tm" class="tmr">${Math.floor(ex.left/60)}:${String(ex.left%60).padStart(2,'0')}</b></div><div class="bar" style="margin:12px 0"><i style="width:${ex.i/ex.qs.length*100}%"></i></div><div class="card"><h2>${esc(q.q)}</h2>${q.o.map((o,j)=>`<button class="opt" onclick="exAns(${j})">${esc(T(o.x))}</button>`).join('')}</div></div></section>`}
+ else b=`<section><div class="w narrow"><div class="card" style="align-items:center;text-align:center"><h2>${T(U.score)}: ${num(ex.n)}/${num(ex.qs.length)}</h2>${ring(ex.pc)}<div class="mut">${T(U.saved2)}</div><div class="row"><button class="pri" onclick="exReset()">${T(U.again)}</button><a class="btn" href="interview.html">${T(U.itv)}</a></div></div><br>${ex.qs.map((q,i)=>{const ok=ex.ans[i]!=null&&q.o[ex.ans[i]].c;return `<div class="card" style="margin-bottom:14px"><b>${esc(q.q)}</b><span class="badge ${ok?'free':'paid'}">${T(U[ok?'right':'wrong'])}</span>${ok?'':`<div class="mut">${T(U.ans)}: ${esc(T(q.o.find(o=>o.c).x))}</div>`}${q.e?`<div class="mut">💡 ${esc(q.e)}</div>`:''}</div>`}).join('')}</div></section>`}
+if(P==='tutor'){
+ if(ME===null)b=`<section><div class="w narrow"><div class="card"><h2>${T(U.e_auth)}</h2><a class="btn pri" href="auth.html?next=tutor.html">${T(U.login)}</a></div></div></section>`;
+ else{const cid=+new URLSearchParams(location.search).get('c');if(!tu.mode&&cid){const c=CAT.courses.find(x=>x.id===cid);if(c&&c.ai){tuStart(c.ai);return}}
+  if(!tu.mode)b=`<section><div class="w"><h1>🤖 ${T(U.tu_h)}</h1><p class="mut" style="margin:8px 0 20px">${T(U.tu_pick)}</p><div class="g">${['speak','biz','itiv','tech','explain','career'].map(m=>`<div class="card"><h3>${T(U['m_'+m])}</h3><div class="mut">${T(U['m_'+m+'_d'])}</div><button class="pri" style="margin-top:auto" onclick="tuStart('${m}')">${T(U.hi)}</button></div>`).join('')}</div></div></section>`;
+  else b=`<section><div class="w narrow"><div class="row" style="justify-content:space-between"><h2>🤖 ${T(U['m_'+tu.mode])}</h2><button onclick="tu={mode:null,msgs:[],busy:false,err:''};history.replaceState(0,'','tutor.html');R()">←</button></div>${chat(tu.msgs,tu.busy)}${tu.err?`<div class="err">${tu.err}</div>`:''}${inputBox('tuSend()')}</div></section>`}}
+if(P==='interview'){
+ if(ME===null)b=`<section><div class="w narrow"><div class="card"><h2>${T(U.e_auth)}</h2><a class="btn pri" href="auth.html?next=interview.html">${T(U.login)}</a></div></div></section>`;
+ else if(!iv.role)b=`<section><div class="w"><h1>🎤 ${T(U.iv_h)}</h1><p class="mut" style="margin:8px 0 20px">${T(U.iv_pick)}</p><div class="g">${Object.keys(TR).map(k=>`<div class="card"><h3>${T(TR[k])}</h3><button class="pri" style="margin-top:auto" onclick="ivStart('${TR[k][1]} intern')">${T(U.hi)}</button></div>`).join('')}</div><div class="card" style="margin-top:20px"><input id="ir" placeholder="${T(U.iv_role)}" maxlength="60"><button class="pri" onclick="ivStart(document.getElementById('ir').value)">${T(U.hi)}</button></div></div></section>`;
+ else b=`<section><div class="w narrow"><div class="row" style="justify-content:space-between"><h2>🎤 ${esc(iv.role)}</h2><span class="mut">${num(iv.n)}/6 ${T(U.iv_n)}</span></div>${chat(iv.msgs,iv.busy)}${iv.err?`<div class="err">${iv.err}</div>`:''}${iv.done?`<div class="card" style="align-items:center;text-align:center"><h2>${T(U.iv_rep)}</h2>${iv.score!=null?ring(iv.score):''}<div class="mut">${iv.score!=null?T(U.saved2):''}</div><button class="pri" onclick="iv={role:null,msgs:[],busy:false,n:0,done:false,err:''};R()">${T(U.again)}</button></div>`:inputBox('ivSend()')+(iv.n>=2?`<button onclick="ivSend(1)" style="margin-top:8px">${T(U.iv_fin)}</button>`:'')}</div></section>`}
+if(P==='account'&&ME){const ex2=HIST.filter(r=>r.kind==='exam').map(r=>`<div class="card"><div class="mut">${date(r.created)}</div><b>${esc(r.data.topic)}</b><div>${num(r.data.score)}/${num(r.data.total)}</div></div>`).join('')||`<div class="mut">${T(U.none2)}</div>`,
+ in2=HIST.filter(r=>r.kind==='interview').map(r=>`<div class="card"><div class="mut">${date(r.created)}</div><b>${esc(r.data.role)}</b><div>${num(r.data.score)}/100</div></div>`).join('')||`<div class="mut">${T(U.none2)}</div>`,
+ my=CAT.courses.filter(c=>ENR.includes(c.id)).map(c=>courseCard(c)).join('')||`<div class="mut">${T(U.none2)}</div>`;
+ b=b.replace(/<\/div><\/section>$/,`<h2 style="margin-top:24px">${T(U.my_a)}</h2><div class="g">${APPS.map(appCard).join('')||`<div class="mut">${T(U.none2)}</div>`}</div><h2 style="margin-top:24px">${T(U.hist_x)}</h2><div class="g">${ex2}</div><h2 style="margin-top:24px">${T(U.hist_i)}</h2><div class="g">${in2}</div><h2 style="margin-top:24px">${T(U.my_c)}</h2><div class="g">${my}</div></div></section>`)}
+if(P==='internships'){const q=st.q.toLowerCase(),r=CAT.opps.filter(o=>(st.track==='all'||o.t===st.track)&&(st.open==='all'||isOpen(o))&&(!q||(T(o.title)+' '+cname(o.cid)).toLowerCase().includes(q))).sort((a,b)=>isOpen(b)-isOpen(a)||a.dl.localeCompare(b.dl));
+ b=`<section><div class="w"><h1>${T(U.int)}</h1><p class="mut" style="margin-top:6px">${T(U.int_d)}</p><div class="f"><div class="row"><input id="qs" style="max-width:340px" placeholder="${T(U.search)}" value="${esc(st.q)}" onchange="st.q=this.value;R()"><button class="chip ${st.open==='open'?'on':''}" onclick="st.open=st.open==='open'?'all':'open';R()">${T(U.only_open)}</button></div><div class="row"><button class="chip ${st.track==='all'?'on':''}" onclick="st.track='all';R()">${T(U.all)}</button>${Object.keys(TRC).map(k=>`<button class="chip ${st.track===k?'on':''}" onclick="st.track='${k}';R()">${T(TRC[k])}</button>`).join('')}</div></div><p class="mut">${num(r.length)} ${T(U.cnt)} <span class="demo">${T(U.demo)}</span></p><br><div class="g">${r.map(oppCard).join('')||`<div class="mut">${T(U.none2)}</div>`}</div></div></section>`}
+if(P==='admin'){b=ME&&ME.role==='admin'?`<section><div class="w"><h1>${T(U.adm)}</h1>${adHtml()}</div></section>`:`<section><div class="w narrow"><div class="card"><h2>${T(U.e_auth)}</h2><a class="btn pri" href="auth.html?next=admin.html">${T(U.login)}</a></div></div></section>`}
+if(P==='legal'){b=`<section><div class="w narrow"><h1>${T(U.lg_t)}</h1>${LG.map(s=>`<div class="card" style="margin-top:18px"><h2>${T(s)}</h2>${s[2+0]===undefined?'':''}${(L?s[3]:s[2]).map(x=>`<p class="mut">${esc(x)}</p>`).join('')}</div>`).join('')}</div></section>`}
+document.getElementById('app').innerHTML=head()+'<main>'+b+'</main>'+foot();fx();asst()}
+function setMode(m){fm.mode=m;fm.touched=1;fm.err='';R()}function setFd(d){fm.domain=d;R()}
+async function init(){if(location.protocol==='file:'){document.getElementById('app').innerHTML='<div style="max-width:560px;margin:80px auto;padding:24px;font-family:sans-serif;line-height:1.9;text-align:center"><h2>الموقع محتاج السيرفر</h2><p>مينفعش يتفتح من الملف مباشرة. شغّل <b>start.bat</b> (دبل كليك) أو اكتب <b>node server.js</b>، وبعدين افتح <b>http://localhost:3000</b></p></div>';return}await load();R()}
+
+Object.assign(U,{cmp:['الشركات','Companies'],crs:['الكورسات','Courses'],exm:['الاختبارات','Exams'],itv:['انترفيو','Interview'],tut:['مدرس AI','AI tutor'],
+e_noai:['الـ AI مش متفعل: صاحب الموقع لازم يضيف مفتاح API.','AI is not enabled: the site owner must add an API key.'],e_aifail:['الـ AI مشغول دلوقتي، حاول تاني.','The AI is busy right now, try again.'],
+all:['الكل','All'],free:['مجاني','Free'],paid:['مدفوع','Paid'],egp:['ج.م','EGP'],hrs:['ساعة','hrs'],
+lv_b:['مبتدئ','Beginner'],lv_i:['متوسط','Intermediate'],lv_a:['متقدم','Advanced'],ar:['عربي','Arabic'],en:['English','English'],
+enroll:['سجّل','Enroll'],enrolled:['مسجّل ✓','Enrolled ✓'],price:['السعر','Price'],prov:['الجهة','Provider'],track:['التخصص','Track'],lang:['اللغة','Language'],
+roles:['فرص تدريب:','Internship roles:'],cnt:['نتيجة','results'],demo:['* بيانات تجريبية لغرض العرض.','* Demo data for presentation purposes.'],
+recfor:['مرشحة ليك','Recommended for you'],rec_t:['لأن أعلى ترشيح ليك:','Because your top match is:'],rec_e:['لأن إنجليزيك محتاج تقوية.','Because your English needs a boost.'],rec_none:['اعمل "ساعدني أختار" الأول عشان نرشحلك كورسات.','Take "Help me choose" first to get course recommendations.'],
+startai:['ابدأ مع المدرس','Start with the tutor'],
+ex_h:['اختار تمتحن في إيه','Choose what to be tested on'],ex_builtin:['امتحانات جاهزة','Ready-made exams'],ex_custom:['امتحان على أي موضوع (AI)','Exam on any topic (AI)'],ex_ph:['مثال: JavaScript أو الكهرباء الصناعية أو Excel','e.g. JavaScript, industrial electrics, Excel'],
+easy:['سهل','Easy'],medium:['متوسط','Medium'],hard:['صعب','Hard'],gen:['اعمل الامتحان','Generate exam'],gening:['الـ AI بيكتب أسئلتك...','The AI is writing your questions...'],
+score:['درجتك','Your score'],again:['حاول تاني','Try again'],right:['صح','Correct'],wrong:['غلط','Wrong'],ans:['الإجابة الصحيحة','Correct answer'],ex_english:['اختبار إنجليزي','English test'],
+tu_h:['مدرس الـ AI','AI tutor'],tu_pick:['اختار نوع المساعدة','Choose the kind of help'],
+m_speak:['محادثة إنجليزي','English conversation'],m_speak_d:['اتكلم إنجليزي وهصحح غلطك.','Talk in English and I will correct you.'],
+m_biz:['إنجليزي الشغل','Business English'],m_biz_d:['إيميلات واجتماعات.','Emails and meetings.'],
+m_itiv:['إنجليزي انترفيو IT','IT interview English'],m_itiv_d:['أسئلة وردود بالإنجليزي.','Questions and answers in English.'],
+m_tech:['إنجليزي تقني','Technical English'],m_tech_d:['مصطلحات الورش والمصانع.','Workshop and factory terms.'],
+m_explain:['اشرحلي مفهوم','Explain a concept'],m_explain_d:['أي حاجة تقنية بتصعب عليك.','Anything technical you find hard.'],
+m_career:['نصيحة مهنية','Career advice'],m_career_d:['سيرة ذاتية، مهارات، تدريب.','CV, skills, internships.'],
+typeans:['اكتب هنا... (Ctrl+Enter للإرسال)','Type here... (Ctrl+Enter to send)'],send:['إرسال','Send'],hi:['ابدأ','Start'],
+iv_h:['انترفيو مع الـ AI','AI interview'],iv_pick:['اختار التخصص أو اكتب الوظيفة','Pick a track or type the role'],iv_role:['أو اكتب الوظيفة (مثال: Junior QA)','Or type a role (e.g. Junior QA)'],
+iv_fin:['أنهي واديني التقرير','End and give my report'],iv_rep:['تقرير الانترفيو','Interview report'],iv_n:['إجابة','answers'],
+hist_x:['نتايج الامتحانات','Exam results'],hist_i:['نتايج الانترفيو','Interview results'],my_c:['كورساتي','My courses'],none2:['لسه مفيش.','None yet.'],saved2:['اتحفظت ✓','Saved ✓']});
+Object.assign(U,{int:['فرص التدريب','Internships'],int_d:['شوف الفرص المتاحة وقدّم بضغطة وتابع حالة طلبك.','Browse open internships, apply in one click and track your status.'],search:['ابحث بالاسم أو الشركة...','Search title or company...'],only_open:['المفتوحة فقط','Open only'],open:['مفتوحة','Open'],closedx:['مقفولة','Closed'],details:['التفاصيل','Details'],apply:['قدّم الآن','Apply now'],applied_ok:['تم التقديم بنجاح ✓','Application sent ✓'],reqs:['الشروط','Requirements'],site:['موقع الشركة','Company site'],close:['إغلاق','Close'],
+e_closed:['الفرصة دي مقفولة.','This internship is closed.'],e_dup:['إنت قدمت على الفرصة دي قبل كده.','You already applied to this one.'],
+s_applied:['تم التقديم','Applied'],s_review:['قيد المراجعة','Under review'],s_interview:['مقابلة','Interview'],s_accepted:['مقبول 🎉','Accepted 🎉'],s_rejected:['مرفوض','Rejected'],
+my_a:['طلبات التقديم','My applications'],adm:['الإدارة','Admin'],add:['إضافة','Add'],edit:['تعديل','Edit'],del:['حذف','Delete'],save:['حفظ','Save'],sure:['متأكد من الحذف؟','Delete this item?'],yes:['نعم','Yes'],no:['لا','No'],apps:['الطلبات','Applications'],user:['المستخدم','User'],status:['الحالة','Status'],
+bi_hint:['للنص بالعربي والإنجليزي اكتب: عربي | English','For bilingual text write: عربي | English'],adm_err:['راجع البيانات (روابط تبدأ بـ https، وتاريخ صحيح).','Check the data (links start with https, valid date).'],
+old_pw:['كلمة السر الحالية','Current password'],new_pw:['كلمة سر جديدة (8+)','New password (8+)'],chg_pw:['غيّر كلمة السر','Change password'],openc:['افتح الكورس','Open course'],legal:['الخصوصية والشروط','Privacy & terms'],
+h1a:['اعرف تخصصك،','Find your track,'],h1b:['وابدأ أول تدريب حقيقي','land your first real internship'],s4d:['فرص تدريب، كورسات، امتحانات وانترفيو بالذكاء الاصطناعي في مكان واحد.','Internships, courses, AI exams and interviews in one place.'],
+demo_i:['متدرب تسويق رقمي','Digital Marketing Intern'],demo_ai:['اسألني عن أي فرصة أو كورس، بالكتابة أو بصوتك.','Ask me about any opening or course, by typing or voice.'],st_o:['فرصة مفتوحة','Open internships'],st_t:['تخصصات','Tracks'],
+cta_h:['جاهز تبدأ؟','Ready to start?'],cta_p:['سجّل حسابك وجاوب الأسئلة واعرف تخصصك في دقائق.','Create an account and find your track in minutes.'],
+st_apps:['طلبات تقديم','Applications'],st_ex:['متوسط الامتحانات','Exam average'],st_iv:['متوسط الانترفيو','Interview average'],st_cr:['كورسات','Courses'],
+as_t:['المساعد الذكي','Smart assistant'],as_ph:['اكتب أو اتكلم...','Type or speak...'],as_hi:['اسألني عن الفرص والشركات والكورسات، أو قولي "افتح صفحة الكورسات".','Ask me about internships, companies and courses, or say "open the courses page".'],mic_err:['المايك مش شغال. اسمح بالوصول للمايك (محتاج https أو localhost).','Mic unavailable. Allow mic access (needs https or localhost).'],
+lg_t:['الخصوصية والشروط','Privacy & terms']});
+const TRC={...TR};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const md=s=>esc(s).replace(/\*\*(.+?)\*\*/g,'<b>$1</b>').replace(/\n/g,'<br>');
+const ring=p=>`<div class="ring" style="--p:${p}"><b>${num(p)}%</b></div>`;
+function boom(){for(let i=0;i<50;i++){const e=document.createElement('i');e.className='cf';e.style.cssText=`left:${Math.random()*100}vw;background:hsl(${Math.random()*360},90%,60%);animation-delay:${Math.random()*.6}s;--dx:${(Math.random()-.5)*300}px`;document.body.appendChild(e);setTimeout(()=>e.remove(),2800)}}
+const shuf=a=>a.map(x=>[Math.random(),x]).sort((a,b)=>a[0]-b[0]).map(x=>x[1]);
+const st={track:'all',price:'all',prov:'all',lang:'all'};
+const errT=e=>T(U['e_'+e.message])||e.message;
+const XB={mech:[
+{q:['PLC اختصار لـ؟','PLC stands for?'],o:['Programmable Logic Controller','Power Line Cable','Personal Logic Computer','Printed Layout Circuit']},
+{q:['حساس يكشف وجود معدن بدون لمس؟','Sensor that detects metal without touching?'],o:[['حساس حثي','Inductive sensor'],['ميزان حرارة','Thermometer'],['ميكروفون','Microphone'],['كاميرا','Camera']]},
+{q:['الهيدروليك يعتمد على؟','Hydraulics relies on?'],o:[['سائل تحت ضغط','Pressurized fluid'],['هواء ساخن فقط','Hot air only'],['مجال مغناطيسي','A magnetic field'],['ضوء','Light']]},
+{q:['وحدة قياس الجهد الكهربي؟','Unit of electrical voltage?'],o:['Volt','Ampere','Ohm','Watt']},
+{q:['أهم خطوة قبل صيانة ماكينة؟','Most important step before servicing a machine?'],o:[['فصل الطاقة وتأمينها (LOTO)','Isolate and lock out power (LOTO)'],['تشغيلها بأقصى سرعة','Run it at full speed'],['إزالة الأغطية فقط','Just remove the covers'],['تجاهل التعليمات','Ignore instructions']]}],
+prog:[
+{q:['لغة تنسيق صفحات الويب؟','Language that styles web pages?'],o:['CSS','SQL','Bash','Python']},
+{q:['أمر حفظ تغييرات في Git؟','Git command to record changes?'],o:['git commit','git erase','git paint','git close']},
+{q:['صيغة البيانات الشائعة في REST APIs؟','Common REST API data format?'],o:['JSON','EXE','PNG','ZIP']},
+{q:['ناتج 2 + 3 * 2؟','What is 2 + 3 * 2?'],o:['8','10','7','12']},
+{q:['الـ loop بتستخدم لـ؟','A loop is used to?'],o:[['تكرار تنفيذ كود','Repeat code'],['حذف الملفات','Delete files'],['رسم صورة فقط','Only draw an image'],['إغلاق الجهاز','Shut down the device']]}],
+mkt:[
+{q:['SEO تعني؟','SEO stands for?'],o:['Search Engine Optimization','Social Engagement Order','Site Email Outreach','Sales Entry Option']},
+{q:['CTR هو؟','CTR is?'],o:[['نسبة النقر إلى الظهور','Clicks divided by impressions'],['تكلفة الإعلان الكلية','Total ad cost'],['عدد المتابعين','Follower count'],['سرعة الموقع','Site speed']]},
+{q:['الجمهور المستهدف هو؟','Target audience is?'],o:[['الفئة الأنسب لمنتجك','The group most likely to want your product'],['كل الناس','Everyone'],['المنافسين فقط','Only competitors'],['الموظفين','Employees']]},
+{q:['أفضل مقياس لنجاح حملة بريد إلكتروني؟','A key email campaign metric?'],o:[['معدل الفتح والنقر','Open and click rate'],['لون الخط','Font color'],['طول العنوان فقط','Subject length alone'],['وقت الكتابة','Time spent writing']]},
+{q:['A/B Testing معناه؟','A/B testing means?'],o:[['مقارنة نسختين لمعرفة الأفضل','Compare two versions to see which performs better'],['إعلان واحد فقط','Run one ad only'],['حذف حملة','Delete a campaign'],['ترجمة الإعلان','Translate an ad']]}],
+data:[
+{q:['ناتج len([1,2,3]) في Python؟','len([1,2,3]) in Python?'],o:['3','2','4','Error']},
+{q:['جملة SQL لتصفية الصفوف؟','SQL clause that filters rows?'],o:['WHERE','SELECT','ORDER BY','FROM']},
+{q:['مكتبة DataFrames؟','Library for DataFrames?'],o:['Pandas','Flask','React','Docker']},
+{q:['متوسط [2,4,6]؟','Mean of [2,4,6]?'],o:['4','5','6','3']},
+{q:['التعلم الموجّه يحتاج؟','Supervised learning needs?'],o:[['بيانات معنونة','Labeled data'],['لا بيانات','No data'],['صور فقط','Only images'],['كارت شاشة فقط','Only a GPU']]}],
+biz:[
+{q:['تحليل SWOT يقيس؟','SWOT analysis covers?'],o:[['قوة وضعف وفرص وتهديدات','Strengths, weaknesses, opportunities, threats'],['الأسعار فقط','Prices only'],['الرواتب','Salaries'],['المخازن','Warehouses']]},
+{q:['الميزانية تُستخدم لـ؟','A budget is used to?'],o:[['تخطيط الإيرادات والمصروفات','Plan income and expenses'],['تصميم الشعار','Design a logo'],['كتابة العقود فقط','Only write contracts'],['إعلانات فقط','Only ads']]},
+{q:['KPI هو؟','A KPI is?'],o:[['مؤشر أداء رئيسي','Key performance indicator'],['نوع عقد','A contract type'],['قسم محاسبة','An accounting department'],['برنامج تصميم','A design tool']]},
+{q:['الربح يساوي؟','Profit equals?'],o:[['الإيرادات - التكاليف','Revenue - costs'],['الإيرادات + التكاليف','Revenue + costs'],['التكاليف فقط','Costs only'],['الإيرادات × 2','Revenue × 2']]},
+{q:['أول خطوة لبدء مشروع؟','First step to start a business?'],o:[['دراسة السوق والفكرة','Research the market and idea'],['شراء مكتب كبير','Rent a large office'],['توظيف 50 شخص','Hire 50 people'],['طباعة كروت','Print business cards']]}]};
+
+XB.english=[
+{q:'She ___ to work every day.',o:['goes','go','going','gone']},
+{q:'I have lived here ___ 2020.',o:['since','for','from','at']},
+{q:'Choose the correct sentence.',o:['He doesn\'t like coffee','He don\'t like coffee','He not like coffee','He doesn\'t likes coffee']},
+{q:'Closest meaning of "reliable":',o:['dependable','careless','slow','expensive']},
+{q:'Please ___ me know when the report is ready.',o:['let','make','do','take']},
+{q:'If I ___ more time, I would learn Python.',o:['had','have','will have','having']},
+{q:'The meeting was ___ because of the storm.',o:['called off','called on','called up','called in']},
+{q:'Which email opening is the most professional?',o:['Dear Mr. Ahmed,','Hey dude, wassup','Yo!','Hello my friend']}];
+const EXT=Object.keys(XB);
+let ex={ph:'pick',level:'medium',topic:'',err:''};
+const norm=qs=>qs.map(q=>({q:q.q,e:q.e,o:q.a!=null?q.o.map((x,i)=>({x,c:i===q.a})):shuf(q.o.map((x,i)=>({x,c:i===0})))}));
+function exStart(qs,topic){clearInterval(ex.tm);ex={ph:'run',topic,i:0,left:600,ans:[],level:ex.level,qs};ex.tm=setInterval(()=>{ex.left--;const e=document.getElementById('tm');if(e)e.textContent=Math.floor(ex.left/60)+':'+String(ex.left%60).padStart(2,'0');if(ex.left<=0)exFin()},1000);R()}
+function exBuiltin(k){exStart(norm(XB[k]),k==='english'?'English':T(TRC[k]))}
+async function exAI(){const t=document.getElementById('xt').value.trim();if(t.length<2)return;ex.err='';ex.topic=t;ex.ph='load';R();try{const j=await api('ai/exam','POST',{topic:t,level:ex.level});exStart(norm(j.questions),t)}catch(e){ex={ph:'pick',level:ex.level,topic:t,err:errT(e)};R()}}
+function exAns(k){const q=ex.qs[ex.i];ex.ans[ex.i]=k;document.querySelectorAll('.opt').forEach((b,j)=>{b.disabled=true;if(q.o[j].c)b.classList.add('ok');else if(j===k)b.classList.add('no')});setTimeout(()=>{ex.i++;ex.i>=ex.qs.length?exFin():R()},700)}
+async function exFin(){clearInterval(ex.tm);ex.ph='done';const n=ex.qs.filter((q,i)=>ex.ans[i]!=null&&q.o[ex.ans[i]].c).length;ex.n=n;ex.pc=Math.round(n/ex.qs.length*100);R();if(ex.pc>=80)boom();try{await api('result','POST',{kind:'exam',data:{topic:ex.topic,score:n,total:ex.qs.length}});await load()}catch(e){}}
+function exReset(){clearInterval(ex.tm);ex={ph:'pick',level:ex.level,topic:'',err:''};R()}
+function setLv(l){const el=document.getElementById('xt');ex.topic=el?el.value:'';ex.level=l;R()}
+let tu={mode:null,msgs:[],busy:false,err:''},iv={role:null,msgs:[],busy:false,n:0,done:false,err:''};
+const apiMsgs=m=>m.map(x=>({role:x.role,content:x.content}));
+async function tuStart(mode){tu={mode,msgs:[{role:'user',content:'Hello! Please start.',hide:1}],busy:true,err:''};R();await tuGo()}
+async function tuGo(){try{const j=await api('ai','POST',{mode:tu.mode,messages:apiMsgs(tu.msgs)});tu.msgs.push({role:'assistant',content:j.text})}catch(e){tu.err=errT(e)}tu.busy=false;R()}
+async function tuSend(){const el=document.getElementById('ta'),t=el.value.trim();if(!t||tu.busy)return;tu.msgs.push({role:'user',content:t});tu.busy=true;tu.err='';R();await tuGo()}
+async function ivStart(role){if(!role.trim())return;iv={role:role.trim().slice(0,60),msgs:[{role:'user',content:'Hello, I am ready for the interview. Please begin.',hide:1}],busy:true,n:0,done:false,err:''};R();await ivGo()}
+async function ivGo(){try{const j=await api('ai','POST',{mode:'interview',role:iv.role,messages:apiMsgs(iv.msgs)});iv.msgs.push({role:'assistant',content:j.text});const m=/SCORE:\s*(\d{1,3})\s*\/\s*100/.exec(j.text);if(iv.final){iv.done=true;iv.score=m?Math.min(100,+m[1]):null;if(iv.score!=null){try{await api('result','POST',{kind:'interview',data:{role:iv.role,score:iv.score}});await load()}catch(e){}if(iv.score>=70)boom()}}}catch(e){iv.err=errT(e);iv.final=false}iv.busy=false;R()}
+async function ivSend(fin){const el=document.getElementById('ta'),t=el?el.value.trim():'';if(iv.busy||(!fin&&!t))return;if(t)iv.n++;const last=!!fin||iv.n>=6;iv.err='';
+ if(t)iv.msgs.push({role:'user',content:t+(last?'\n\n[Note from the system: this was the last question. Give the final report now.]':''),show:t});
+ else iv.msgs.push({role:'user',content:'Please end the interview and give the final report now.',hide:1});
+ iv.final=last;iv.busy=true;R();await ivGo()}
+async function enr(id){if(!ME){location.href='auth.html?next=courses.html';return}try{await api('enroll','POST',{id});await load();R()}catch(e){toast(errT(e))}}
+const chat=(msgs,busy)=>`<div class="chat">${msgs.filter(m=>!m.hide).map(m=>`<div class="msg ${m.role==='assistant'?'ai':'me'}">${m.role==='assistant'?'<span class="av">AI</span>':''}<div>${md(m.show!==undefined?m.show:m.content)}</div></div>`).join('')}${busy?`<div class="msg ai"><span class="av">AI</span><div class="dots2"><i></i><i></i><i></i></div></div>`:''}</div>`;
+const inputBox=fn=>`<div class="row"><textarea id="ta" rows="3" placeholder="${T(U.typeans)}" onkeydown="if(event.key==='Enter'&&(event.ctrlKey||event.metaKey)){${fn}}"></textarea><button class="pri" onclick="${fn}">${T(U.send)}</button></div>`;
+const courseCard=(c,why)=>{const on=ENR.includes(c.id);return `<div class="card"><div class="row"><span class="badge">${esc(c.p)}</span><span class="badge ${c.f?'free':'paid'}">${c.f?T(U.free):num(c.pc)+' '+T(U.egp)}</span><span class="badge">${T(U['lv_'+c.lv])}</span><span class="badge">${c.l==='en'?'EN':'AR'}</span></div><h3>${esc(T(c.n))}</h3><div class="mut">${T(TRC[c.t])}${c.h?' • '+num(c.h)+' '+T(U.hrs):''}${c.note?' • '+esc(c.note):''}</div>${why?`<div class="mut"><b>${why}</b></div>`:''}<div class="row mt">${c.u?`<a class="btn" href="${esc(c.u)}" target="_blank" rel="noopener">${T(U.openc)} ↗</a>`:''}<button class="${on?'':'pri'}" onclick="enr(${c.id})">${T(U[on?'enrolled':'enroll'])}</button>${c.ai?`<a class="btn" href="tutor.html?c=${c.id}">${T(U.startai)}</a>`:''}</div></div>`};
+
+// ===== internships, applications, admin, assistant, legal =====
+let APPS=[],ad={tab:'opp',apps:null};st.q='';st.open='all';
+{const _t=new URLSearchParams(location.search).get('t');if(_t&&TR[_t])st.track=_t}
+const TODAY=()=>new Date().toISOString().slice(0,10),isOpen=o=>o.open!==0&&o.dl>=TODAY();
+const cmpo=id=>CAT.companies.find(c=>c.id===id),cname=id=>{const c=cmpo(id);return c?T(c.n):''};
+const myApp=id=>APPS.find(a=>a.oid===id),ST=['applied','review','interview','accepted'];
+const stBadge=s=>`<span class="badge ${s==='accepted'?'free':s==='rejected'?'paid':'wait'}">${T(U['s_'+s])}</span>`;
+const stp=s=>{const i=ST.indexOf(s);return `<div class="stp ${s==='rejected'?'x':''}">${ST.map((x,k)=>`<b class="${s==='rejected'?(k===0?'d':''):(k<=i?'d':'')}"></b>`).join('')}</div>`};
+const oppCard=o=>{const a=myApp(o.id),op=isOpen(o),c=cmpo(o.cid);return `<div class="card ${op?'':'closed'}"><div class="row"><span class="badge">${esc(T(TRC[o.t]))}</span><span class="badge ${op?'free':'paid'}">${T(U[op?'open':'closedx'])}</span></div><h3>${esc(T(o.title))}</h3><div class="mut">${esc(cname(o.cid))}${c&&c.ci?' • '+esc(T(c.ci)):''}</div><div class="kv"><span>⏱ ${esc(T(o.dur))}</span><span>💰 ${esc(T(o.pay))}</span><span>📅 ${date(o.dl)}</span></div><div class="row mt"><button onclick="opModal(${o.id})">${T(U.details)}</button>${a?stBadge(a.status):`<button class="pri" ${op?'':'disabled'} onclick="apply(${o.id})">${T(U.apply)}</button>`}</div></div>`};
+const appCard=a=>{const o=CAT.opps.find(x=>x.id===a.oid);if(!o)return '';return `<div class="card"><div class="row" style="justify-content:space-between"><b>${esc(T(o.title))}</b>${stBadge(a.status)}</div><div class="mut">${esc(cname(o.cid))} • ${date(a.created)}</div>${stp(a.status)}</div>`};
+async function apply(id){if(!ME){location.href='auth.html?next=internships.html';return}try{await api('apply','POST',{id});await load();toast(T(U.applied_ok));const m=document.querySelector('.modal');if(m)m.remove();R()}catch(e){toast(errT(e))}}
+function opModal(id){const o=CAT.opps.find(x=>x.id===id);if(!o)return;const c=cmpo(o.cid),a=myApp(id),op=isOpen(o),m=document.createElement('div');m.className='modal';m.onclick=e=>{if(e.target===m)m.remove()};
+ m.innerHTML=`<div class="card"><div class="row"><span class="badge">${esc(T(TRC[o.t]))}</span><span class="badge ${op?'free':'paid'}">${T(U[op?'open':'closedx'])}</span></div><h2>${esc(T(o.title))}</h2><div class="mut">${esc(cname(o.cid))}${c&&c.ci?' • '+esc(T(c.ci)):''}</div><div class="kv"><span>⏱ ${esc(T(o.dur))}</span><span>💰 ${esc(T(o.pay))}</span><span>📅 ${date(o.dl)}</span></div>${o.desc?`<p>${esc(T(o.desc))}</p>`:''}${o.req?`<div><b>${T(U.reqs)}</b><div class="mut">${esc(T(o.req))}</div></div>`:''}<div class="row">${c&&c.u?`<a class="btn" href="${esc(c.u)}" target="_blank" rel="noopener">${T(U.site)} ↗</a>`:''}${a?stBadge(a.status):`<button class="pri" ${op?'':'disabled'} onclick="apply(${id})">${T(U.apply)}</button>`}<button onclick="this.closest('.modal').remove()">${T(U.close)}</button></div><p class="demo">${T(U.demo)}</p></div>`;document.body.appendChild(m)}
+const avg=(k,f)=>{const a=HIST.filter(r=>r.kind===k);return a.length?Math.round(a.reduce((s,r)=>s+f(r.data),0)/a.length):0};
+const acStats=()=>`<div class="g" style="margin:16px 0">${[[APPS.length,U.st_apps,''],[avg('exam',d=>d.score/d.total*100),U.st_ex,'%'],[avg('interview',d=>d.score),U.st_iv,'/100'],[ENR.length,U.st_cr,'']].map(x=>`<div class="card stat"><b class="big">${num(x[0])}${x[2]}</b><div class="mut">${T(x[1])}</div></div>`).join('')}</div>`;
+async function chPw(ev){ev.preventDefault();const f=new FormData(ev.target);try{await api('password','POST',{password:f.get('o'),newPassword:f.get('n')});toast(T(U.saved));ev.target.reset()}catch(e){toast(errT(e))}}
+// admin
+const FL={n:['الاسم','Name'],t:['التخصص','Track'],ci:['المدينة','City'],u:['الرابط','URL'],a:['نبذة','About'],r:['الأدوار','Roles'],p:['الجهة','Provider'],f:['مجاني؟','Free?'],pc:['السعر (ج.م)','Price (EGP)'],l:['اللغة','Language'],lv:['المستوى','Level'],h:['الساعات','Hours'],note:['ملحوظة','Note'],ai:['وضع مدرس AI','AI tutor mode'],title:['العنوان','Title'],cid:['الشركة','Company'],dur:['المدة','Duration'],pay:['المكافأة','Stipend'],dl:['آخر موعد','Deadline'],open:['مفتوحة؟','Open?'],req:['الشروط','Requirements'],desc:['الوصف','Description']};
+const FS={company:['n','t','ci','u','a','r'],course:['n','p','t','u','f','pc','l','lv','h','note','ai'],opp:['title','cid','t','dur','pay','dl','open','req','desc']};
+const FT={a:'ta',r:'ta',req:'ta',desc:'ta',dl:'date',pc:'number',h:'number'},SEL={l:['ar','en'],lv:['b','i','a'],ai:['','speak','biz','itiv','tech','explain','career']};
+const opts=(arr,v,lab)=>arr.map(x=>`<option value="${esc(x)}" ${String(v)===String(x)?'selected':''}>${esc(lab(x))}</option>`).join('');
+function fld(k,v){const val=Array.isArray(v)?v.join(' | '):(v??'');let i;
+ if(k==='t')i=`<select name="t">${opts(Object.keys(TRC),v,x=>T(TRC[x]))}</select>`;
+ else if(k==='cid')i=`<select name="cid">${opts(CAT.companies.map(c=>c.id),v,x=>cname(x))}</select>`;
+ else if(k==='f'||k==='open')i=`<select name="${k}">${opts([1,0],v===undefined?1:v,x=>T(U[x?'yes':'no']))}</select>`;
+ else if(SEL[k])i=`<select name="${k}">${opts(SEL[k],v??SEL[k][k==='l'?1:0],x=>x||'—')}</select>`;
+ else if(FT[k]==='ta')i=`<textarea name="${k}" rows="3">${esc(val)}</textarea>`;
+ else i=`<input name="${k}" type="${FT[k]||'text'}" value="${esc(val)}">`;
+ return `<label>${T(FL[k])}${i}</label>`}
+function adEdit(type,id){const it=id?({company:CAT.companies,course:CAT.courses,opp:CAT.opps}[type]).find(x=>x.id===id):{};const m=document.createElement('div');m.className='modal';m.innerHTML=`<div class="card"><h2>${T(U[id?'edit':'add'])}</h2><form class="f" onsubmit="adSave(event,'${type}',${id||0})">${FS[type].map(k=>fld(k,it[k])).join('')}<div class="demo">${T(U.bi_hint)}</div><div class="row"><button class="pri" type="submit">${T(U.save)}</button><button type="button" onclick="this.closest('.modal').remove()">${T(U.close)}</button></div></form></div>`;document.body.appendChild(m)}
+async function adSave(ev,type,id){ev.preventDefault();const f=new FormData(ev.target),d={},plain=['u','dl','t','cid','l','lv','ai','f','open','pc','h'];FS[type].forEach(k=>{let v=f.get(k)||'';if(!plain.includes(k)&&v.includes(' | '))v=v.split(' | ').map(s=>s.trim());d[k]=v});
+ try{await api('admin/save','POST',{type,id,data:d});ev.target.closest('.modal').remove();await load();R();toast(T(U.saved))}catch(e){toast(T(U.adm_err))}}
+async function adDel(type,id){if(!confirm(T(U.sure)))return;try{await api('admin/delete','POST',{type,id});await load();R()}catch(e){toast(errT(e))}}
+async function adApps(){try{ad.apps=(await api('admin/apps')).apps}catch(e){ad.apps=[]}R()}
+async function adStatus(uid,oid,status){try{await api('admin/status','POST',{uid,oid,status});toast(T(U.saved))}catch(e){toast(errT(e))}}
+function adHtml(){const tabs=[['opp',U.int],['company',U.cmp],['course',U.crs],['apps',U.apps]];
+ const bar=`<div class="row f">${tabs.map(x=>`<button class="chip ${ad.tab===x[0]?'on':''}" onclick="ad.tab='${x[0]}';R()">${T(x[1])}</button>`).join('')}</div>`;
+ if(ad.tab==='apps'){if(ad.apps===null){adApps();return bar+`<div class="mut">…</div>`}
+  return bar+`<div class="tbl"><table><tr><th>${T(U.user)}</th><th>${T(U.int)}</th><th>${T(U.status)}</th></tr>${ad.apps.map(a=>{const o=CAT.opps.find(x=>x.id===a.oid);return `<tr><td>${esc(a.name)}<br><span class="mut">${esc(a.email)}</span></td><td>${o?esc(T(o.title)):'#'+a.oid}</td><td><select onchange="adStatus(${a.uid},${a.oid},this.value)">${opts(['applied','review','interview','accepted','rejected'],a.status,x=>T(U['s_'+x]))}</select></td></tr>`}).join('')||`<tr><td colspan="3" class="mut">${T(U.none2)}</td></tr>`}</table></div>`}
+ const list={company:CAT.companies,course:CAT.courses,opp:CAT.opps}[ad.tab];
+ return bar+`<div class="row" style="margin-bottom:12px"><button class="pri" onclick="adEdit('${ad.tab}',0)">+ ${T(U.add)}</button></div><div class="tbl"><table>${list.map(x=>`<tr><td>${esc(T(x.n||x.title))}${ad.tab==='opp'?`<br><span class="mut">${esc(cname(x.cid))} • ${date(x.dl)}</span>`:''}</td><td><span class="badge">${esc(T(TRC[x.t]))}</span></td><td><button onclick="adEdit('${ad.tab}',${x.id})">${T(U.edit)}</button> <button onclick="adDel('${ad.tab}',${x.id})">${T(U.del)}</button></td></tr>`).join('')}</table></div>`}
+// legal
+const LG=[['سياسة الخصوصية','Privacy policy',['بنجمع اسمك وإيميلك وكلمة سرك (متشفرة، مش بنقدر نقراها) ونتايجك وطلبات التقديم وتسجيلات الكورسات، عشان الموقع يشتغل.','نستخدم كوكي جلسة واحد بس لتسجيل دخولك.','لما بتستخدم المساعد أو المدرس أو الانترفيو أو الامتحانات المولّدة، نص كلامك بيتبعت لمزود الذكاء الاصطناعي (Anthropic أو Google) عشان يرد عليك. متكتبش بيانات حساسة.','مش بنبيع بياناتك. تقدر تطلب حذف حسابك وبياناتك من إدارة الموقع في أي وقت.'],['We collect your name, email, password (hashed, we cannot read it), results, applications and course enrollments so the site can work.','We use a single session cookie to keep you logged in.','When you use the assistant, tutor, interview or generated exams, your text is sent to the AI provider (Anthropic or Google) to produce a reply. Do not enter sensitive data.','We do not sell your data. You can ask the site administrators to delete your account and data at any time.']],['شروط الاستخدام','Terms of use',['مِهارة منصة إرشادية: الفرص والشركات والكورسات المعروضة قد تتغير، ولا نضمن قبولك في أي تدريب.','الترشيحات وأسئلة الامتحانات وردود الذكاء الاصطناعي ممكن تغلط، فراجع المعلومات المهمة بنفسك.','نتايج الامتحانات والانترفيو للتدريب الشخصي فقط، وهي مش شهادات معتمدة.','إنت مسؤول عن حسابك وكلمة سرك، ومينفعش تستخدم الموقع بشكل يضر بالآخرين أو بالمنصة.'],['Mehara is a guidance platform: listings, companies and courses may change, and we do not guarantee acceptance to any internship.','Recommendations, exam questions and AI replies can be wrong, so verify important information yourself.','Exam and interview results are for personal practice only and are not certificates.','You are responsible for your account and password, and must not misuse the site or harm others.']]];
+// assistant
+const SR=typeof window!=='undefined'&&(window.SpeechRecognition||window.webkitSpeechRecognition),SY=typeof speechSynthesis!=='undefined'?speechSynthesis:null,PG=['index','advisor','internships','companies','courses','exam','interview','tutor','account','legal'];
+let AM=[],AO=false,AB=false,AV=S('mh_av')??1,AR=null;
+try{AM=JSON.parse(sessionStorage.getItem('mh_am'))||[];AO=sessionStorage.getItem('mh_ao')==='1'}catch(e){}
+const asSave=()=>{try{sessionStorage.setItem('mh_am',JSON.stringify(AM.slice(-30)));sessionStorage.setItem('mh_ao',AO?'1':'0')}catch(e){}};
+function asst(){let w=document.getElementById('as');if(!w){w=document.createElement('div');w.id='as';document.body.appendChild(w);w.innerHTML=`<button class="fab" onclick="asToggle()" aria-label="assistant">🎙</button><div class="card pn" id="pn"><div class="ph"><span id="pt"></span><span class="row"><button class="ic" id="sp" onclick="AV=1-AV;S('mh_av',AV);if(!AV&&SY)SY.cancel();asst()"></button><button class="ic" onclick="asToggle()">✕</button></span></div><div class="pm" id="pm"></div><div class="pi"><input id="pi" onkeydown="if(event.key==='Enter')asSend()"><button class="mic ic" id="mc" onclick="asMic()">🎤</button><button class="pri ic" onclick="asSend()">➤</button></div></div>`}
+ const g=id=>document.getElementById(id);g('pn').classList.toggle('open',AO);g('pt').textContent=T(U.as_t);g('pi').placeholder=T(U.as_ph);g('sp').textContent=AV?'🔊':'🔇';g('mc').style.display=SR?'':'none';
+ g('pm').innerHTML=(AM.length?'':`<div class="mut">${T(U.as_hi)}</div>`)+AM.map(m=>`<div class="msg ${m.role==='assistant'?'ai':'me'}"><div>${md(m.content)}</div></div>`).join('')+(AB?`<div class="msg ai"><div class="dots2"><i></i><i></i><i></i></div></div>`:'');g('pm').scrollTop=g('pm').scrollHeight}
+function asToggle(){AO=!AO;asSave();asst();if(AO){const i=document.getElementById('pi');if(i&&i.focus)i.focus()}}
+function speak(t){if(!SY||!AV)return;SY.cancel();const u=new SpeechSynthesisUtterance(t.replace(/[*_#`]/g,''));u.lang=L?'en-US':'ar-EG';const v=SY.getVoices().find(v=>v.lang.startsWith(L?'en':'ar'));if(v)u.voice=v;SY.speak(u)}
+async function asSend(t){const el=document.getElementById('pi');t=(t||el.value||'').trim();if(!t||AB)return;el.value='';AM.push({role:'user',content:t});AB=true;if(SY)SY.cancel();asst();
+ try{const j=await api('assistant','POST',{messages:AM.slice(-12),page:P,lang:L?'en':'ar'}),m=/\[\[GO:([a-z]+)\]\]/.exec(j.text),txt=j.text.replace(/\[\[GO:[a-z]+\]\]/g,'').trim();AM.push({role:'assistant',content:txt});AB=false;asSave();asst();speak(txt);
+  if(m&&PG.includes(m[1])&&m[1]!==P)setTimeout(()=>{asSave();location.href=m[1]+'.html'},AV?1800:600)}
+ catch(e){AM.push({role:'assistant',content:T(U['e_'+e.message])||T(U.e_server)});AB=false;asSave();asst()}}
+function asMic(){if(!SR)return;if(AR){AR.stop();return}const b=document.getElementById('mc');AR=new SR();AR.lang=L?'en-US':'ar-EG';AR.interimResults=false;AR.onstart=()=>b.classList.add('on');AR.onend=()=>{b.classList.remove('on');AR=null};AR.onerror=()=>toast(T(U.mic_err));AR.onresult=e=>asSend(e.results[0][0].transcript);if(SY)SY.cancel();AR.start()}
+
+let IO,twI,tI=0;
+function fx(){IO&&IO.disconnect();IO=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');const c=e.target.querySelector('[data-c]');if(c)cnt(c);IO.unobserve(e.target)}}),{threshold:.12});
+ document.querySelectorAll('#app .card,#app h1,#app h2,#app .hero p,#app .f,#app .tw,#app .msg').forEach((e,i)=>{e.classList.add('rv');e.style.setProperty('--i',i%8);IO.observe(e)});
+ const tw=document.getElementById('tw');clearInterval(twI);if(tw){const w=Object.values(TR).map(x=>T(x));let k=0,j=0,del=0;twI=setInterval(()=>{const t=w[k];if(!del){tw.textContent=t.slice(0,++j);if(j>=t.length)del=1}else{tw.textContent=t.slice(0,--j);if(j<=0){del=0;k=(k+1)%w.length}}},110)}
+ const te=document.getElementById('term');if(te){const ln=['$ mehara search --track=data --free','> 12 internships matched','$ mehara apply --id=1','✔ application submitted','$ _'];const id=++tI;let a=0,c=0;te.textContent='';(function tick(){if(id!==tI)return;if(a>=ln.length){return setTimeout(()=>{if(id===tI){te.textContent='';a=0;c=0;tick()}},2500)}c++;te.textContent=ln.slice(0,a).join('\n')+(a?'\n':'')+ln[a].slice(0,c);if(c>=ln[a].length){a++;c=0;setTimeout(tick,a>0&&ln[a-1][0]==='>'?300:450)}else setTimeout(tick,35)})()}}
+function cnt(c){const n=+c.dataset.c;let v=0;const st=setInterval(()=>{v+=Math.ceil(n/20);if(v>=n){v=n;clearInterval(st)}c.textContent=num(v)},40)}
+function TT(ev){const nt=TH==='dark'?'light':'dark',r=ev.currentTarget.getBoundingClientRect(),x=r.left+r.width/2,y=r.top+r.height/2,w=document.createElement('div');w.className='wipe';w.style.background=nt==='dark'?'#0B1020':'#F6F7FB';w.style.clipPath=`circle(0px at ${x}px ${y}px)`;document.body.appendChild(w);
+ const a=w.animate([{clipPath:`circle(0px at ${x}px ${y}px)`},{clipPath:`circle(160vmax at ${x}px ${y}px)`}],{duration:700,easing:'cubic-bezier(.7,0,.3,1)',fill:'forwards'});
+ a.onfinish=()=>{TH=nt;S('mh_t',TH);R();w.animate([{opacity:1},{opacity:0}],{duration:400,fill:'forwards'}).onfinish=()=>w.remove()}}
+init();
