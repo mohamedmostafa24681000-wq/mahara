@@ -1,0 +1,648 @@
+[
+ {
+  "n": "ITWorx",
+  "t": "prog",
+  "ci": [
+   "القاهرة",
+   "Cairo"
+  ],
+  "a": [
+   "شركة تقنية في مجال البرمجيات",
+   "Software / tech company"
+  ],
+  "r": [
+   "تدريب برمجة وتطوير برمجيات",
+   "Software development internship"
+  ],
+  "u": "https://www.itworx.com"
+ },
+ {
+  "n": "Link Development",
+  "t": "prog",
+  "ci": [
+   "القاهرة",
+   "Cairo"
+  ],
+  "a": [
+   "شركة تقنية في مجال البرمجيات",
+   "Software / tech company"
+  ],
+  "r": [
+   "تدريب برمجة وتطوير برمجيات",
+   "Software development internship"
+  ],
+  "u": "https://www.linkdev.com"
+ },
+ {
+  "n": "Integrant",
+  "t": "prog",
+  "ci": [
+   "القاهرة",
+   "Cairo"
+  ],
+  "a": [
+   "شركة تقنية في مجال البرمجيات",
+   "Software / tech company"
+  ],
+  "r": [
+   "تدريب برمجة وتطوير برمجيات",
+   "Software development internship"
+  ],
+  "u": "https://www.integrant.com"
+ },
+ {
+  "n": "Sumerge",
+  "t": "prog",
+  "ci": [
+   "القاهرة",
+   "Cairo"
+  ],
+  "a": [
+   "شركة تقنية في مجال البرمجيات",
+   "Software / tech company"
+  ],
+  "r": [
+   "تدريب برمجة وتطوير برمجيات",
+   "Software development internship"
+  ],
+  "u": "https://www.sumerge.com"
+ },
+ {
+  "n": "Instabug",
+  "t": "prog",
+  "ci": [
+   "القاهرة",
+   "Cairo"
+  ],
+  "a": [
+   "شركة تقنية في مجال البرمجيات",
+   "Software / tech company"
+  ],
+  "r": [
+   "تدريب برمجة وتطوير برمجيات",
+   "Software development internship"
+  ],
+  "u": "https://www.instabug.com"
+ },
+ {
+  "n": "Vezeeta",
+  "t": "prog",
+  "ci": [
+   "القاهرة",
+   "Cairo"
+  ],
+  "a": [
+   "شركة تقنية في مجال البرمجيات",
+   "Software / tech company"
+  ],
+  "r": [
+   "تدريب برمجة وتطوير برمجيات",
+   "Software development internship"
+  ],
+  "u": "https://www.vezeeta.com"
+ },
+ {
+  "n": "Yassir",
+  "t": "prog",
+  "ci": [
+   "القاهرة",
+   "Cairo"
+  ],
+  "a": [
+   "شركة تقنية في مجال البرمجيات",
+   "Software / tech company"
+  ],
+  "r": [
+   "تدريب برمجة وتطوير برمجيات",
+   "Software development internship"
+  ],
+  "u": "https://www.yassir.com"
+ },
+ {
+  "n": "Valeo",
+  "t": "prog",
+  "ci": [
+   "القاهرة",
+   "Cairo"
+  ],
+  "a": [
+   "شركة تقنية في مجال البرمجيات",
+   "Software / tech company"
+  ],
+  "r": [
+   "تدريب برمجة وتطوير برمجيات",
+   "Software development internship"
+  ],
+  "u": "https://www.valeo.com"
+ },
+ {
+  "n": "Teleperformance Egypt",
+  "t": "english",
+  "ci": [
+   "القاهرة والإسكندرية",
+   "القاهرة والإسكندرية"
+  ],
+  "a": [
+   "شركة بتشتغل بالإنجليزي (خدمة عملاء / تدريب)",
+   "English-working company (support / training)"
+  ],
+  "r": [
+   "تدريب خدمة عملاء ودعم بالإنجليزي",
+   "English-language customer support internship"
+  ],
+  "u": "https://www.tp.com"
+ },
+ {
+  "n": "Concentrix Egypt",
+  "t": "english",
+  "ci": [
+   "القاهرة",
+   "Cairo"
+  ],
+  "a": [
+   "شركة بتشتغل بالإنجليزي (خدمة عملاء / تدريب)",
+   "English-working company (support / training)"
+  ],
+  "r": [
+   "تدريب خدمة عملاء ودعم بالإنجليزي",
+   "English-language customer support internship"
+  ],
+  "u": "https://www.concentrix.com"
+ },
+ {
+  "n": "Foundever Egypt",
+  "t": "english",
+  "ci": [
+   "القاهرة",
+   "Cairo"
+  ],
+  "a": [
+   "شركة بتشتغل بالإنجليزي (خدمة عملاء / تدريب)",
+   "English-working company (support / training)"
+  ],
+  "r": [
+   "تدريب خدمة عملاء ودعم بالإنجليزي",
+   "English-language customer support internship"
+  ],
+  "u": "https://foundever.com"
+ },
+ {
+  "n": "Majid Al Futtaim",
+  "t": "english",
+  "ci": [
+   "مصر",
+   "Egypt"
+  ],
+  "a": [
+   "شركة بتشتغل بالإنجليزي (خدمة عملاء / تدريب)",
+   "English-working company (support / training)"
+  ],
+  "r": [
+   "تدريب خدمة عملاء ودعم بالإنجليزي",
+   "English-language customer support internship"
+  ],
+  "u": "https://www.majidalfuttaim.com"
+ },
+ {
+  "n": "British Council Egypt",
+  "t": "english",
+  "ci": [
+   "الجيزة والقاهرة والإسكندرية",
+   "الجيزة والقاهرة والإسكندرية"
+  ],
+  "a": [
+   "شركة بتشتغل بالإنجليزي (خدمة عملاء / تدريب)",
+   "English-working company (support / training)"
+  ],
+  "r": [
+   "تدريب خدمة عملاء ودعم بالإنجليزي",
+   "English-language customer support internship"
+  ],
+  "u": "https://www.britishcouncil.org.eg"
+ },
+ {
+  "n": "AMIDEAST Egypt",
+  "t": "english",
+  "ci": [
+   "الدقي ومصر الجديدة",
+   "الدقي ومصر الجديدة"
+  ],
+  "a": [
+   "شركة بتشتغل بالإنجليزي (خدمة عملاء / تدريب)",
+   "English-working company (support / training)"
+  ],
+  "r": [
+   "تدريب خدمة عملاء ودعم بالإنجليزي",
+   "English-language customer support internship"
+  ],
+  "u": "https://www.amideast.org/egypt"
+ },
+ {
+  "n": "Udjat Agency",
+  "t": "mkt",
+  "ci": [
+   "القاهرة",
+   "Cairo"
+  ],
+  "a": [
+   "وكالة تسويق رقمي",
+   "Digital marketing agency"
+  ],
+  "r": [
+   "تدريب تسويق رقمي وسوشيال ميديا",
+   "Digital marketing & social media internship"
+  ],
+  "u": "https://udjatagency.com"
+ },
+ {
+  "n": "Brightery",
+  "t": "mkt",
+  "ci": [
+   "القاهرة",
+   "Cairo"
+  ],
+  "a": [
+   "وكالة تسويق رقمي",
+   "Digital marketing agency"
+  ],
+  "r": [
+   "تدريب تسويق رقمي وسوشيال ميديا",
+   "Digital marketing & social media internship"
+  ],
+  "u": "https://brightery.com"
+ },
+ {
+  "n": "Dot IT",
+  "t": "mkt",
+  "ci": [
+   "مصر الجديدة",
+   "Heliopolis"
+  ],
+  "a": [
+   "وكالة تسويق رقمي",
+   "Digital marketing agency"
+  ],
+  "r": [
+   "تدريب تسويق رقمي وسوشيال ميديا",
+   "Digital marketing & social media internship"
+  ],
+  "u": "https://dotit.com.eg"
+ },
+ {
+  "n": "eMarketing Egypt",
+  "t": "mkt",
+  "ci": [
+   "القاهرة",
+   "Cairo"
+  ],
+  "a": [
+   "وكالة تسويق رقمي",
+   "Digital marketing agency"
+  ],
+  "r": [
+   "تدريب تسويق رقمي وسوشيال ميديا",
+   "Digital marketing & social media internship"
+  ],
+  "u": "https://emarketingegypt.com"
+ },
+ {
+  "n": "ARQQA",
+  "t": "mkt",
+  "ci": [
+   "مصر الجديدة",
+   "Heliopolis"
+  ],
+  "a": [
+   "وكالة تسويق رقمي",
+   "Digital marketing agency"
+  ],
+  "r": [
+   "تدريب تسويق رقمي وسوشيال ميديا",
+   "Digital marketing & social media internship"
+  ],
+  "u": "https://arqqa.com"
+ },
+ {
+  "n": "Icon Creations",
+  "t": "mkt",
+  "ci": [
+   "القاهرة",
+   "Cairo"
+  ],
+  "a": [
+   "وكالة تسويق رقمي",
+   "Digital marketing agency"
+  ],
+  "r": [
+   "تدريب تسويق رقمي وسوشيال ميديا",
+   "Digital marketing & social media internship"
+  ],
+  "u": "https://iconcreations.com"
+ },
+ {
+  "n": "MO4 Network",
+  "t": "mkt",
+  "ci": [
+   "القاهرة",
+   "Cairo"
+  ],
+  "a": [
+   "وكالة تسويق رقمي",
+   "Digital marketing agency"
+  ],
+  "r": [
+   "تدريب تسويق رقمي وسوشيال ميديا",
+   "Digital marketing & social media internship"
+  ],
+  "u": "https://mo4.network"
+ },
+ {
+  "n": "Green Mind Agency",
+  "t": "mkt",
+  "ci": [
+   "القاهرة",
+   "Cairo"
+  ],
+  "a": [
+   "وكالة تسويق رقمي",
+   "Digital marketing agency"
+  ],
+  "r": [
+   "تدريب تسويق رقمي وسوشيال ميديا",
+   "Digital marketing & social media internship"
+  ],
+  "u": "https://greenmindagency.com"
+ },
+ {
+  "n": "Infomineo",
+  "t": "data",
+  "ci": [
+   "القاهرة",
+   "Cairo"
+  ],
+  "a": [
+   "شركة تعتمد على البيانات والتحليل",
+   "Data & analytics-driven company"
+  ],
+  "r": [
+   "تدريب تحليل بيانات",
+   "Data analysis internship"
+  ],
+  "u": "https://infomineo.com"
+ },
+ {
+  "n": "Yassir",
+  "t": "data",
+  "ci": [
+   "القاهرة",
+   "Cairo"
+  ],
+  "a": [
+   "شركة تعتمد على البيانات والتحليل",
+   "Data & analytics-driven company"
+  ],
+  "r": [
+   "تدريب تحليل بيانات",
+   "Data analysis internship"
+  ],
+  "u": "https://www.yassir.com"
+ },
+ {
+  "n": "Klivvr",
+  "t": "data",
+  "ci": [
+   "القاهرة",
+   "Cairo"
+  ],
+  "a": [
+   "شركة تعتمد على البيانات والتحليل",
+   "Data & analytics-driven company"
+  ],
+  "r": [
+   "تدريب تحليل بيانات",
+   "Data analysis internship"
+  ],
+  "u": "https://klivvr.com"
+ },
+ {
+  "n": "Al Ahly Momkn",
+  "t": "data",
+  "ci": [
+   "القاهرة",
+   "Cairo"
+  ],
+  "a": [
+   "شركة تعتمد على البيانات والتحليل",
+   "Data & analytics-driven company"
+  ],
+  "r": [
+   "تدريب تحليل بيانات",
+   "Data analysis internship"
+  ],
+  "u": "https://alahlymomkn.com"
+ },
+ {
+  "n": "Teradata",
+  "t": "data",
+  "ci": [
+   "القاهرة",
+   "Cairo"
+  ],
+  "a": [
+   "شركة تعتمد على البيانات والتحليل",
+   "Data & analytics-driven company"
+  ],
+  "r": [
+   "تدريب تحليل بيانات",
+   "Data analysis internship"
+  ],
+  "u": "https://www.teradata.com"
+ },
+ {
+  "n": "IBM Egypt",
+  "t": "data",
+  "ci": [
+   "القاهرة",
+   "Cairo"
+  ],
+  "a": [
+   "شركة تعتمد على البيانات والتحليل",
+   "Data & analytics-driven company"
+  ],
+  "r": [
+   "تدريب تحليل بيانات",
+   "Data analysis internship"
+  ],
+  "u": "https://www.ibm.com/eg-en"
+ },
+ {
+  "n": "PwC Egypt",
+  "t": "data",
+  "ci": [
+   "القاهرة",
+   "Cairo"
+  ],
+  "a": [
+   "شركة تعتمد على البيانات والتحليل",
+   "Data & analytics-driven company"
+  ],
+  "r": [
+   "تدريب تحليل بيانات",
+   "Data analysis internship"
+  ],
+  "u": "https://www.pwc.com/eg"
+ },
+ {
+  "n": "GS1 Egypt",
+  "t": "data",
+  "ci": [
+   "القاهرة",
+   "Cairo"
+  ],
+  "a": [
+   "شركة تعتمد على البيانات والتحليل",
+   "Data & analytics-driven company"
+  ],
+  "r": [
+   "تدريب تحليل بيانات",
+   "Data analysis internship"
+  ],
+  "u": "https://www.gs1eg.org"
+ },
+ {
+  "n": "Deloitte Egypt",
+  "t": "biz",
+  "ci": [
+   "القاهرة",
+   "Cairo"
+  ],
+  "a": [
+   "شركة إدارة واستشارات أعمال",
+   "Business & consulting firm"
+  ],
+  "r": [
+   "تدريب إدارة أعمال وعمليات",
+   "Business management & operations internship"
+  ],
+  "u": "https://www2.deloitte.com/eg"
+ },
+ {
+  "n": "TMF Group Egypt",
+  "t": "biz",
+  "ci": [
+   "القاهرة",
+   "Cairo"
+  ],
+  "a": [
+   "شركة إدارة واستشارات أعمال",
+   "Business & consulting firm"
+  ],
+  "r": [
+   "تدريب إدارة أعمال وعمليات",
+   "Business management & operations internship"
+  ],
+  "u": "https://www.tmf-group.com/eg"
+ },
+ {
+  "n": "SME Consulting Castle",
+  "t": "biz",
+  "ci": [
+   "القاهرة",
+   "Cairo"
+  ],
+  "a": [
+   "شركة إدارة واستشارات أعمال",
+   "Business & consulting firm"
+  ],
+  "r": [
+   "تدريب إدارة أعمال وعمليات",
+   "Business management & operations internship"
+  ],
+  "u": "https://smecastle.com"
+ },
+ {
+  "n": "City Squares",
+  "t": "biz",
+  "ci": [
+   "القاهرة",
+   "Cairo"
+  ],
+  "a": [
+   "شركة إدارة واستشارات أعمال",
+   "Business & consulting firm"
+  ],
+  "r": [
+   "تدريب إدارة أعمال وعمليات",
+   "Business management & operations internship"
+  ],
+  "u": "https://citysquares.com.eg"
+ },
+ {
+  "n": "EMRO",
+  "t": "biz",
+  "ci": [
+   "القاهرة",
+   "Cairo"
+  ],
+  "a": [
+   "شركة إدارة واستشارات أعمال",
+   "Business & consulting firm"
+  ],
+  "r": [
+   "تدريب إدارة أعمال وعمليات",
+   "Business management & operations internship"
+  ],
+  "u": "https://emro-eg.com"
+ },
+ {
+  "n": "CONCEPT Business Consulting",
+  "t": "biz",
+  "ci": [
+   "القاهرة",
+   "Cairo"
+  ],
+  "a": [
+   "شركة إدارة واستشارات أعمال",
+   "Business & consulting firm"
+  ],
+  "r": [
+   "تدريب إدارة أعمال وعمليات",
+   "Business management & operations internship"
+  ],
+  "u": "https://concept-bc.com"
+ },
+ {
+  "n": "B-Strategies",
+  "t": "biz",
+  "ci": [
+   "القاهرة",
+   "Cairo"
+  ],
+  "a": [
+   "شركة إدارة واستشارات أعمال",
+   "Business & consulting firm"
+  ],
+  "r": [
+   "تدريب إدارة أعمال وعمليات",
+   "Business management & operations internship"
+  ],
+  "u": "https://b-strategies.com"
+ },
+ {
+  "n": "Teleperformance",
+  "t": "biz",
+  "ci": [
+   "القاهرة",
+   "Cairo"
+  ],
+  "a": [
+   "شركة إدارة واستشارات أعمال",
+   "Business & consulting firm"
+  ],
+  "r": [
+   "تدريب إدارة أعمال وعمليات",
+   "Business management & operations internship"
+  ],
+  "u": "https://www.tp.com"
+ }
+]
