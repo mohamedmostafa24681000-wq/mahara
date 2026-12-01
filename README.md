@@ -1,6 +1,8 @@
 # Mehara | مِهارة
 Needs Node.js 22.13+ only. No `npm install`.
 
+Live demo: https://mahara-gyu1.onrender.com
+
 ## Run
 1. `cp .env.example .env`
 2. Fill `.env`: one AI key (`GROQ_API_KEY` for Groq, free; or `ANTHROPIC_API_KEY`; or `GEMINI_API_KEY`) and `ADMIN_EMAIL` + `ADMIN_PASSWORD`.
