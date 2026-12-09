@@ -309,9 +309,9 @@ function pngIcon(size,pad){
  return Buffer.concat([Buffer.from([137,80,78,71,13,10,26,10]),chunk('IHDR',ihdr),chunk('IDAT',zlib.deflateSync(raw,{level:9})),chunk('IEND',Buffer.alloc(0))]);
 }
 const IB=require('./icons.js');
-const ICONS={'/icon-192.png':()=>IB['192'],'/icon-512.png':()=>IB['512'],'/icon-maskable-512.png':()=>IB['maskable'],'/apple-touch-icon.png':()=>IB['apple']};
+const ICONS={'/icon-192.png':()=>IB['192'],'/icon-512.png':()=>IB['512'],'/icon-maskable-512.png':()=>IB['maskable'],'/apple-touch-icon.png':()=>IB['apple'],'/icons/mark-192-v2.png':()=>IB['192'],'/icons/mark-512-v2.png':()=>IB['512'],'/icons/mark-maskable-512-v2.png':()=>IB['maskable'],'/icons/mark-180-v2.png':()=>IB['apple']};
 const ICONC=new Map(),HTMLC=new Map();
-const HTMLHEAD='<link rel="manifest" href="manifest.webmanifest"><link rel="icon" type="image/svg+xml" href="favicon.svg"><link rel="apple-touch-icon" href="apple-touch-icon.png?v=7"><meta name="theme-color" content="#08080B">';
+const HTMLHEAD='<link rel="manifest" href="manifest.webmanifest"><link rel="icon" type="image/svg+xml" href="favicon.svg"><link rel="apple-touch-icon" href="/icons/mark-180-v2.png"><meta name="theme-color" content="#08080B">';
 const send=(res,s,body,h={})=>{res.writeHead(s,{...SEC,...h});res.end(body)};
 const SRV=http.createServer(async(req,res)=>{try{
  req.ip=E.TRUST_PROXY?String(req.headers['x-forwarded-for']||'').split(',')[0].trim()||req.socket.remoteAddress:req.socket.remoteAddress;
@@ -330,11 +330,11 @@ const SRV=http.createServer(async(req,res)=>{try{
   if(ms>1500)console.warn('[slow]',key,ms+'ms');
   if(dk)DED.set(dk,{t:Date.now(),body:JSON.stringify(out)});
   return send(res,200,JSON.stringify(out),{'Content-Type':'application/json','Cache-Control':'no-store',...(res.getHeader('Set-Cookie')?{'Set-Cookie':res.getHeader('Set-Cookie')}:{})})}
- if(ICONS[url.pathname]){let b=ICONC.get(url.pathname);if(!b){b=ICONS[url.pathname]();ICONC.set(url.pathname,b)}return send(res,200,b,{'Content-Type':'image/png','Cache-Control':'public, max-age=86400'})}
+ if(ICONS[url.pathname]){let b=ICONC.get(url.pathname);if(!b){b=ICONS[url.pathname]();ICONC.set(url.pathname,b)}const imm=url.pathname.indexOf('/icons/')===0;return send(res,200,b,{'Content-Type':'image/png','Cache-Control':imm?'public, max-age=31536000, immutable':'public, max-age=86400'})}
  if(req.method!=='GET'&&req.method!=='HEAD')return send(res,405,'');
  let f=decodeURIComponent(url.pathname);if(f==='/')f='/index.html';const full=path.resolve(__dirname,'.'+f);
  if(path.dirname(full)!==__dirname||!MIME[path.extname(full)]||(path.extname(full)==='.js'&&!['app.js','sw.js'].includes(path.basename(full)))||!fs.existsSync(full))return send(res,404,'Not found',{'Content-Type':'text/plain'});
- if(path.extname(full)==='.html'){let b=HTMLC.get(full);if(!b){const t=fs.readFileSync(full,'utf8');b=Buffer.from(t.replace('</head>',HTMLHEAD+'</head>').replace('href="apple-touch-icon.png"','href="apple-touch-icon.png?v=7"').replace('content="#0A0714"','content="#08080B"')) ;HTMLC.set(full,b)}return send(res,200,b,{'Content-Type':MIME['.html'],'Cache-Control':'no-cache'})}
+ if(path.extname(full)==='.html'){let b=HTMLC.get(full);if(!b){const t=fs.readFileSync(full,'utf8');b=Buffer.from(t.replace('</head>',HTMLHEAD+'</head>').replace('href="apple-touch-icon.png"','href="/icons/mark-180-v2.png"').replace('content="#0A0714"','content="#08080B"')) ;HTMLC.set(full,b)}return send(res,200,b,{'Content-Type':MIME['.html'],'Cache-Control':'no-cache'})}
  send(res,200,fs.readFileSync(full),{'Content-Type':MIME[path.extname(full)],'Cache-Control':'no-cache'});
 }catch(e){const s=e instanceof HE?e.s:500;if(s===500)console.error(e);const h={'Content-Type':'application/json'};const sc=res.getHeader&&res.getHeader('Set-Cookie');send(res,s,JSON.stringify({error:e instanceof HE?e.message:'server'}),h)}});
 SRV.requestTimeout=30000;SRV.headersTimeout=20000;SRV.keepAliveTimeout=65000;
