@@ -15,7 +15,9 @@
      "تبني صفحات بتشتغل على الموبايل وتفهم الـDOM والأحداث.",
      "Build mobile-friendly pages and understand the DOM and events."
     ],
-    "cs": [],
+    "cs": [
+     "https://javascript.info/"
+    ],
     "ex": "أساسيات الويب",
     "pjn": [
      "انشر صفحة شخصية بسيطة على الإنترنت",
@@ -32,7 +34,10 @@
      "تشتغل بمكوّنات وحالة، وتستهلك API من واجهة حقيقية.",
      "Work with components and state, and consume an API from a real interface."
     ],
-    "cs": [],
+    "cs": [
+     "https://react.dev/learn",
+     "https://fullstackopen.com/en/"
+    ],
     "ex": "React",
     "pjn": [
      "تطبيق قائمة مهام بـReact",
@@ -49,7 +54,9 @@
      "تبني REST API بسيط وتحفظ بيانات في قاعدة بيانات.",
      "Build a simple REST API and store data in a database."
     ],
-    "cs": [],
+    "cs": [
+     "https://sqlbolt.com/"
+    ],
     "ex": "Node وقواعد البيانات",
     "pjn": [
      "API صغير مربوط بالواجهة",
@@ -66,7 +73,11 @@
      "تشتغل بفروع وpull requests وتكتب اختبارات أولى وتستخدم مساعد ذكاء اصطناعي بذكاء.",
      "Work with branches and pull requests, write first tests, and use AI assistance well."
     ],
-    "cs": [],
+    "cs": [
+     "https://learngitbranching.js.org/",
+     "https://jestjs.io/docs/getting-started",
+     "https://learn.microsoft.com/en-us/training/paths/copilot/"
+    ],
     "ex": "Git والاختبارات",
     "pjn": [
      "ساهم في مشروع مفتوح المصدر ببونت واحد",
@@ -414,10 +425,14 @@
      "Communication and listening"
     ],
     "g": [
-     "تسمع قبل ما ترد وتوصل فكرتك في دقيقة.",
-     "Listen before replying and land your point in a minute."
+     "تسمع قبل ما ترد وتوصل فكرتك، وتشتغل في فريق، وتفهم الذكاء الاصطناعي كأداة شغل.",
+     "Listen before replying, land your point, work in a team, and treat AI as a work tool."
     ],
-    "cs": [],
+    "cs": [
+     "https://www.coursera.org/learn/wharton-communication-skills",
+     "https://www.coursera.org/learn/teamwork-skills-effective-communication",
+     "https://www.coursera.org/learn/ai-for-everyone"
+    ],
     "ex": "التواصل الفعّال",
     "pjn": [
      "اشرح فكرة في دقيقة واحدة في المجتمع",
@@ -431,10 +446,14 @@
      "Teamwork and professionalism"
     ],
     "g": [
-     "تسلّم شغل في وقته وتتعامل مع خلاف بشكل مهني.",
-     "Deliver on time and handle disagreement professionally."
+     "تسلّم شغل في وقته، تتعامل مع خلاف بشكل مهني، وتخدم العميل صح.",
+     "Deliver on time, handle disagreement professionally, and serve the customer well."
     ],
-    "cs": [],
+    "cs": [
+     "https://www.coursera.org/learn/grit-and-growth-mindset",
+     "https://www.coursera.org/learn/wharton-success",
+     "https://alison.com/course/customer-service-skills"
+    ],
     "ex": "العمل الجماعي",
     "pjn": [
      "نظّم مهمة جماعية وقيّم النتيجة",
@@ -448,10 +467,15 @@
      "Analytical thinking and time management"
     ],
     "g": [
-     "تفكك مشكلة لأجزاء وترتب أولوياتك.",
-     "Break a problem into parts and order your priorities."
+     "تفكك مشكلة، تفكر بشكل خلاق، وترتب أولوياتك.",
+     "Break a problem down, think creatively, and order your priorities."
     ],
-    "cs": [],
+    "cs": [
+     "https://www.coursera.org/learn/critical-thinking-skills",
+     "https://www.coursera.org/learn/creative-thinking-techniques-and-tools-for-success",
+     "https://www.coursera.org/learn/work-smarter-not-harder",
+     "https://www.coursera.org/learn/problem-solving"
+    ],
     "ex": "إدارة الوقت",
     "pjn": [
      "خطة أسبوع ومراجعتها في الآخر",
