@@ -147,3 +147,20 @@ h1 em,.big{background:linear-gradient(100deg,var(--a1),var(--a2) 60%,var(--a3));
 :root:not([data-theme=dark]) h1 em,:root:not([data-theme=dark]) .big{background:linear-gradient(100deg,#2F5FA8,#1E3F7A);-webkit-background-clip:text;background-clip:text;color:transparent}
 :root:not([data-theme=dark]) .hero::before{background:radial-gradient(560px 320px at 85% 8%,rgba(76,127,198,.18),transparent)}
 :root:not([data-theme=dark]) .hv .card{background:#fff}
+
+/* ===== community (v2) ===== */
+.cav{width:38px;height:38px;object-fit:cover;border-radius:50%;display:grid;place-items:center;flex:none;background:linear-gradient(135deg,var(--pri),var(--pri2));color:#fff;font-weight:700;font-size:1.05rem;box-shadow:0 6px 14px -8px var(--pri)}
+.ph{align-items:center;gap:10px;flex-wrap:nowrap}
+.post{cursor:pointer}
+.post:hover{border-color:var(--pri);transform:translateY(-2px)}
+.post h3{margin:0;font-size:1.12rem}
+.clamp{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;line-height:1.65}
+.pbody{line-height:1.95;font-size:1rem;white-space:pre-wrap;word-break:break-word}
+.composer textarea{min-height:92px}
+.comhd{line-height:1.5;margin-bottom:2px}
+.comsub{margin:12px 0 18px;line-height:1.85}
+.comgate{flex-direction:row;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;padding:16px 20px}
+.cn{font-weight:700;opacity:.6;font-size:.82em;margin-inline-start:5px}
+.combar{justify-content:space-between;margin:4px 0 14px}
+.reply{padding:14px 16px;gap:8px}
+@media(max-width:560px){.combar{flex-direction:column;align-items:flex-start;gap:8px}.cav{width:34px;height:34px;font-size:.95rem}}
