@@ -14,6 +14,13 @@ CREATE TABLE IF NOT EXISTS enroll(uid INTEGER,cid INTEGER,PRIMARY KEY(uid,cid));
 CREATE TABLE IF NOT EXISTS items(id INTEGER PRIMARY KEY AUTOINCREMENT,type TEXT,data TEXT);
 CREATE TABLE IF NOT EXISTS apps(uid INTEGER,oid INTEGER,status TEXT DEFAULT 'applied',created INTEGER,PRIMARY KEY(uid,oid));`);
 try{db.exec("ALTER TABLE users ADD COLUMN role TEXT DEFAULT 'user'")}catch{}
+try{db.exec("ALTER TABLE users ADD COLUMN track TEXT")}catch{}
+try{db.exec("ALTER TABLE users ADD COLUMN photo TEXT")}catch{}
+db.exec(`CREATE TABLE IF NOT EXISTS posts(id INTEGER PRIMARY KEY AUTOINCREMENT,uid INTEGER,track TEXT,title TEXT,body TEXT,created INTEGER,pin INTEGER DEFAULT 0);
+CREATE TABLE IF NOT EXISTS replies(id INTEGER PRIMARY KEY AUTOINCREMENT,pid INTEGER,uid INTEGER,body TEXT,created INTEGER);
+CREATE TABLE IF NOT EXISTS plikes(pid INTEGER,uid INTEGER,PRIMARY KEY(pid,uid));
+CREATE INDEX IF NOT EXISTS posts_track ON posts(track,id);
+CREATE INDEX IF NOT EXISTS replies_pid ON replies(pid,id);`);
 const load=f=>JSON.parse(fs.readFileSync(path.join(__dirname,f),'utf8'));
 const items=type=>db.prepare('SELECT id,data FROM items WHERE type=? ORDER BY id').all(type).map(r=>({id:r.id,...JSON.parse(r.data)}));
 const addItem=(type,d)=>Number(db.prepare('INSERT INTO items(type,data) VALUES(?,?)').run(type,JSON.stringify(d)).lastInsertRowid);
@@ -23,6 +30,17 @@ if(!db.prepare("SELECT 1 FROM items WHERE type='company'").get()){
  const d=n=>new Date(Date.now()+n*864e5).toISOString().slice(0,10),pay=['تحدده الشركة','Set by the company'],dur=['٣ شهور','3 months'];
  const O=[['prog','مطوّر برمجيات متدرب','Software Development Intern',40],['prog','متدرب اختبار جودة (QA)','QA Intern',25],['english','متدرب دعم عملاء بالإنجليزي','English Customer Support Intern',30],['mkt','متدرب تسويق رقمي','Digital Marketing Intern',45],['mkt','متدرب إدارة سوشيال ميديا','Social Media Intern',-5],['data','متدرب تحليل بيانات','Data Analyst Intern',35],['data','متدرب Business Intelligence','BI Intern',60],['biz','متدرب إدارة عمليات','Operations Intern',28],['biz','متدرب استشارات أعمال','Business Consulting Intern',50]];
  for(const[t,ar,en,dl]of O)addItem('opp',{title:[ar,en],cid:first[t],t,dur,pay,dl:d(dl),open:1,req:['طالب أو خريج، رغبة في التعلم، والتزام بمواعيد التدريب.','Student or graduate, eager to learn, committed to the schedule.'],desc:['فرصة تجريبية لغرض العرض. التفاصيل الفعلية تحددها الشركة.','Demo listing for presentation. Actual details are set by the company.']})}
+if(!db.prepare('SELECT 1 FROM posts LIMIT 1').get()){
+ let tid=db.prepare("SELECT id FROM users WHERE email='team@mehara.local'").get();
+ if(!tid){const salt=crypto.randomBytes(16).toString('hex');tid={id:Number(db.prepare("INSERT INTO users(name,email,hash,salt,domain,created,role) VALUES('فريق مِهارة','team@mehara.local',?,?,'both',?,'user')").run(crypto.randomBytes(32).toString('hex'),salt,Date.now()).lastInsertRowid)}}
+ const W=[
+ ['prog','أهلاً بيكم في مجتمع البرمجة 💻','المكان ده لأسئلة البرمجة: لغات، مشاريع، أخطاء الكود، وأول شغل. اكتب سؤالك في بوست لوحده، وحط اسم اللغة أو الأداة في العنوان عشان اللي يعرف يساعدك بسرعة.\n\nسؤال للبداية: إيه أول حاجة صغيرة عملتها لوحدك من غير ما تخلص كورس؟'],
+ ['english','مجتمع الإنجليزي 🗣','اكتب هنا جملة أو موقف اتحرجت فيه بالإنجليزي، وإحنا نساعدك تصيغه صح. تقدر كمان تسأل عن مصطلحات الشغل والانترفيو.\n\nسؤال للبداية: إيه أصعب موقف بالإنجليزي قابلته في تدريب أو مقابلة؟'],
+ ['mkt','مجتمع التسويق 📈','كامبينات، سوشيال ميديا، ومحتوى. شارك نتيجة حملة عملتها أو اسأل عن أول كامبين من غير ميزانية.\n\nسؤال للبداية: إيه أول صفحة عملتها، وإيه اللي اتعلمته منها؟'],
+ ['data','مجتمع تحليل البيانات 📊','Excel، SQL، Power BI، وبورتفوليو. اسأل عن الداتا سيت المناسب لأول مشروع، أو راجع مع حد شغل جدول أو داشبورد.\n\nسؤال للبداية: بتفضل تبدأ بـ Excel ولا SQL؟ وليه؟'],
+ ['biz','مجتمع إدارة الأعمال 🧭','عمليات، استشارات، ودراسات حالة. اسأل عن أول تدريب إداري، وإزاي تجهز CV وسؤال مقابلة ليه.\n\nسؤال للبداية: لو عندك شركة صغيرة، إيه أول حاجة بتنظمها فيها؟'],
+ ['mech','مجتمع الميكاترونكس ⚙️','PLC، حساسات، CNC، وصيانة. اسأل عن مشروع تخرج، أو ورشة قريبة منك، أو قطعة مش لاقيها.\n\nسؤال للبداية: إيه أكتر جزء بتحبه في الميكاترونكس؟']];
+ for(const[t,ti,bo]of W)db.prepare('INSERT INTO posts(uid,track,title,body,created,pin) VALUES(?,?,?,?,?,1)').run(tid.id,t,ti,bo,Date.now()-864e5)}
 if(E.ADMIN_EMAIL&&(E.ADMIN_PASSWORD||'').length>=8){const em=E.ADMIN_EMAIL.toLowerCase(),salt=crypto.randomBytes(16).toString('hex');const ex=db.prepare('SELECT id FROM users WHERE email=?').get(em);if(ex)db.prepare("UPDATE users SET hash=?,salt=?,role='admin' WHERE id=?").run(crypto.scryptSync(E.ADMIN_PASSWORD,salt,64).toString('hex'),salt,ex.id);else db.prepare("INSERT INTO users(name,email,hash,salt,domain,created,role) VALUES('Admin',?,?,?,'both',?,'admin')").run(em,crypto.scryptSync(E.ADMIN_PASSWORD,salt,64).toString('hex'),salt,Date.now())}
 class HE extends Error{constructor(s,m){super(m);this.s=s}}
 const sha=s=>crypto.createHash('sha256').update(s).digest('hex');
@@ -31,7 +49,7 @@ const hits=new Map();
 function limit(key,max,ms){const n=Date.now(),a=(hits.get(key)||[]).filter(x=>n-x<ms);if(a.length>=max)throw new HE(429,'rate');a.push(n);hits.set(key,a)}
 setInterval(()=>{const n=Date.now();for(const[k,a]of hits){if(!a.some(x=>n-x<9e5))hits.delete(k)}db.prepare('DELETE FROM sessions WHERE exp<?').run(n)},6e5).unref();
 const cookie=(req,k)=>{const m=(req.headers.cookie||'').split(/;\s*/).find(x=>x.startsWith(k+'='));return m?m.slice(k.length+1):null};
-function user(req){const t=cookie(req,'sid');if(!t)return null;return db.prepare('SELECT u.id,u.name,u.email,u.domain,u.role FROM sessions s JOIN users u ON u.id=s.uid WHERE s.th=? AND s.exp>?').get(sha(t),Date.now())||null}
+function user(req){const t=cookie(req,'sid');if(!t)return null;return db.prepare('SELECT u.id,u.name,u.email,u.domain,u.role,u.track,u.photo FROM sessions s JOIN users u ON u.id=s.uid WHERE s.th=? AND s.exp>?').get(sha(t),Date.now())||null}
 function login(res,uid){const t=crypto.randomBytes(32).toString('hex');db.prepare('INSERT INTO sessions VALUES(?,?,?)').run(sha(t),uid,Date.now()+30*864e5);res.setHeader('Set-Cookie',`sid=${t}; HttpOnly; SameSite=Lax; Path=/; Max-Age=${30*86400}${E.NODE_ENV==='production'?'; Secure':''}`)}
 const str=(v,min,max)=>{if(typeof v!=='string')throw new HE(400,'invalid');v=v.trim();if(v.length<min||v.length>max)throw new HE(400,'invalid');return v};
 const need=(req,adm)=>{const u=user(req);if(!u)throw new HE(401,'auth');if(adm&&u.role!=='admin')throw new HE(403,'auth');return u};
@@ -78,7 +96,7 @@ const SCH={
 company:b=>({n:s2(b.n,100),t:trk(b.t),ci:s2(b.ci,80),a:s2(b.a,300,0),r:s2(b.r,200,0),u:url(b.u)}),
 course:b=>({n:s2(b.n,150),p:str(b.p,1,60),t:trk(b.t),u:url(b.u),f:+b.f?1:0,pc:+b.f?0:num(b.pc||0,0,1e6),l:b.l==='ar'?'ar':'en',lv:['b','i','a'].includes(b.lv)?b.lv:'b',h:b.h?num(b.h,0,2000):undefined,note:b.note?str(b.note,1,100):undefined,ai:MODES[b.ai]?b.ai:undefined}),
 opp:b=>{if(!db.prepare("SELECT 1 FROM items WHERE id=? AND type='company'").get(b.cid|0))throw new HE(400,'invalid');if(!/^\d{4}-\d{2}-\d{2}$/.test(b.dl||''))throw new HE(400,'invalid');return{title:s2(b.title,120),cid:b.cid|0,t:trk(b.t),dur:s2(b.dur,60),pay:s2(b.pay,60),dl:b.dl,open:+b.open===0?0:1,req:s2(b.req,600,0),desc:s2(b.desc,800,0)}}};
-const STATUS=['applied','review','interview','accepted','rejected'],PAGES=['index','advisor','internships','companies','courses','exam','interview','tutor','account','legal'];
+const STATUS=['applied','review','interview','accepted','rejected'],PAGES=['index','advisor','internships','companies','courses','community','exam','interview','tutor','account','legal'];
 Object.assign(R,{
 'POST apply':async(req,res,b)=>{const u=need(req);const o=db.prepare("SELECT data FROM items WHERE id=? AND type='opp'").get(b.id|0);if(!o)throw new HE(400,'invalid');const d=JSON.parse(o.data);if(!d.open||d.dl<new Date().toISOString().slice(0,10))throw new HE(409,'closed');try{db.prepare('INSERT INTO apps(uid,oid,status,created) VALUES(?,?,?,?)').run(u.id,b.id|0,'applied',Date.now())}catch{throw new HE(409,'dup')}return{ok:1}},
 'POST password':async(req,res,b)=>{const u=need(req);limit('pw'+u.id,10,9e5);const r=db.prepare('SELECT * FROM users WHERE id=?').get(u.id),np=str(b.newPassword,8,200);if(!crypto.timingSafeEqual(Buffer.from(hashPw(str(b.password,1,200),r.salt),'hex'),Buffer.from(r.hash,'hex')))throw new HE(401,'creds');const salt=crypto.randomBytes(16).toString('hex');db.prepare('UPDATE users SET hash=?,salt=? WHERE id=?').run(hashPw(np,salt),salt,u.id);return{ok:1}},
@@ -93,6 +111,56 @@ Object.assign(R,{
  let me='Guest (not logged in).';if(u){const adv=db.prepare("SELECT data FROM results WHERE uid=? AND kind='advisor' ORDER BY id DESC LIMIT 1").get(u.id),ap=db.prepare('SELECT oid,status FROM apps WHERE uid=?').all(u.id);me=`User: ${u.name}. Top tracks: ${adv?JSON.parse(adv.data).recs.map(r=>r.t+' '+r.pc+'%').join(', '):'none yet'}. Applications: ${ap.map(a=>'#'+a.oid+' '+a.status).join(', ')||'none'}.`}
  const sys=`${BASE}\nRole: the voice/chat assistant of the Mehara site; user is on page "${String(b.page||'').slice(0,20)}". Reply in the language of the user\'s latest message: simple Egyptian Arabic if they write Arabic, English if they write English. Use at most 60 words, plain text, no Markdown or lists (replies may be read aloud). Use ONLY the site data below for facts about companies, opportunities and courses; if something is not there, say you don't know. Never invent opportunities.\nTo open a page, end your reply with [[GO:page]] and only when the user asks to open or go somewhere. Pages: ${PAGES.join(', ')}. Tracks: prog (Programming), english, mkt (Digital Marketing), data (Data Analysis), biz (Business), mech (Mechatronics).\n${me}\nCompanies: ${Object.values(cn).length}. Open internships:\n${open||'none'}\nCourses: ${crs}`;
  return{text:(await ask(sys,cleanMsgs(b.messages).slice(-12),500)).trim()}},
+});
+// ---------- community (v2 feature) ----------
+const COM={
+ posts:db.prepare("SELECT p.id,p.uid,p.title,p.body,p.created,p.pin,u.name,u.photo FROM posts p JOIN users u ON u.id=p.uid WHERE p.track=? ORDER BY p.pin DESC,p.id DESC LIMIT 60"),
+ one:db.prepare("SELECT p.id,p.uid,p.track,p.title,p.body,p.created,p.pin,u.name,u.photo FROM posts p JOIN users u ON u.id=p.uid WHERE p.id=?"),
+ nposts:db.prepare("SELECT track,count(*) c FROM posts GROUP BY track"),
+ nmem:db.prepare("SELECT track,count(*) c FROM users WHERE track IS NOT NULL GROUP BY track"),
+ nrep:db.prepare("SELECT count(*) c FROM replies WHERE pid=?"),
+ nlike:db.prepare("SELECT count(*) c FROM plikes WHERE pid=?"),
+ liked:db.prepare("SELECT 1 FROM plikes WHERE pid=? AND uid=?"),
+ thread:db.prepare("SELECT r.id,r.uid,r.body,r.created,u.name,u.photo FROM replies r JOIN users u ON u.id=r.uid WHERE r.pid=? ORDER BY r.id LIMIT 300")};
+const comPost=(p,uid)=>({id:p.id,title:p.title,body:p.body,created:p.created,pin:p.pin,name:p.name,photo:p.photo||null,replies:COM.nrep.get(p.id).c,likes:COM.nlike.get(p.id).c,liked:!!COM.liked.get(p.id,uid),mine:p.uid===uid});
+Object.assign(R,{
+'GET community':async(req)=>{
+ const q=new URL(req.url,'http://x').searchParams,u=user(req),uid=u?u.id:-1,sel=q.get('t');
+ const track=TRACKS.includes(sel)?sel:(u&&TRACKS.includes(u.track)?u.track:'prog');
+ const pc=Object.fromEntries(COM.nposts.all().map(r=>[r.track,r.c])),mc=Object.fromEntries(COM.nmem.all().map(r=>[r.track,r.c]));
+ const posts=COM.posts.all(track).map(p=>comPost(p,uid));
+ const out={track,tracks:TRACKS.map(t=>({t,posts:pc[t]||0,members:mc[t]||0})),posts,me:u?{id:u.id,name:u.name,track:u.track||null}:null};
+ const pid=+(q.get('p')||0);
+ if(pid){const p=posts.find(x=>x.id===pid)||(()=>{const r=COM.one.get(pid);return r?{...comPost(r,uid),track:r.track}:null})();
+  if(p)out.post={...p,thread:COM.thread.all(pid).map(r=>({id:r.id,body:r.body,created:r.created,name:r.name,photo:r.photo||null,mine:r.uid===uid}))}}
+ return out},
+'POST community/post':async(req,res,b)=>{const u=need(req);limit('cp'+u.id,12,6e5);
+ const track=trk(b.track),title=str(b.title,4,120),body=str(b.body,10,4000);
+ const id=Number(db.prepare('INSERT INTO posts(uid,track,title,body,created) VALUES(?,?,?,?,?)').run(u.id,track,title,body,Date.now()).lastInsertRowid);
+ if(!u.track)db.prepare('UPDATE users SET track=? WHERE id=?').run(track,u.id);
+ return{id,track}},
+'POST community/reply':async(req,res,b)=>{const u=need(req);limit('cr'+u.id,40,6e5);
+ const pid=num(b.pid,1,1e9),body=str(b.body,1,1200);
+ if(!db.prepare('SELECT 1 FROM posts WHERE id=?').get(pid))throw new HE(404,'notfound');
+ const id=Number(db.prepare('INSERT INTO replies(pid,uid,body,created) VALUES(?,?,?,?)').run(pid,u.id,body,Date.now()).lastInsertRowid);
+ return{id}},
+'POST community/like':async(req,res,b)=>{const u=need(req);limit('cl'+u.id,120,6e5);
+ const pid=num(b.pid,1,1e9);if(!db.prepare('SELECT 1 FROM posts WHERE id=?').get(pid))throw new HE(404,'notfound');
+ const had=COM.liked.get(pid,u.id);
+ if(had)db.prepare('DELETE FROM plikes WHERE pid=? AND uid=?').run(pid,u.id);else db.prepare('INSERT OR IGNORE INTO plikes VALUES(?,?)').run(pid,u.id);
+ return{liked:!had,likes:COM.nlike.get(pid).c}},
+'POST photo':async(req,res,b)=>{const u=need(req);limit('ph'+u.id,20,6e5);
+ const d=typeof b.data==='string'?b.data:'';
+ if(!/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+\/=]{100,}$/.test(d))throw new HE(400,'invalid');
+ if(d.length>400000)throw new HE(413,'invalid');
+ db.prepare('UPDATE users SET photo=? WHERE id=?').run(d,u.id);return{photo:d}},
+'DELETE photo':async(req)=>{const u=need(req);db.prepare('UPDATE users SET photo=NULL WHERE id=?').run(u.id);return{ok:1}},
+'POST community/join':async(req,res,b)=>{const u=need(req);const track=trk(b.track);db.prepare('UPDATE users SET track=? WHERE id=?').run(track,u.id);return{ok:1,track}},
+'POST community/delete':async(req,res,b)=>{const u=need(req);const id=num(b.id,1,1e9);
+ const p=db.prepare('SELECT uid FROM posts WHERE id=?').get(id);if(!p)throw new HE(404,'notfound');
+ if(p.uid!==u.id&&u.role!=='admin')throw new HE(403,'auth');
+ db.prepare('DELETE FROM replies WHERE pid=?').run(id);db.prepare('DELETE FROM plikes WHERE pid=?').run(id);db.prepare('DELETE FROM posts WHERE id=?').run(id);
+ return{ok:1}}
 });
 // ---------- server ----------
 const MIME={'.html':'text/html; charset=utf-8','.css':'text/css; charset=utf-8','.js':'text/javascript; charset=utf-8'};
