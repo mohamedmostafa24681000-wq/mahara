@@ -34,6 +34,9 @@ CREATE TABLE IF NOT EXISTS leaders(track TEXT PRIMARY KEY,uid INTEGER,created IN
 db.exec(`CREATE INDEX IF NOT EXISTS chvotes_sub ON chvotes(sub);
 CREATE INDEX IF NOT EXISTS notifs_uid_seen ON notifs(uid,seen,id);`);
 const load=f=>JSON.parse(fs.readFileSync(path.join(__dirname,f),'utf8'));
+function ensureCourses(){try{const have=new Set(db.prepare("SELECT json_extract(data,'$.u') u FROM items WHERE type='course'").all().map(r=>r.u));let n=0;
+ for(const c of load('courses.json'))if(!have.has(c.u)){addItem('course',{...c,ai:c.t==='english'?'speak':undefined});n++}
+ if(n)console.log('[seed] added',n,'courses')}catch(e){console.error('[seed]',String(e.message).slice(0,120))}}
 const items=type=>db.prepare('SELECT id,data FROM items WHERE type=? ORDER BY id').all(type).map(r=>({id:r.id,...JSON.parse(r.data)}));
 const addItem=(type,d)=>Number(db.prepare('INSERT INTO items(type,data) VALUES(?,?)').run(type,JSON.stringify(d)).lastInsertRowid);
 if(!db.prepare("SELECT 1 FROM items WHERE type='company'").get()){
@@ -53,6 +56,7 @@ if(!db.prepare('SELECT 1 FROM posts LIMIT 1').get()){
  ['biz','مجتمع إدارة الأعمال 🧭','عمليات، استشارات، ودراسات حالة. اسأل عن أول تدريب إداري، وإزاي تجهز CV وسؤال مقابلة ليه.\n\nسؤال للبداية: لو عندك شركة صغيرة، إيه أول حاجة بتنظمها فيها؟'],
  ['mech','مجتمع الميكاترونكس ⚙️','PLC، حساسات، CNC، وصيانة. اسأل عن مشروع تخرج، أو ورشة قريبة منك، أو قطعة مش لاقيها.\n\nسؤال للبداية: إيه أكتر جزء بتحبه في الميكاترونكس؟']];
  for(const[t,ti,bo]of W)db.prepare('INSERT INTO posts(uid,track,title,body,created,pin) VALUES(?,?,?,?,?,1)').run(tid.id,t,ti,bo,Date.now()-864e5)}
+ensureCourses();
 if(E.ADMIN_EMAIL&&(E.ADMIN_PASSWORD||'').length>=8){const em=E.ADMIN_EMAIL.toLowerCase(),salt=crypto.randomBytes(16).toString('hex');const ex=db.prepare('SELECT id FROM users WHERE email=?').get(em);if(ex)db.prepare("UPDATE users SET hash=?,salt=?,role='admin' WHERE id=?").run(crypto.scryptSync(E.ADMIN_PASSWORD,salt,64).toString('hex'),salt,ex.id);else db.prepare("INSERT INTO users(name,email,hash,salt,domain,created,role) VALUES('Admin',?,?,?,'both',?,'admin')").run(em,crypto.scryptSync(E.ADMIN_PASSWORD,salt,64).toString('hex'),salt,Date.now())}
 class HE extends Error{constructor(s,m){super(m);this.s=s}}
 const sha=s=>crypto.createHash('sha256').update(s).digest('hex');
@@ -116,9 +120,9 @@ const R={
  }
  return {tracks:out,me:u?{track:u.track}:null};},
 'GET me':async(req)=>{const u=need(req);u.unread=db.prepare('SELECT count(*) c FROM notifs WHERE uid=? AND seen=0').get(u.id).c;return{user:u,results:db.prepare('SELECT kind,data,created FROM results WHERE uid=? ORDER BY id DESC LIMIT 200').all(u.id).map(r=>({kind:r.kind,data:JSON.parse(r.data),created:r.created})),enroll:db.prepare('SELECT cid FROM enroll WHERE uid=?').all(u.id).map(r=>r.cid),apps:db.prepare('SELECT oid,status,created FROM apps WHERE uid=?').all(u.id)}},
-'POST register':async(req,res,b)=>{limit('auth'+req.ip,20,9e5);const name=str(b.name,2,60),email=str(b.email,5,120).toLowerCase(),pw=str(b.password,8,200),domain=['voc','tech','both'].includes(b.domain)?b.domain:'both';if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email))throw new HE(400,'invalid');
+'POST register':async(req,res,b)=>{limit('reg'+req.ip,60,9e5);const name=str(b.name,2,60),email=str(b.email,5,120).toLowerCase();limit('regE'+email,3,864e5),pw=str(b.password,8,200),domain=['voc','tech','both'].includes(b.domain)?b.domain:'both';if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email))throw new HE(400,'invalid');
  const salt=crypto.randomBytes(16).toString('hex');let id;try{id=db.prepare('INSERT INTO users(name,email,hash,salt,domain,created) VALUES(?,?,?,?,?,?)').run(name,email,hashPw(pw,salt),salt,domain,Date.now()).lastInsertRowid}catch{throw new HE(409,'exists')}login(res,id);return{user:{id:Number(id),name,email,domain,role:'user'}}},
-'POST login':async(req,res,b)=>{limit('auth'+req.ip,20,9e5);const email=str(b.email,3,120).toLowerCase(),pw=str(b.password,1,200),u=db.prepare('SELECT * FROM users WHERE email=?').get(email);const ok=u&&crypto.timingSafeEqual(Buffer.from(hashPw(pw,u.salt),'hex'),Buffer.from(u.hash,'hex'));if(!ok)throw new HE(401,'creds');login(res,u.id);return{user:{id:u.id,name:u.name,email:u.email,domain:u.domain,role:u.role}}},
+'POST login':async(req,res,b)=>{limit('log'+req.ip,60,9e5);const email=str(b.email,3,120).toLowerCase();limit('logE'+email,10,9e5),pw=str(b.password,1,200),u=db.prepare('SELECT * FROM users WHERE email=?').get(email);const ok=u&&crypto.timingSafeEqual(Buffer.from(hashPw(pw,u.salt),'hex'),Buffer.from(u.hash,'hex'));if(!ok)throw new HE(401,'creds');login(res,u.id);return{user:{id:u.id,name:u.name,email:u.email,domain:u.domain,role:u.role}}},
 'POST logout':async(req,res)=>{const t=cookie(req,'sid');if(t)db.prepare('DELETE FROM sessions WHERE th=?').run(sha(t));res.setHeader('Set-Cookie','sid=; HttpOnly; Path=/; Max-Age=0');return{ok:1}},
 'PUT profile':async(req,res,b)=>{const u=need(req);if(!['voc','tech','both'].includes(b.domain))throw new HE(400,'invalid');db.prepare('UPDATE users SET domain=? WHERE id=?').run(b.domain,u.id);return{user:{...u,domain:b.domain}}},
 'POST advisor':async(req,res,b)=>{const u=need(req);if(!Array.isArray(b.answers)||b.answers.length>20||!Array.isArray(b.recs)||b.recs.length>6)throw new HE(400,'invalid');const recs=b.recs.map(r=>{if(!TRACKS.includes(r.t)||!(r.pc>=0&&r.pc<=100))throw new HE(400,'invalid');return{t:r.t,pc:Math.round(r.pc)}});db.prepare('INSERT INTO results(uid,kind,data,created) VALUES(?,?,?,?)').run(u.id,'advisor',JSON.stringify({answers:b.answers.map(n=>n|0),recs}),Date.now());return{ok:1}},
