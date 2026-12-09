@@ -159,7 +159,7 @@ h1 em,.big{background:linear-gradient(100deg,var(--a1),var(--a2) 60%,var(--a3));
 .h2t{font-size:clamp(2.1rem,7vw,3.3rem);line-height:1.32;font-weight:700;margin:0 auto;max-width:15ch}
 .h2t em{display:block;background:linear-gradient(100deg,var(--a1),var(--a2) 55%,var(--a3));-webkit-background-clip:text;background-clip:text;color:transparent}
 .lead2{max-width:34ch;margin:16px auto 0;color:var(--mut);font-size:1.04rem;line-height:1.9}
-.cta2{display:flex;gap:10px;justify-content:center;margin:26px 0 0}
+.cta2{display:flex;gap:10px;justify-content:center;margin:18px 0 0}
 .cta2 .btn{padding:12px 26px;border-radius:99px}
 .btn.ghost{background:transparent;border-color:color-mix(in srgb,var(--pri) 38%,var(--ln));color:var(--ink)}
 .statbar{display:flex;margin:34px auto 0;max-width:560px;border:1px solid var(--ln);border-radius:16px;overflow:hidden;background:color-mix(in srgb,var(--sf) 72%,transparent)}
@@ -167,7 +167,7 @@ h1 em,.big{background:linear-gradient(100deg,var(--a1),var(--a2) 60%,var(--a3));
 .statbar>div:last-child{border:0}
 .statbar b{display:block;font-family:var(--serif);font-size:1.7rem;line-height:1;background:linear-gradient(100deg,var(--a1),var(--a2));-webkit-background-clip:text;background-clip:text;color:transparent}
 .statbar span{display:block;font-size:.78rem;color:var(--mut);margin-top:7px}
-@media(max-width:900px){.hero2{padding:30px 0 0}.h2t{font-size:clamp(1.95rem,8.2vw,2.55rem)}}
+@media(max-width:900px){.hero2{padding:30px 0 0}.h2t{font-size:clamp(1.95rem,8.2vw,2.55rem);line-height:1.2}}
 :root:not([data-theme=dark]) h1 em,:root:not([data-theme=dark]) .big{background:linear-gradient(100deg,#6B2CE0,#4A1B9E);-webkit-background-clip:text;background-clip:text;color:transparent}
 :root:not([data-theme=dark]) .hero::before{background:radial-gradient(560px 320px at 85% 8%,rgba(76,127,198,.18),transparent)}
 :root:not([data-theme=dark]) .hv .card{background:#fff}
@@ -209,3 +209,30 @@ h1 em,.big{background:linear-gradient(100deg,var(--a1),var(--a2) 60%,var(--a3));
 .badge.lb{background:rgba(143,180,232,.18);color:#B58EF8;border:1px solid rgba(143,180,232,.45);margin-inline-start:6px;font-weight:600}
 .leadrow{align-items:center;gap:8px;margin:2px 0 10px}
 .leadrow .cav{width:30px;height:30px;font-size:.85rem}
+
+/* --- neutral base: purple demoted to a signature accent --- */
+:root{--a1:#C9B2F7;--a2:#8E4BF4;--a3:#6B2CE0;--b1:#141419;--b2:#08080B;--bg:#F7F7F8;--sf:#FFFFFF;--sf2:#EFEFF1;--ink:#121214;--mut:#5C5C66;--ln:#E3E3E7;--pri:#6B2CE0;--pri2:#4A1B9E;--onp:#FFFFFF;--btn1:#8E4BF4;--btn2:#6B2CE0;--onbtn:#FFFFFF}
+[data-theme=dark]{--a1:#C9B2F7;--a2:#8E4BF4;--a3:#6B2CE0;--b1:#141419;--b2:#08080B;--bg:#08080B;--sf:#101014;--sf2:#17171C;--ink:#F4F4F6;--mut:#A0A0AC;--ln:#26262E;--pri:#B58EF8;--pri2:#8E4BF4;--onp:#08080B;--btn1:#8E4BF4;--btn2:#6B2CE0;--onbtn:#FFFFFF}
+header{border-bottom:1px solid var(--ln);background:color-mix(in srgb,var(--bg) 86%,transparent)}
+footer{border-top:1px solid var(--ln)}
+.hero2::before{background:radial-gradient(560px 300px at 50% 0,color-mix(in srgb,var(--pri) 7%,transparent),transparent 70%)}
+.tag{background:transparent;border:1px solid var(--ln);color:var(--mut)}
+.card .n{background:var(--sf2);border:1px solid var(--ln);color:var(--mut)}
+.g>.card:hover,a.card:hover{border-color:color-mix(in srgb,var(--ink) 18%,var(--ln));box-shadow:0 18px 34px -24px rgba(0,0,0,.9),var(--sh)}
+.cta{background:var(--sf);border-color:var(--ln)}
+.statbar{border-color:var(--ln)}
+.statbar b{background:none;-webkit-background-clip:border-box;background-clip:border-box;-webkit-text-fill-color:var(--ink);color:var(--ink)}
+.ban{border-bottom:1px solid var(--ln)}
+.ban svg{filter:grayscale(1) opacity(.45)}
+.av,.cav{background:var(--sf2);color:var(--ink);box-shadow:none}
+.msg.me>div{background:var(--sf2);color:var(--ink)}
+.btn.ghost{border-color:var(--ln)}
+.badge.lb{background:color-mix(in srgb,var(--pri) 14%,transparent);color:var(--pri);border-color:color-mix(in srgb,var(--pri) 40%,transparent)}
+.lbrow.mine,.reply.mine{border-color:color-mix(in srgb,var(--pri) 55%,var(--ln))}
+h2::after{background:linear-gradient(90deg,var(--pri),transparent)}
+
+/* --- angled base gradient, fixed to the viewport, every page --- */
+[data-theme=dark] body,[data-theme=dark] html{background-color:#08080B}
+[data-theme=dark] body{background-image:linear-gradient(155deg,rgba(96,54,186,.22) 0%,rgba(90,50,176,.15) 9%,rgba(74,42,148,.10) 19%,rgba(52,30,104,.06) 30%,rgba(28,18,58,.03) 40%,rgba(8,8,11,0) 52%,rgba(8,8,11,0) 100%);background-attachment:fixed;background-repeat:no-repeat;background-size:cover}
+:root:not([data-theme=dark]) body{background-image:linear-gradient(155deg,#F1ECFB 0%,#F5F2FC 22%,#F8F7FA 48%,#F7F7F8 72%,#F7F7F8 100%);background-attachment:fixed;background-repeat:no-repeat;background-size:cover}
+.hero2::before{background:radial-gradient(560px 300px at 50% 0,color-mix(in srgb,var(--pri) 4%,transparent),transparent 70%)}
