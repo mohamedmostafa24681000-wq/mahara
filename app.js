@@ -50,7 +50,17 @@ com_joined:['عضو هنا','You are a member'],
 com_del:['حذف','Delete'],
 com_delq:['تحذف البوست ده وكل ردوده؟','Delete this post and all its replies?'],
 com_now:['دلوقتي','just now'],com_min:['دقيقة','min'],com_hr:['ساعة','h'],com_day:['يوم','d'],
-e_notfound:['الحاجة دي مش موجودة.','That item was not found.'],com_photo:['غيّر الصورة','Change photo'],com_ph_ok:['الصورة اتغيرت ✓','Photo updated ✓'],com_ph_big:['الصورة كبيرة، جرب صورة أصغر.','That image is too big, try a smaller one.']};
+e_notfound:['الحاجة دي مش موجودة.','That item was not found.'],com_photo:['غيّر الصورة','Change photo'],com_ph_ok:['الصورة اتغيرت ✓','Photo updated ✓'],com_ph_big:['الصورة كبيرة، جرب صورة أصغر.','That image is too big, try a smaller one.'],
+top:['المتصدرون','Leaderboard'],lb_h:['لوحة المتصدرين','Leaderboard'],lb_p:['النقاط بتتجمع من اللي بتعمله هنا: امتحان، كورس، تقديم على فرصة، أو بوست ورد في المجتمع.','Points come from what you do here: an exam, a course, applying to an opportunity, or a post and a reply in the community.'],
+lb_all:['الكل','All'],lb_pts:['نقطة','pts'],lb_you:['مكانك','Your place'],lb_rank:['الترتيب','Rank'],
+lb_empty:['لسه محدش جمع نقاط. ابدأ من امتحان أو كورس.','No points yet. Start with an exam or a course.'],
+lb_me0:['لسه من غير نقاط، ابدأ من امتحان أو كورس','No points yet, start with an exam or a course'],
+lb_how:['إزاي بتاخد نقاط','How points work'],
+lb_v_exam:['امتحان كامل: ١٠ نقاط، ٣ امتحانات في اليوم','Finish an exam: 10 points, up to 3 a day'],
+lb_v_course:['كورس: ١٥ نقطة','Join a course: 15 points'],
+lb_v_apply:['تقديم على فرصة: ٥ نقاط','Apply to an opportunity: 5 points'],
+lb_v_post:['بوست في المجتمع: ٣ نقاط، ٣ في اليوم','Post in the community: 3 points, up to 3 a day'],
+lb_v_reply:['رد في المجتمع: نقطة، ٥ في اليوم','Reply in the community: 1 point, up to 5 a day']};
 const TR={prog:['برمجة','Programming'],english:['اللغة الإنجليزية','English'],mkt:['تسويق رقمي','Digital Marketing'],data:['تحليل البيانات','Data Analysis'],biz:['إدارة الأعمال','Business Management'],mech:['ميكاترونكس','Mechatronics']};
 const DOM={voc:['mech'],tech:['prog','english','mkt','data','biz']};
 const INFO={
@@ -120,7 +130,7 @@ async function auth(ev){ev.preventDefault();const f=new FormData(ev.target);fm.e
 async function out(){await api('logout','POST',{});ME=null;location.href='index.html'}
 async function setDom(d){try{const j=await api('profile','PUT',{domain:d});ME=j.user;R()}catch(e){}}
 function toast(t){const e=document.createElement('div');e.className='toast';e.textContent=t;document.body.appendChild(e);setTimeout(()=>e.remove(),2200)}
-const nav=[['index','home'],['advisor','adv'],['internships','int'],['companies','cmp'],['courses','crs'],['community','com'],['exam','exm'],['interview','itv'],['tutor','tut'],['account','acc']];
+const nav=[['index','home'],['advisor','adv'],['internships','int'],['companies','cmp'],['courses','crs'],['community','com'],['leaderboard','top'],['exam','exm'],['interview','itv'],['tutor','tut'],['account','acc']];
 const head=()=>svgDefs()+`<header><div class="w hd"><a class="logo" href="index.html"><i>م</i><span>${L?'Mehara':'مِهارة'}</span></a><nav id="nv">${nav.map(n=>`<a href="${n[0]}.html" class="${n[0]===P?'on':''}">${T(U[n[1]])}</a>`).join('')}${ME&&ME.role==='admin'?`<a href="admin.html" class="${P==='admin'?'on':''}">${T(U.adm)}</a>`:''}${ME?'':`<a href="auth.html" class="${P==='auth'?'on':''}">${T(U.login)}</a>`}</nav><div class="tools"><button class="ic" onclick="L=1-L;S('mh_l',L);R()">${L?'ع':'EN'}</button><button class="ic" onclick="TT(event)">${TH==='dark'?'☀':'☾'}</button><button class="ic bg2" aria-label="menu" onclick="document.getElementById('nv').classList.toggle('open')">☰</button></div></div></header>`;
 const foot=()=>`<footer><div class="w ft"><span>${T(U.foot)}</span><a href="legal.html">${T(U.legal)}</a></div></footer>`;
 const chips=(arr,cur,fn)=>`<div class="row">${arr.map(k=>`<button class="chip ${cur===k?'on':''}" type="button" onclick="${fn}('${k}')">${T(U[k])}</button>`).join('')}</div>`;
@@ -173,10 +183,26 @@ if(P==='community'){
    b=`<section><div class="w narrow"><a class="btn" href="community.html?t=${d.track}">← ${T(U.com_back)}</a><div class="card post" style="margin-top:14px"><div class="row ph">${ava(p.name,p.photo)}<div><b>${esc(p.name)}</b><div class="mut">${ago(p.created)}${p.pin?' • 📌':''}</div></div></div><h2>${esc(p.title)}</h2><div class="pbody" dir="auto">${md(p.body)}</div><div class="row"><button class="chip ${p.liked?'on':''}" onclick="cmLike(${p.id})">♥ ${num(p.likes)}</button>${p.mine?`<button class="chip" onclick="cmDel(${p.id})">${T(U.com_del)}</button>`:''}</div></div><h3 style="margin:22px 0 10px">${num(p.thread.length)} ${T(U.com_replies)}</h3><div class="g">${p.thread.map(r=>`<div class="card reply"><div class="row ph">${ava(r.name,r.photo)}<b>${esc(r.name)}</b><span class="mut">${ago(r.created)}</span></div><div dir="auto">${md(r.body)}</div></div>`).join('')||`<p class="mut">${T(U.com_noreply)}</p>`}</div>${me?`<div class="card" style="margin-top:16px"><textarea id="rp" rows="3" maxlength="1200" placeholder="${T(U.com_reply_ph)}"></textarea><div class="row"><button class="pri" onclick="cmReply(${p.id})">${T(U.com_reply)}</button></div></div>`:`<div class="card comgate" style="margin-top:16px"><span class="mut">${T(U.com_login)}</span><a class="btn pri" href="auth.html?next=community.html">${T(U.login)}</a></div>`}</div></section>`}
   else b=`<section><div class="w"><h1 class="comhd">${T(U.com_h)}</h1><p class="mut comsub">${T(U.com_p)}</p><div class="row">${chips}</div><div class="row combar"><span class="mut">${num(cur.members)} ${T(U.com_members)} • ${num(cur.posts)} ${T(U.com_posts)}</span>${me?(me.track===d.track?`<span class="badge free">${T(U.com_joined)}</span>`:`<button class="chip" onclick="cmJoin('${d.track}')">${T(U.com_join)}</button>`):''}</div>${me?`<div class="card composer"><b>${T(U.com_new)}</b><input id="pt" maxlength="120" placeholder="${T(U.com_title_ph)}"><textarea id="pb" rows="4" maxlength="4000" placeholder="${T(U.com_body_ph)}"></textarea><div class="row" style="justify-content:space-between"><span class="demo">${T(U.com_rule)}</span><button class="pri" onclick="cmPost()">${T(U.com_publish)}</button></div></div>`:`<div class="card comgate"><span class="mut">${T(U.com_login)}</span><a class="btn pri" href="auth.html?next=community.html">${T(U.login)}</a></div>`}<div class="g">${d.posts.map(p=>`<a class="card post" href="community.html?t=${d.track}&p=${p.id}"><div class="row ph">${ava(p.name,p.photo)}<div><b>${esc(p.name)}</b><div class="mut">${ago(p.created)}</div></div>${p.pin?'<span class="badge">📌</span>':''}</div><h3>${esc(p.title)}</h3><div class="mut clamp" dir="auto">${esc(p.body.slice(0,160))}${p.body.length>160?'…':''}</div><div class="row"><span class="mut">💬 ${num(p.replies)}</span><span class="mut">♥ ${num(p.likes)}</span></div></a>`).join('')||`<div class="card"><p class="mut">${T(U.com_empty)}</p></div>`}</div></div></section>`}
  }
+if(P==='leaderboard'){
+ if(!ME){b=`<section><div class="w narrow"><div class="card comgate"><div><h2>${T(U.lb_h)}</h2><p class="mut">${T(U.com_login)}</p></div><a class="btn pri" href="auth.html?next=leaderboard.html">${T(U.login)}</a></div></div></section>`}
+ else if(!LB.data)b=LB.err?`<section><div class="w narrow"><div class="card"><p class="mut">${esc(LB.err)}</p><button onclick="lbLoad().then(R)">${T(U.again)}</button></div></div></section>`:`<section><div class="w narrow"><div class="card" style="align-items:center"><div class="dots2"><i></i><i></i><i></i></div></div></div></section>`;
+ else{const d=LB.data,rows=LB.t==='all'?d.board:(d.tracks[LB.t]||[]),me=d.me;
+  const chips=[['all',T(U.lb_all)]].concat(Object.keys(TRC).map(k=>[k,T(TRC[k])])).map(x=>`<button class="chip ${LB.t===x[0]?'on':''}" onclick="lbGo('${x[0]}')">${x[1]}</button>`).join('');
+  const row=r=>`<div class="card lbrow ${r.id===me.id?'mine':''}"><span class="lbrank ${r.rank<=3?'t'+r.rank:''}">${num(r.rank)}</span>${ava(r.name,r.photo)}<div class="lbnm"><b>${esc(r.name)}</b><div class="mut">${r.track?T(TRC[r.track]):''}</div></div><span class="lbpts">${num(r.pts)} <i>${T(U.lb_pts)}</i></span></div>`;
+  b=`<section><div class="w narrow"><h1 class="comhd">${T(U.lb_h)}</h1><p class="mut comsub">${T(U.lb_p)}</p>
+   <div class="card lbme"><div class="row ph">${ava(me.name,me.photo)}<div><b>${T(U.lb_you)}</b><div class="mut">${me.rank?T(U.lb_rank)+' '+num(me.rank)+' • '+num(me.pts)+' '+T(U.lb_pts):T(U.lb_me0)}</div></div></div></div>
+   <div class="row" style="margin:14px 0 6px">${chips}</div>
+   <div class="g">${rows.map(row).join('')||`<div class="card"><p class="mut">${T(U.lb_empty)}</p></div>`}</div>
+   <div class="card lbhow"><b>${T(U.lb_how)}</b><ul>${[U.lb_v_exam,U.lb_v_course,U.lb_v_apply,U.lb_v_post,U.lb_v_reply].map(x=>`<li>${T(x)}</li>`).join('')}</ul></div>
+   </div></section>`}
+}
 if(P==='admin'){b=ME&&ME.role==='admin'?`<section><div class="w"><h1>${T(U.adm)}</h1>${adHtml()}</div></section>`:`<section><div class="w narrow"><div class="card"><h2>${T(U.e_auth)}</h2><a class="btn pri" href="auth.html?next=admin.html">${T(U.login)}</a></div></div></section>`}
 if(P==='legal'){b=`<section><div class="w narrow"><h1>${T(U.lg_t)}</h1>${LG.map(s=>`<div class="card" style="margin-top:18px"><h2>${T(s)}</h2>${s[2+0]===undefined?'':''}${(L?s[3]:s[2]).map(x=>`<p class="mut">${esc(x)}</p>`).join('')}</div>`).join('')}</div></section>`}
 document.getElementById('app').innerHTML=head()+'<main>'+b+'</main>'+foot();fx();asst()}
 let CM={data:null,err:''};
+let LB={data:null,err:'',t:'all'};
+async function lbLoad(){try{LB.data=await api('leaderboard');LB.err=''}catch(e){LB.err=errT(e);LB.data=null}}
+function lbGo(t){LB.t=t;R()}
 const ava=(n,ph)=>ph?`<img class="cav" src="${esc(ph)}" alt="">`:`<span class="cav">${esc(String(n||'?').trim().slice(0,1))}</span>`;
 const ago=t=>{const s=(Date.now()-t)/1e3;if(s<60)return T(U.com_now);if(s<3600)return num(Math.floor(s/60))+' '+T(U.com_min);if(s<86400)return num(Math.floor(s/3600))+' '+T(U.com_hr);if(s<604800)return num(Math.floor(s/86400))+' '+T(U.com_day);return date(t)};
 async function cmLoad(){const q=new URLSearchParams(location.search),p=new URLSearchParams();if(q.get('t'))p.set('t',q.get('t'));if(q.get('p'))p.set('p',q.get('p'));try{CM.data=await api('community'+(p.toString()?'?'+p.toString():''));CM.err=''}catch(e){CM.err=errT(e);CM.data=null}}
@@ -196,7 +222,7 @@ async function upPhoto(inp){const f=inp&&inp.files&&inp.files[0];if(!f)return;
  img.onerror=()=>{toast(T(U.com_ph_big));URL.revokeObjectURL(url)};img.src=url}
 async function cmDel(id){if(!confirm(T(U.com_delq)))return;try{await api('community/delete','POST',{id});location.href='community.html?t='+CM.data.track}catch(e){toast(errT(e))}}
 function setMode(m){fm.mode=m;fm.touched=1;fm.err='';R()}function setFd(d){fm.domain=d;R()}
-async function init(){if(location.protocol==='file:'){document.getElementById('app').innerHTML='<div style="max-width:560px;margin:80px auto;padding:24px;font-family:sans-serif;line-height:1.9;text-align:center"><h2>الموقع محتاج السيرفر</h2><p>مينفعش يتفتح من الملف مباشرة. شغّل <b>start.bat</b> (دبل كليك) أو اكتب <b>node server.js</b>، وبعدين افتح <b>http://localhost:3000</b></p></div>';return}await load();if(P==='community')await cmLoad();R()}
+async function init(){if(location.protocol==='file:'){document.getElementById('app').innerHTML='<div style="max-width:560px;margin:80px auto;padding:24px;font-family:sans-serif;line-height:1.9;text-align:center"><h2>الموقع محتاج السيرفر</h2><p>مينفعش يتفتح من الملف مباشرة. شغّل <b>start.bat</b> (دبل كليك) أو اكتب <b>node server.js</b>، وبعدين افتح <b>http://localhost:3000</b></p></div>';return}await load();if(P==='community')await cmLoad();if(P==='leaderboard')await lbLoad();R()}
 
 Object.assign(U,{cmp:['الشركات','Companies'],crs:['الكورسات','Courses'],exm:['الاختبارات','Exams'],itv:['انترفيو','Interview'],tut:['مدرس AI','AI tutor'],
 e_noai:['الـ AI مش متفعل: صاحب الموقع لازم يضيف مفتاح API.','AI is not enabled: the site owner must add an API key.'],e_aifail:['الـ AI مشغول دلوقتي، حاول تاني.','The AI is busy right now, try again.'],
