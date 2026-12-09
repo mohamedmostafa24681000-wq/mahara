@@ -103,7 +103,7 @@ jr_post:['انشر المشروع','Post the project'],
 jr_exam:['الامتحان','Exam'],
 jr_proj:['المشروع','Project'],
 jr_login:['سجّل دخول علشان نشوف انت فين','Sign in to see where you are']};
-const TR={prog:['برمجة','Programming'],english:['اللغة الإنجليزية','English'],mkt:['تسويق رقمي','Digital Marketing'],data:['تحليل البيانات','Data Analysis'],biz:['إدارة الأعمال','Business Management'],mech:['ميكاترونكس','Mechatronics']};
+const TR={prog:['برمجة','Programming'],english:['اللغة الإنجليزية','English'],mkt:['تسويق رقمي','Digital Marketing'],data:['تحليل البيانات','Data Analysis'],biz:['إدارة الأعمال','Business Management'],mech:['ميكاترونكس','Mechatronics'],soft:['المهارات الشخصية','Soft skills']};
 const DOM={voc:['mech'],tech:['prog','english','mkt','data','biz']};
 const INFO={
 prog:{j:['Front-end، Back-end، Full-Stack','Front-end, Back-end, Full-Stack developer'],k:'HTML/CSS, JavaScript, Git, REST APIs'},
@@ -355,7 +355,7 @@ cta_h:['جاهز تبدأ؟','Ready to start?'],cta_p:['سجّل حسابك وج
 st_apps:['طلبات تقديم','Applications'],st_ex:['متوسط الامتحانات','Exam average'],st_iv:['متوسط الانترفيو','Interview average'],st_cr:['كورسات','Courses'],
 as_t:['المساعد الذكي','Smart assistant'],as_ph:['اكتب أو اتكلم...','Type or speak...'],as_hi:['اسألني عن الفرص والشركات والكورسات، أو قولي "افتح صفحة الكورسات".','Ask me about internships, companies and courses, or say "open the courses page".'],mic_err:['المايك مش شغال. اسمح بالوصول للمايك (محتاج https أو localhost).','Mic unavailable. Allow mic access (needs https or localhost).'],
 lg_t:['الخصوصية والشروط','Privacy & terms']});
-const TRC={...TR};
+const TRC={prog:TR.prog,english:TR.english,mkt:TR.mkt,data:TR.data,biz:TR.biz,mech:TR.mech};
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const md=s=>esc(s).replace(/\*\*(.+?)\*\*/g,'<b>$1</b>').replace(/\n/g,'<br>');
 const ring=p=>`<div class="ring" style="--p:${p}"><b>${num(p)}%</b></div>`;
