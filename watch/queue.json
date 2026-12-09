@@ -1,0 +1,95 @@
+{
+ "items": [
+  {
+   "key": "nti-summer:row",
+   "src": "nti-summer",
+   "url": "https://www.nti.sci.eg/summertraining/",
+   "title": "Summer Internships Program",
+   "track": "prog",
+   "org": [
+    "المعهد القومي للاتصالات",
+    "NTI"
+   ],
+   "foundAt": "2026-12-09",
+   "why": "the page uses apply-style wording but never says the intake is open; needs a human look"
+  },
+  {
+   "key": "efe-job-placement:row",
+   "src": "efe-job-placement",
+   "url": "https://www.efeegypt.org/programs/job-placement-training-program",
+   "title": "Job Placement Training Program",
+   "track": "soft",
+   "org": [
+    "مؤسسة التعليم من أجل التوظيف",
+    "EFE Egypt"
+   ],
+   "foundAt": "2026-12-09",
+   "why": "the page uses apply-style wording but never says the intake is open; needs a human look"
+  },
+  {
+   "key": "vodafone-discover:row",
+   "src": "vodafone-discover",
+   "url": "https://web.vodafone.com.eg/en/vodafone-discover-for-graduates",
+   "title": "Discover Graduate Program",
+   "track": "biz",
+   "org": [
+    "فودافون مصر",
+    "Vodafone Egypt"
+   ],
+   "foundAt": "2026-12-09",
+   "why": "the page uses apply-style wording but never says the intake is open; needs a human look"
+  },
+  {
+   "key": "outreachy:row",
+   "src": "outreachy",
+   "url": "https://www.outreachy.org/",
+   "title": "Paid open-source internships",
+   "track": "prog",
+   "org": [
+    "Outreachy",
+    "Outreachy"
+   ],
+   "foundAt": "2026-12-09",
+   "why": "the page uses apply-style wording but never says the intake is open; needs a human look"
+  },
+  {
+   "key": "forage-simulations:row",
+   "src": "forage-simulations",
+   "url": "https://www.theforage.com/",
+   "title": "Free virtual job simulations",
+   "track": "soft",
+   "org": [
+    "Forage",
+    "Forage"
+   ],
+   "foundAt": "2026-12-09",
+   "why": "the page uses apply-style wording but never says the intake is open; needs a human look"
+  },
+  {
+   "key": "gsoc:row",
+   "src": "gsoc",
+   "url": "https://summerofcode.withgoogle.com/",
+   "title": "Google Summer of Code",
+   "track": "prog",
+   "org": [
+    "Google",
+    "Google"
+   ],
+   "foundAt": "2026-12-09",
+   "why": "the page uses apply-style wording but never says the intake is open; needs a human look"
+  },
+  {
+   "key": "microsoft-university:row",
+   "src": "microsoft-university",
+   "url": "https://jobs.careers.microsoft.com/global/en/search?q=intern",
+   "title": "Global University Internships",
+   "track": "prog",
+   "org": [
+    "مايكروسوفت",
+    "Microsoft"
+   ],
+   "foundAt": "2026-12-09",
+   "why": "the page uses apply-style wording but never says the intake is open; needs a human look"
+  }
+ ]
+}
