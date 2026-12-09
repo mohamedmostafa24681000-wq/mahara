@@ -1,0 +1,164 @@
+{
+ "sources": {
+  "nti-summer": {
+   "lastSeenAt": "2026-12-09T21:06:54.450Z",
+   "lastOkAt": "2026-12-09T21:06:54.450Z",
+   "misses": 0,
+   "lastError": null,
+   "hash": "9b91031858e6"
+  },
+  "amideast-internships": {
+   "lastSeenAt": "2026-12-09T21:06:55.014Z",
+   "lastOkAt": "2026-12-09T21:06:55.014Z",
+   "misses": 0,
+   "lastError": null,
+   "hash": "c3b679252d25"
+  },
+  "efe-job-placement": {
+   "lastSeenAt": "2026-12-09T21:06:55.071Z",
+   "lastOkAt": "2026-12-09T21:06:55.071Z",
+   "misses": 0,
+   "lastError": null,
+   "hash": "9c8415d2b7d8"
+  },
+  "vodafone-discover": {
+   "lastSeenAt": "2026-12-09T21:06:55.832Z",
+   "lastOkAt": "2026-12-09T21:06:55.832Z",
+   "misses": 0,
+   "lastError": null,
+   "hash": "55b20432cff5"
+  },
+  "outreachy": {
+   "lastSeenAt": "2026-12-09T21:06:56.068Z",
+   "lastOkAt": "2026-12-09T21:06:56.068Z",
+   "misses": 0,
+   "lastError": null,
+   "hash": "30d821a2e772"
+  },
+  "mlh-fellowship": {
+   "lastSeenAt": "2026-12-09T21:06:56.290Z",
+   "lastOkAt": "2026-12-09T21:06:56.290Z",
+   "misses": 0,
+   "lastError": null,
+   "hash": "93603651cad1"
+  },
+  "forage-simulations": {
+   "lastSeenAt": "2026-12-09T21:06:56.959Z",
+   "lastOkAt": "2026-12-09T21:06:56.959Z",
+   "misses": 0,
+   "lastError": null,
+   "hash": "fb8dc78cd20b"
+  },
+  "gsoc": {
+   "lastSeenAt": "2026-12-09T21:06:57.038Z",
+   "lastOkAt": "2026-12-09T21:06:57.038Z",
+   "misses": 0,
+   "lastError": null,
+   "hash": "90b0f9f31fde"
+  },
+  "mcit-summer-ict": {
+   "lastSeenAt": null,
+   "lastOkAt": null,
+   "misses": 1,
+   "lastError": "fetch failed",
+   "lastMissAt": "2026-12-09T21:07:07.441Z"
+  },
+  "valeo-git": {
+   "lastSeenAt": null,
+   "lastOkAt": null,
+   "misses": 1,
+   "lastError": "http 429",
+   "lastMissAt": "2026-12-09T21:07:07.946Z"
+  },
+  "schneider-internships": {
+   "lastSeenAt": "2026-12-09T21:07:08.150Z",
+   "lastOkAt": "2026-12-09T21:07:08.150Z",
+   "misses": 0,
+   "lastError": null,
+   "hash": "a8555f18b8e1"
+  },
+  "microsoft-university": {
+   "lastSeenAt": "2026-12-09T21:07:08.552Z",
+   "lastOkAt": "2026-12-09T21:07:08.552Z",
+   "misses": 0,
+   "lastError": null,
+   "hash": "19c6da1f75ed"
+  },
+  "orange-careers": {
+   "lastSeenAt": "2026-12-09T21:07:09.655Z",
+   "lastOkAt": "2026-12-09T21:07:09.655Z",
+   "misses": 0,
+   "lastError": null,
+   "hash": "ae2f81f0d18c"
+  },
+  "pg-careers": {
+   "lastSeenAt": "2026-12-09T21:07:10.088Z",
+   "lastOkAt": "2026-12-09T21:07:10.088Z",
+   "misses": 0,
+   "lastError": null,
+   "hash": "181da682f665"
+  },
+  "synopsys-careers": {
+   "lastSeenAt": "2026-12-09T21:07:10.547Z",
+   "lastOkAt": "2026-12-09T21:07:10.547Z",
+   "misses": 0,
+   "lastError": null,
+   "hash": "1db6e7ab0554"
+  },
+  "siemens-jobs": {
+   "lastSeenAt": "2026-12-09T21:07:12.536Z",
+   "lastOkAt": "2026-12-09T21:07:12.536Z",
+   "misses": 0,
+   "lastError": null,
+   "hash": "9ec178dfc404"
+  },
+  "amazon-egypt": {
+   "lastSeenAt": "2026-12-09T21:07:12.790Z",
+   "lastOkAt": "2026-12-09T21:07:12.790Z",
+   "misses": 0,
+   "lastError": null,
+   "hash": "304fa648c0e1"
+  },
+  "luciq-careers": {
+   "lastSeenAt": "2026-12-09T21:07:13.062Z",
+   "lastOkAt": "2026-12-09T21:07:13.062Z",
+   "misses": 0,
+   "lastError": null,
+   "hash": "1e1921d8c7eb"
+  }
+ },
+ "runs": [
+  {
+   "at": "2026-12-09T21:07:13.062Z",
+   "checked": 18,
+   "ok": 16,
+   "unreachable": 2,
+   "changed": [],
+   "opened": [],
+   "closed": [],
+   "candidates": 0,
+   "queued": 7,
+   "errors": [
+    "mcit-summer-ict: fetch failed",
+    "valeo-git: http 429"
+   ]
+  }
+ ],
+ "lastRunAt": null,
+ "lastRun": {
+  "at": "2026-12-09T21:07:13.062Z",
+  "checked": 18,
+  "ok": 16,
+  "unreachable": 2,
+  "changed": [],
+  "opened": [],
+  "closed": [],
+  "candidates": 0,
+  "queued": 7,
+  "errors": [
+   "mcit-summer-ict: fetch failed",
+   "valeo-git: http 429"
+  ]
+ },
+ "lastGoodRunAt": "2026-12-09T21:07:13.062Z"
+}
