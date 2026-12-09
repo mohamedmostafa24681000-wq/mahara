@@ -63,7 +63,7 @@ function applyOpps(rows,{prune=true}={}){
   const data=JSON.stringify(r);
   if(hit){if(updq.run(data,hit.id).changes)upd++}else{ins.run('opp',data);add++}
  }
- if(prune)for(const r of items('opp')){const k=String(r.id||'');if(k&&!seen.has(k)&&r.src&&!r.archived){const d={...r,archived:1,open:0,state:'follow'};updq.run(JSON.stringify(d),r.id);arch++}}
+ if(prune)for(const r of db.prepare("SELECT id,data FROM items WHERE type='opp'").all()){const d=JSON.parse(r.data),k=String(d.id||'');if(k&&!seen.has(k)&&!d.archived){updq.run(JSON.stringify({...d,archived:1,open:0,state:'follow'}),r.id);arch++}}
  return{add,upd,arch,total:rows.length};
 }
 function seedOpps(){
@@ -74,6 +74,11 @@ function seedOpps(){
  return applyOpps(j.rows);
 }
 try{const r=seedOpps();console.log('[opps] seeded',JSON.stringify(r))}catch(e){console.error('[opps] seed failed',String(e.message).slice(0,160))}
+// one-time cleanup: legacy hardcoded opp rows that now live in opps.json under string ids
+try{const t=new Set(readOpps().rows.map(r=>JSON.stringify(r.title)));const del=db.prepare('DELETE FROM items WHERE id=?');
+ const gone=db.prepare("SELECT id,data FROM items WHERE type='opp'").all().filter(r=>{const d=JSON.parse(r.data);return typeof d.id==='number'&&t.has(JSON.stringify(d.title))});
+ for(const r of gone)del.run(r.id);
+ if(gone.length)console.log('[opps] dropped',gone.length,'legacy duplicate rows')}catch(e){console.error('[opps] cleanup failed',String(e.message).slice(0,160))}
 const OPPURL=E.OPPS_URL||'https://raw.githubusercontent.com/mohamedmostafa24681000-wq/mahara/main/opps.json';
 async function pullOpps(force){
  try{const r=await fetch(OPPURL,{headers:{'cache-control':'no-cache','user-agent':'mehara-site'}});if(!r.ok)throw new Error('http '+r.status);
@@ -150,7 +155,7 @@ const exSet=(t,uid)=>{const day=exDay(),i=((day+(uid?exHash(uid)%EXK:0))%EXK+EXK
 const exTrack=(v,u)=>TRACKS.includes(v)?v:(u&&TRACKS.includes(u.track)?u.track:'prog');
 // ---------- routes ----------
 const R={
-'GET catalog':async()=>({companies:items('company'),courses:items('course'),opps:items('opp'),ai:!!provider(),exams:{questions:EXN,sets:EXS,k:EXK}}),
+'GET catalog':async()=>({companies:items('company'),courses:items('course'),opps:items('opp').filter(o=>!o.archived),ai:!!provider(),exams:{questions:EXN,sets:EXS,k:EXK}}),
 'GET exam/plan':async(req)=>{const u=user(req),t=exToday();return{date:t.date,day:exDay(),k:EXK,sets:EXS,questions:EXN,tracks:TRACKS.map(k=>{const s=exSet(k,u&&u.id);return{t:k,setId:s.set.id,setNo:s.i+1,n:s.set.qs.length}})}},
 'GET exam/today':async(req)=>{const u=user(req),q=new URL(req.url,'http://x').searchParams,t=exTrack(q.get('t'),u),s=exSet(t,u&&u.id),tp=exToday();return{track:t,setId:s.set.id,setNo:s.i+1,k:EXK,date:tp.date,n:s.set.qs.length,qs:s.set.qs.map(x=>({c:x.c,q:x.q,o:x.o,a:x.a,e:x.e}))}},
 'GET health':async()=>{const b=BK.state();let alarm='ok';if(RESTORE_FAILED())alarm='backup_restore_failed';else if(b.enabled&&!b.ok)alarm='backup_save_failing';else if(b.enabled&&(b.loopAgoSec==null||b.loopAgoSec>300))alarm='backup_loop_dead';return {ok:alarm==='ok'?1:0,alarm,ts:Date.now(),db:db.prepare('SELECT 1 x').get().x,backup:{enabled:b.enabled,ok:b.ok,saves:b.saves,restores:b.restores,restoreState:b.restoreState,snapshotBytes:b.snapshotBytes,lastSaveAgoSec:b.lastSaveAgoSec,loopAgoSec:b.loopAgoSec,lastError:b.lastError||''}}},
