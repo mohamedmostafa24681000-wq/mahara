@@ -177,3 +177,6 @@ h1 em,.big{background:linear-gradient(100deg,var(--a1),var(--a2) 60%,var(--a3));
 .lbhow ul{margin:8px 0 0;padding-inline-start:20px}
 .lbhow li{margin:5px 0;opacity:.85}
 @media(max-width:560px){.lbrow{padding:10px 12px;gap:9px}.lbpts{font-size:.92rem}}
+/* weekly challenge */
+.reply.mine{border-color:#8FB4E8}
+@media(max-width:560px){.tbl{overflow-x:auto}}
