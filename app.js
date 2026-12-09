@@ -102,7 +102,10 @@ jr_take:['امتحن','Take the exam'],
 jr_post:['انشر المشروع','Post the project'],
 jr_exam:['الامتحان','Exam'],
 jr_proj:['المشروع','Project'],
-jr_login:['سجّل دخول علشان نشوف انت فين','Sign in to see where you are']};
+jr_login:['سجّل دخول علشان نشوف انت فين','Sign in to see where you are'],
+pwa_txt:['ثبّت مِهارة على موبايلك','Install Mehara on your phone'],
+pwa_install:['ثبّت','Install'],
+pwa_close:['مش دلوقتي','Not now']};
 const TR={prog:['برمجة','Programming'],english:['اللغة الإنجليزية','English'],mkt:['تسويق رقمي','Digital Marketing'],data:['تحليل البيانات','Data Analysis'],biz:['إدارة الأعمال','Business Management'],mech:['ميكاترونكس','Mechatronics'],soft:['المهارات الشخصية','Soft skills']};
 const DOM={voc:['mech'],tech:['prog','english','mkt','data','biz']};
 const INFO={
@@ -543,3 +546,15 @@ function heroArt(){
 function ico(n){const G='fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"';return `<svg width="24" height="24" viewBox="0 0 24 24" ${G} aria-hidden="true">`+({1:'<circle cx="12" cy="8" r="4"/><path d="M4 21c1-5 4-7 8-7s7 2 8 7"/>',2:'<circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.7.4-1 1-1 1.7M12 17h.01"/>',3:'<path d="M4 20V10M10 20V4M16 20v-8M22 20H2"/>',4:'<rect x="3" y="8" width="18" height="12" rx="2"/><path d="M9 8V6a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2M3 13h18"/>'}[n]||'')+'</svg>'}
 function logoTile(c){const w=String(T(c.n)).replace(/[^A-Za-z\u0600-\u06FF ]/g,'').trim().split(/\s+/);const ini=((w[0]||'')[0]||'')+((w[1]||'')[0]||(w[0]||'')[1]||'');return `<div class="lg"><span>${esc(ini.toUpperCase())}</span><i>${ico(4)}</i></div>`}
 function tickWord(){const tw=document.getElementById('tw');if(!tw)return;const w=Object.values(TR).map(x=>T(x));let k=0;const set=()=>{tw.classList.remove('sw');void tw.offsetWidth;tw.textContent=w[k%w.length];tw.classList.add('sw');k++};set();clearInterval(twI);twI=setInterval(set,2400)}
+
+/* ---------- PWA ---------- */
+let DIP=null;
+function pwaBar(){if(document.getElementById('pwab'))return;const d=document.createElement('div');d.id='pwab';
+ d.setAttribute('style','position:fixed;left:12px;right:12px;bottom:14px;z-index:60;display:flex;align-items:center;gap:8px;padding:10px 12px;border-radius:14px;background:var(--card,#15171e);border:1px solid rgba(143,180,232,.35);box-shadow:0 10px 30px rgba(0,0,0,.45);font-size:14px');
+ d.innerHTML=`<span style="flex:1">${esc(T(U.pwa_txt))}</span><button class="pri" onclick="pwaInstall()">${esc(T(U.pwa_install))}</button><button class="ic" onclick="pwaHide()">✕</button>`;
+ document.body.appendChild(d)}
+async function pwaInstall(){const b=document.getElementById('pwab');localStorage.setItem('mh_pwa_x','1');if(!DIP){if(b)b.remove();return}try{DIP.prompt();await DIP.userChoice}catch(e){}DIP=null;if(b)b.remove()}
+function pwaHide(){localStorage.setItem('mh_pwa_x','1');const b=document.getElementById('pwab');if(b)b.remove()}
+window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();DIP=e;if(!localStorage.getItem('mh_pwa_x'))pwaBar()});
+window.addEventListener('appinstalled',()=>{localStorage.setItem('mh_pwa_x','1');const b=document.getElementById('pwab');if(b)b.remove()});
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
