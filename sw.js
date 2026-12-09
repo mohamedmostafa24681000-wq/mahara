@@ -1,5 +1,5 @@
 'use strict';
-const V='mh-v10-20261209';
+const V='mh-v11-20261209';
 const STATIC=['./','./style.css','./app.js','./offline.html','./icons/mark-192-v2.png','./icons/mark-512-v2.png','./icons/mark-maskable-512-v2.png','./manifest.webmanifest','./logo-icon.svg','./favicon.svg'];
 self.addEventListener('install',e=>{self.skipWaiting();e.waitUntil(caches.open(V).then(c=>c.addAll(STATIC)).catch(()=>{}))});
 self.addEventListener('activate',e=>{e.waitUntil((async()=>{const ks=await caches.keys();await Promise.all(ks.filter(k=>k!==V).map(k=>caches.delete(k)));await self.clients.claim()})())});
