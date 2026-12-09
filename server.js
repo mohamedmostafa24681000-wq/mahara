@@ -276,7 +276,7 @@ const DED=new Map(),DEDT=8000;
 const DEDROUTES=new Set(['POST community/post','POST community/reply','POST challenge/submit','POST challenge/vote','POST community/join']);
 setInterval(()=>{const now=Date.now();for(const[k,v]of DED)if(now-v.t>DEDT)DED.delete(k)},60000).unref();
 // ---------- server ----------
-const MIME={'.html':'text/html; charset=utf-8','.css':'text/css; charset=utf-8','.js':'text/javascript; charset=utf-8','.webmanifest':'application/manifest+json; charset=utf-8','.png':'image/png','.json':'application/json; charset=utf-8'};
+const MIME={'.html':'text/html; charset=utf-8','.css':'text/css; charset=utf-8','.js':'text/javascript; charset=utf-8','.webmanifest':'application/manifest+json; charset=utf-8','.png':'image/png','.svg':'image/svg+xml','.json':'application/json; charset=utf-8'};
 const SEC={'X-Content-Type-Options':'nosniff','X-Frame-Options':'DENY','Referrer-Policy':'same-origin','Content-Security-Policy':"default-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; script-src 'self' 'unsafe-inline'; connect-src 'self'; frame-ancestors 'none'"};
 
 // ---------- generated PWA icons (no binary assets in the repo) ----------
@@ -307,9 +307,10 @@ function pngIcon(size,pad){
  const ihdr=Buffer.alloc(13);ihdr.writeUInt32BE(W,0);ihdr.writeUInt32BE(H,4);ihdr[8]=8;ihdr[9]=2;
  return Buffer.concat([Buffer.from([137,80,78,71,13,10,26,10]),chunk('IHDR',ihdr),chunk('IDAT',zlib.deflateSync(raw,{level:9})),chunk('IEND',Buffer.alloc(0))]);
 }
-const ICONS={'/icon-192.png':()=>pngIcon(192,false),'/icon-512.png':()=>pngIcon(512,false),'/icon-maskable-512.png':()=>pngIcon(512,true)};
+const IB=require('./icons.js');
+const ICONS={'/icon-192.png':()=>IB['192'],'/icon-512.png':()=>IB['512'],'/icon-maskable-512.png':()=>IB['maskable'],'/apple-touch-icon.png':()=>IB['apple']};
 const ICONC=new Map(),HTMLC=new Map();
-const HTMLHEAD='<link rel="manifest" href="manifest.webmanifest"><link rel="theme-color" content="#0B0C10">';
+const HTMLHEAD='<link rel="manifest" href="manifest.webmanifest"><link rel="icon" type="image/svg+xml" href="favicon.svg"><link rel="apple-touch-icon" href="apple-touch-icon.png"><meta name="theme-color" content="#0A0714">';
 const send=(res,s,body,h={})=>{res.writeHead(s,{...SEC,...h});res.end(body)};
 const SRV=http.createServer(async(req,res)=>{try{
  req.ip=E.TRUST_PROXY?String(req.headers['x-forwarded-for']||'').split(',')[0].trim()||req.socket.remoteAddress:req.socket.remoteAddress;
