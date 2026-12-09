@@ -2,7 +2,7 @@ const S=(k,v)=>{try{if(v===undefined)return JSON.parse(localStorage.getItem(k));
 let L=S('mh_l')??0, TH=S('mh_t')||'dark';
 const P=document.body.dataset.p, T=x=>Array.isArray(x)?x[L]:x, num=n=>n.toLocaleString(L?'en-US':'ar-EG');
 const date=d=>new Date(d).toLocaleDateString(L?'en-GB':'ar-EG',{day:'numeric',month:'short',year:'numeric'});
-let booting=true;const busy=new Set();
+let booting=true;const busy=new Set();let JR=null;
 async function once(key,fn){if(busy.has(key))return;busy.add(key);try{return await fn()}finally{busy.delete(key)}}
 async function api(u,m='GET',b){
  const ctl=typeof AbortController!=='undefined'?new AbortController():null,tm=ctl?setTimeout(()=>ctl.abort(),25000):null;
@@ -91,7 +91,18 @@ lead_pick:['اختار العضو','Pick the member'],lead_save:['حفظ الق�
 lead_none:['مفيش قائد متعين','No leader set'],lead_cur:['القائد','Leader'],
 lead_hint:['القائد بيظهر جنبه شعار في المجتمع. بتختاره من هنا.','The leader gets a badge next to their name in the community. You pick them here.'],
 e_timeout:['الاتصال بطيء، استنى لحظة وجرب تاني.','The connection is slow. Wait a moment and try again.'],
-e_session:['الجلسة انتهت، سجّل دخول تاني.','Your session ended. Please sign in again.']};
+e_session:['الجلسة انتهت، سجّل دخول تاني.','Your session ended. Please sign in again.'],
+jrn:['الرحلة','Journey'],
+jr_sub:['مسار كل تخصص من الصفر لحد ما تكون جاهز للسوق: كورسات ومشروع وامتحان في كل مرحلة.','Every track from zero to market-ready: courses, a project and an exam at each stage.'],
+jr_steps:['خطوة','steps'],
+jr_you:['أنت هنا','You are here'],
+jr_courses:['الكورسات','Courses'],
+jr_noc:['مفيش كورس في المكتبة للمرحلة دي لسه','No course for this stage in the library yet'],
+jr_take:['امتحن','Take the exam'],
+jr_post:['انشر المشروع','Post the project'],
+jr_exam:['الامتحان','Exam'],
+jr_proj:['المشروع','Project'],
+jr_login:['سجّل دخول علشان نشوف انت فين','Sign in to see where you are']};
 const TR={prog:['برمجة','Programming'],english:['اللغة الإنجليزية','English'],mkt:['تسويق رقمي','Digital Marketing'],data:['تحليل البيانات','Data Analysis'],biz:['إدارة الأعمال','Business Management'],mech:['ميكاترونكس','Mechatronics']};
 const DOM={voc:['mech'],tech:['prog','english','mkt','data','biz']};
 const INFO={
@@ -161,12 +172,12 @@ async function auth(ev){ev.preventDefault();return once('auth',async()=>{const f
 async function out(){await api('logout','POST',{});ME=null;location.href='index.html'}
 async function setDom(d){try{const j=await api('profile','PUT',{domain:d});ME=j.user;R()}catch(e){}}
 function toast(t){const e=document.createElement('div');e.className='toast';e.textContent=t;document.body.appendChild(e);setTimeout(()=>e.remove(),2200)}
-const nav=[['index','home'],['advisor','adv'],['internships','int'],['companies','cmp'],['courses','crs'],['community','com'],['leaderboard','top'],['challenge','chl'],['exam','exm'],['interview','itv'],['tutor','tut'],['account','acc']];
+const nav=[['index','home'],['advisor','adv'],['internships','int'],['companies','cmp'],['courses','crs'],['journey','jrn'],['community','com'],['leaderboard','top'],['challenge','chl'],['exam','exm'],['interview','itv'],['tutor','tut'],['account','acc']];
 const head=()=>svgDefs()+`<header><div class="w hd"><a class="logo" href="index.html"><i>م</i><span>${L?'Mehara':'مِهارة'}</span></a><nav id="nv">${nav.map(n=>`<a href="${n[0]}.html" class="${n[0]===P?'on':''}">${T(U[n[1]])}${n[0]==='community'&&ME&&ME.unread>0?` <b class="nb">${num(ME.unread)}</b>`:''}</a>`).join('')}${ME&&ME.role==='admin'?`<a href="admin.html" class="${P==='admin'?'on':''}">${T(U.adm)}</a>`:''}${ME?'':`<a href="auth.html" class="${P==='auth'?'on':''}">${T(U.login)}</a>`}</nav><div class="tools"><button class="ic" onclick="L=1-L;S('mh_l',L);R()">${L?'ع':'EN'}</button><button class="ic" onclick="TT(event)">${TH==='dark'?'☀':'☾'}</button><button class="ic bg2" aria-label="menu" onclick="document.getElementById('nv').classList.toggle('open')">☰</button></div></div></header>`;
 const foot=()=>`<footer><div class="w ft"><span>${T(U.foot)}</span><a href="legal.html">${T(U.legal)}</a></div></footer>`;
 const chips=(arr,cur,fn)=>`<div class="row">${arr.map(k=>`<button class="chip ${cur===k?'on':''}" type="button" onclick="${fn}('${k}')">${T(U[k])}</button>`).join('')}</div>`;
 const recCard=r=>`<div class="card"><div class="row" style="justify-content:space-between"><h3>${T(TR[r.t])}</h3><span class="badge free">${num(r.pc)}% ${T(U.match)}</span></div><div class="bar"><i style="width:${r.pc}%"></i></div>${r.why&&r.why.length?`<div class="mut"><b>${T(U.because)}</b> ${r.why.map(T).join(' • ')}</div>`:''}<div class="mut"><b>${T(U.jobs)}:</b> ${T(INFO[r.t].j)}</div><div class="mut"><b>${T(U.skills)}:</b> ${INFO[r.t].k}</div><div class="row mt"><a class="btn" href="internships.html?t=${r.t}">${T(U.int)}</a><a class="btn" href="courses.html?t=${r.t}">${T(U.crs)}</a></div></div>`;
-function R(){document.documentElement.lang=L?'en':'ar';document.documentElement.dir=L?'ltr':'rtl';document.documentElement.dataset.theme=TH;document.title=L?'Mehara':'مِهارة';let b='';
+function R(){document.documentElement.lang=L?'en':'ar';document.documentElement.dir=L?'ltr':'rtl';document.documentElement.dataset.theme=TH;document.title=L?'Mehara':'مِهارة';let b='';if(P==='journey')b=jrPage();
 if(P==='index'){const s=n=>`<div class="card"><div class="n">${ico(n)}</div><h3>${T(U['s'+n])}</h3><div class="mut">${T(U['s'+n+'d'])}</div></div>`;const kw=['React','Python','Flutter','Docker','SQL','PLC','CNC','Linux','Git','AWS','EV','OSHA'];
  const stat=(n,l)=>`<div class="card stat"><b class="big" data-c="${n}">${num(n)}</b><div class="mut">${T(l)}</div></div>`;
  b=`<section class="hero"><div class="w hg"><div><span class="tag">${T(U.tag)}</span><h1>${T(U.h1a)} <em>${T(U.h1b)}</em></h1><p>${T(U.lead)}</p><div class="row"><a class="btn pri" href="${ME?'advisor.html':'auth.html?mode=reg'}">${T(U.go1)}</a><a class="btn" href="internships.html">${T(U.int)}</a></div><div class="tw"><b id="tw"></b><span class="caret"></span></div></div><div class="hv">${heroArt()}<div class="card ov1"><div class="row" style="justify-content:space-between"><h3>${T(TR.data)}</h3><span class="badge free">92% ${T(U.match)}</span></div><div class="bar"><i style="width:92%"></i></div><div class="mut">Excel • SQL • Power BI</div></div><div class="card ov2"><div class="row"><span class="badge free">${T(U.open)}</span><span class="badge">${T(TR.mkt)}</span></div><h3>${T(U.demo_i)}</h3><div class="stp"><b class="d"></b><b class="d"></b><b></b><b></b></div></div></div></div></section><section style="padding-top:8px"><div class="w"><div class="g">${stat(CAT.opps.filter(isOpen).length,U.st_o)}${stat(CAT.companies.length,U.cmp)}${stat(CAT.courses.length,U.crs)}${stat(Object.keys(TR).length,U.st_t)}</div></div></section><section><div class="w"><h2>${T(U.prob)}</h2><p class="mut" style="margin-bottom:20px">${T(U.src)}</p><div class="g"><div class="card"><h3>${T(U.p1)}</h3><div class="mut">${T(U.p1d)}</div></div><div class="card"><h3>${T(U.p2)}</h3><div class="mut">${T(U.p2d)}</div></div></div></div></section><section><div class="w"><h2 style="margin-bottom:20px">${T(U.how)}</h2><div class="g">${[1,2,3,4].map(s).join('')}</div></div></section><section><div class="w"><h2 style="margin-bottom:20px">${T(U.track)}</h2><div class="g">${Object.keys(TR).map((k,j)=>`<a class="card tk" href="internships.html?t=${k}"><div class="ban">${ill(k)}</div><h3>${T(TR[k])}</h3><div class="mut">${T(INFO[k].j)}</div></a>`).join('')}</div></div></section><section><div class="w"><div class="card cta"><h2>${T(U.cta_h)}</h2><p class="mut">${T(U.cta_p)}</p><a class="btn pri" href="${ME?'advisor.html':'auth.html?mode=reg'}">${T(U.go1)}</a></div></div></section>`}
@@ -294,8 +305,21 @@ async function upPhoto(inp){const f=inp&&inp.files&&inp.files[0];if(!f)return;
  finally{if(src&&src.close)try{src.close()}catch{};inp.value=''}}
 async function cmDel(id){if(!confirm(T(U.com_delq)))return;try{await api('community/delete','POST',{id});location.href='community.html?t='+CM.data.track}catch(e){toast(errT(e))}}
 function setMode(m){fm.mode=m;fm.touched=1;fm.err='';R()}function setFd(d){fm.domain=d;R()}
+async function jrLoad(){try{JR=await api('journey')}catch(e){JR=null}}
+function jrPage(){if(!JR)return `<section><div class="w"><h1>${T(U.jrn)}</h1><p class="mut">${T(U.e_timeout)}</p></div></section>`;
+ const keys=Object.keys(JR.tracks),t=st.jt&&JR.tracks[st.jt]?st.jt:(ME&&ME.track&&JR.tracks[ME.track]?ME.track:'prog'),tr=JR.tracks[t];
+ return `<section><div class="w"><h1 class="comhd">${T(U.jrn)}</h1><p class="mut comsub">${T(U.jr_sub)}</p>
+ <div class="row">${keys.map(k=>`<button class="chip ${k===t?'on':''}" onclick="st.jt='${k}';R()">${esc(T(JR.tracks[k].nm))}</button>`).join('')}</div>
+ <div class="card" style="margin-top:12px"><div class="row" style="justify-content:space-between"><b>${esc(T(tr.nm))}</b><span class="badge">${num(tr.pct)}%</span></div><div class="bar"><i style="width:${tr.pct}%"></i></div><div class="mut">${num(tr.done)}/${num(tr.total)} ${T(U.jr_steps)}${ME?'':' · '+T(U.jr_login)}</div></div>
+ ${tr.stages.map((s,i)=>`<div class="card" style="margin-top:12px;${i===tr.cur?'border-color:var(--ac)':''}"><div class="row" style="justify-content:space-between"><div class="row"><span class="badge${s.pct===100?' free':''}">${num(i+1)}</span><b>${esc(T(s.n))}</b></div>${i===tr.cur?`<span class="badge lb">${T(U.jr_you)}</span>`:''}</div>
+ <div class="mut" style="margin-top:6px">${esc(T(s.g))}</div>
+ <div class="mut" style="margin-top:10px"><b>${T(U.jr_courses)}</b></div>
+ ${s.cs.length?s.cs.map(c=>`<div class="row" style="justify-content:space-between;gap:8px"><a href="${esc(c.u)}" target="_blank" rel="noopener" style="color:var(--ac)">${esc(c.n)}${c.p?' · '+esc(c.p):''}</a><span class="badge${c.done?' free':''}">${c.done?'✓':'↗'}</span></div>`).join(''):`<div class="mut">${T(U.jr_noc)}</div>`}
+ <div class="row" style="justify-content:space-between;margin-top:10px;gap:8px"><span class="mut">📝 ${T(U.jr_exam)}: ${esc(s.ex.topic)}</span>${s.ex.done?`<span class="badge free">✓</span>`:`<a class="btn" href="exam.html">${T(U.jr_take)}</a>`}</div>
+ <div class="row" style="justify-content:space-between;gap:8px"><span class="mut">🛠 ${T(U.jr_proj)}: ${esc(T(s.pj.n))}</span>${s.pj.done?`<span class="badge free">✓</span>`:`<a class="btn" href="community.html?t=${t}">${T(U.jr_post)}</a>`}</div></div>`).join('')}
+ </div></section>`}
 async function init(){if(location.protocol==='file:'){document.getElementById('app').innerHTML='<div style="max-width:560px;margin:80px auto;padding:24px;font-family:sans-serif;line-height:1.9;text-align:center"><h2>الموقع محتاج السيرفر</h2><p>مينفعش يتفتح من الملف مباشرة. شغّل <b>start.bat</b> (دبل كليك) أو اكتب <b>node server.js</b>، وبعدين افتح <b>http://localhost:3000</b></p></div>';return}await load();if(P==='community'){await cmLoad();if(ME&&ME.unread>0){try{await api('notif/read','POST',{});ME.unread=0}catch(e){}}}
- if(P==='leaderboard')await lbLoad();if(P==='challenge')await chLoad();booting=false;R()}
+ if(P==='journey')await jrLoad();if(P==='leaderboard')await lbLoad();if(P==='challenge')await chLoad();booting=false;R()}
 
 Object.assign(U,{cmp:['الشركات','Companies'],crs:['الكورسات','Courses'],exm:['الاختبارات','Exams'],itv:['انترفيو','Interview'],tut:['مدرس AI','AI tutor'],
 e_noai:['الـ AI مش متفعل: صاحب الموقع لازم يضيف مفتاح API.','AI is not enabled: the site owner must add an API key.'],e_aifail:['الـ AI مشغول دلوقتي، حاول تاني.','The AI is busy right now, try again.'],
