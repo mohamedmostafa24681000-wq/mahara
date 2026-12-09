@@ -50,7 +50,7 @@ com_joined:['عضو هنا','You are a member'],
 com_del:['حذف','Delete'],
 com_delq:['تحذف البوست ده وكل ردوده؟','Delete this post and all its replies?'],
 com_now:['دلوقتي','just now'],com_min:['دقيقة','min'],com_hr:['ساعة','h'],com_day:['يوم','d'],
-e_notfound:['الحاجة دي مش موجودة.','That item was not found.'],com_photo:['غيّر الصورة','Change photo'],com_ph_ok:['الصورة اتغيرت ✓','Photo updated ✓'],com_ph_big:['الصورة كبيرة، جرب صورة أصغر.','That image is too big, try a smaller one.'],
+e_notfound:['الحاجة دي مش موجودة.','That item was not found.'],com_photo:['غيّر الصورة','Change photo'],com_ph_ok:['الصورة اتغيرت ✓','Photo updated ✓'],com_ph_big:['الصورة كبيرة قوي، جرب صورة أصغر.','That image is too big, try a smaller one.'],com_ph_bad:['مش قادرين نقرا الصورة دي. جرب صورة JPG أو PNG من الكاميرا أو من الاستوديو.','We could not read that image. Try a JPG or PNG photo.'],
 top:['المتصدرون','Leaderboard'],lb_h:['لوحة المتصدرين','Leaderboard'],lb_p:['النقاط بتتجمع من اللي بتعمله هنا: امتحان، كورس، تقديم على فرصة، أو بوست ورد في المجتمع.','Points come from what you do here: an exam, a course, applying to an opportunity, or a post and a reply in the community.'],
 lb_all:['الكل','All'],lb_pts:['نقطة','pts'],lb_you:['مكانك','Your place'],lb_rank:['الترتيب','Rank'],
 lb_empty:['لسه محدش جمع نقاط. ابدأ من امتحان أو كورس.','No points yet. Start with an exam or a course.'],
@@ -215,11 +215,27 @@ async function cmLike(pid){if(!CM.data||!CM.data.me){location.href='auth.html?ne
  try{await api('community/like','POST',{pid});await cmLoad();R()}catch(e){toast(errT(e))}}
 async function cmJoin(t){try{await api('community/join','POST',{track:t});await load();await cmLoad();R();toast(T(U.saved))}catch(e){toast(errT(e))}}
 async function upPhoto(inp){const f=inp&&inp.files&&inp.files[0];if(!f)return;
- const img=new Image(),url=URL.createObjectURL(f);
- img.onload=async()=>{try{const S2=180,cv=document.createElement('canvas');cv.width=S2;cv.height=S2;const g=cv.getContext('2d'),r=Math.min(img.width,img.height),sx=(img.width-r)/2,sy=(img.height-r)/2;g.drawImage(img,sx,sy,r,r,0,0,S2,S2);const d=cv.toDataURL('image/jpeg',.82);
-  if(d.length>380000){toast(T(U.com_ph_big));return}
-  const j=await api('photo','POST',{data:d});ME.photo=j.photo;R();toast(T(U.com_ph_ok))}catch(e){toast(errT(e))}finally{URL.revokeObjectURL(url)}};
- img.onerror=()=>{toast(T(U.com_ph_big));URL.revokeObjectURL(url)};img.src=url}
+ if(f.size>25*1048576){toast(T(U.com_ph_big));inp.value='';return}
+ const decode=async()=>{
+  if(window.createImageBitmap){try{return await createImageBitmap(f,{imageOrientation:'from-image'})}catch(e){}try{return await createImageBitmap(f)}catch(e){}}
+  const viaSrc=src=>new Promise(res=>{const im=new Image();let done=false;const fin=v=>{if(!done){done=true;res(v)}};im.onload=()=>fin(im);im.onerror=()=>fin(null);setTimeout(()=>fin(null),20000);im.src=src});
+  const url=URL.createObjectURL(f);const im=await viaSrc(url);URL.revokeObjectURL(url);if(im)return im;
+  const data=await new Promise(res=>{const fr=new FileReader();fr.onload=()=>res(fr.result);fr.onerror=()=>res(null);fr.readAsDataURL(f)});
+  return data?viaSrc(data):null};
+ let src=null;try{src=await decode()}catch(e){src=null}
+ if(!src){toast(T(U.com_ph_bad));inp.value='';return}
+ const w=src.width||src.naturalWidth||0,h=src.height||src.naturalHeight||0;
+ if(!w||!h){toast(T(U.com_ph_bad));inp.value='';return}
+ try{
+  const side=Math.min(w,h),sx=Math.round((w-side)/2),sy=Math.round((h-side)/2),dim=400;
+  const cv=document.createElement('canvas');cv.width=cv.height=dim;const g=cv.getContext('2d');
+  g.drawImage(src,sx,sy,side,side,0,0,dim,dim);
+  let d=cv.toDataURL('image/jpeg',.85);
+  if(d.length>2000000){const c2=document.createElement('canvas');c2.width=c2.height=240;c2.getContext('2d').drawImage(cv,0,0,240,240);d=c2.toDataURL('image/jpeg',.7)}
+  if(d.length>2400000){toast(T(U.com_ph_big));return}
+  const j=await api('photo','POST',{data:d});ME.photo=j.photo;R();toast(T(U.com_ph_ok))
+ }catch(e){toast(T(U.com_ph_bad))}
+ finally{if(src&&src.close)try{src.close()}catch{};inp.value=''}}
 async function cmDel(id){if(!confirm(T(U.com_delq)))return;try{await api('community/delete','POST',{id});location.href='community.html?t='+CM.data.track}catch(e){toast(errT(e))}}
 function setMode(m){fm.mode=m;fm.touched=1;fm.err='';R()}function setFd(d){fm.domain=d;R()}
 async function init(){if(location.protocol==='file:'){document.getElementById('app').innerHTML='<div style="max-width:560px;margin:80px auto;padding:24px;font-family:sans-serif;line-height:1.9;text-align:center"><h2>الموقع محتاج السيرفر</h2><p>مينفعش يتفتح من الملف مباشرة. شغّل <b>start.bat</b> (دبل كليك) أو اكتب <b>node server.js</b>، وبعدين افتح <b>http://localhost:3000</b></p></div>';return}await load();if(P==='community')await cmLoad();if(P==='leaderboard')await lbLoad();R()}
