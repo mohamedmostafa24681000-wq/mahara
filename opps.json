@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updated": "2026-12-09T21:07:13.062Z",
+ "updated": "2026-12-09T21:14:37.680Z",
  "rows": [
   {
    "id": "itida-summer",
@@ -89,7 +89,7 @@
    "sv": 5,
    "src": "mcit-summer-ict",
    "firstSeen": null,
-   "verifiedAt": null,
+   "verifiedAt": "2026-12-09",
    "archived": 0
   },
   {
