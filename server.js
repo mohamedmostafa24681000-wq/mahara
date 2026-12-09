@@ -173,7 +173,7 @@ Object.assign(R,{
 'POST photo':async(req,res,b)=>{const u=need(req);limit('ph'+u.id,20,6e5);
  const d=typeof b.data==='string'?b.data:'';
  if(!/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+\/=]{100,}$/.test(d))throw new HE(400,'invalid');
- if(d.length>400000)throw new HE(413,'invalid');
+ if(d.length>2500000)throw new HE(413,'invalid');
  db.prepare('UPDATE users SET photo=? WHERE id=?').run(d,u.id);return{photo:d}},
 'DELETE photo':async(req)=>{const u=need(req);db.prepare('UPDATE users SET photo=NULL WHERE id=?').run(u.id);return{ok:1}},
 'POST community/join':async(req,res,b)=>{const u=need(req);const track=trk(b.track);db.prepare('UPDATE users SET track=? WHERE id=?').run(track,u.id);return{ok:1,track}},
@@ -191,7 +191,7 @@ http.createServer(async(req,res)=>{try{
  req.ip=E.TRUST_PROXY?String(req.headers['x-forwarded-for']||'').split(',')[0].trim()||req.socket.remoteAddress:req.socket.remoteAddress;
  const url=new URL(req.url,'http://x');
  if(url.pathname.startsWith('/api/')){const key=`${req.method} ${url.pathname.slice(5)}`,fn=R[key];if(!fn)return send(res,404,'{"error":"notfound"}',{'Content-Type':'application/json'});
-  let b={};if(req.method!=='GET'){if(!/application\/json/.test(req.headers['content-type']||''))throw new HE(415,'invalid');let raw='';for await(const c of req){raw+=c;if(raw.length>2e5)throw new HE(413,'invalid')}try{b=raw?JSON.parse(raw):{}}catch{throw new HE(400,'invalid')}if(!b||typeof b!=='object')throw new HE(400,'invalid')}
+  let b={};if(req.method!=='GET'){if(!/application\/json/.test(req.headers['content-type']||''))throw new HE(415,'invalid');let raw='';for await(const c of req){raw+=c;if(raw.length>4e6)throw new HE(413,'invalid')}try{b=raw?JSON.parse(raw):{}}catch{throw new HE(400,'invalid')}if(!b||typeof b!=='object')throw new HE(400,'invalid')}
   const out=await fn(req,res,b);return send(res,200,JSON.stringify(out),{'Content-Type':'application/json','Cache-Control':'no-store',...(res.getHeader('Set-Cookie')?{'Set-Cookie':res.getHeader('Set-Cookie')}:{})})}
  if(req.method!=='GET'&&req.method!=='HEAD')return send(res,405,'');
  let f=decodeURIComponent(url.pathname);if(f==='/')f='/index.html';const full=path.resolve(__dirname,'.'+f);
