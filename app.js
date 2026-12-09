@@ -60,7 +60,20 @@ lb_v_exam:['امتحان كامل: ١٠ نقاط، ٣ امتحانات في ال
 lb_v_course:['كورس: ١٥ نقطة','Join a course: 15 points'],
 lb_v_apply:['تقديم على فرصة: ٥ نقاط','Apply to an opportunity: 5 points'],
 lb_v_post:['بوست في المجتمع: ٣ نقاط، ٣ في اليوم','Post in the community: 3 points, up to 3 a day'],
-lb_v_reply:['رد في المجتمع: نقطة، ٥ في اليوم','Reply in the community: 1 point, up to 5 a day']};
+lb_v_reply:['رد في المجتمع: نقطة، ٥ في اليوم','Reply in the community: 1 point, up to 5 a day'],
+chl:['التحدي الأسبوعي','Weekly challenge'],ch_h:['التحدي الأسبوعي','Weekly challenge'],
+ch_p:['كل أسبوع تحدّي لكل تخصص: شارك حلك، وصوّت لأحسن حل لواحد غيرك.','Every week each track gets one challenge: post your answer and vote for someone else.'],
+ch_week:['الأسبوع','Week'],ch_empty:['مفيش تحدّي للأسبوع ده لسه','No challenge for this week yet'],
+ch_empty2:['الإدارة بتنزّل تحدّي جديد كل أسبوع، ارجع قريب أو اختار تخصص تاني.','The team posts a new challenge each week. Check back soon or pick another track.'],
+ch_submit:['حلك','Your answer'],ch_ph:['اكتب حلك هنا…','Write your answer here…'],ch_send:['ابعت الحل','Send answer'],
+ch_yours:['حلك المسجل','Your answer'],ch_edit:['عدّل الحل','Edit answer'],
+ch_subs:['الحلول','Answers'],ch_nosubs:['لسه محدش بعت حل. كن أول واحد.','No answers yet. Be the first.'],
+ch_mine:['حلك','yours'],ch_self:['مش ينفع تصوّت لنفسك','You cannot vote for your own answer'],ch_saved:['تم ✓','Done ✓'],
+ch_one:['صوت واحد لكل تحدّي، وتقدر تغيّره.','One vote per challenge, and you can change it.'],
+ch_new:['تحدّي جديد','New challenge'],ch_week_hint:['صيغة الأسبوع: 2026-W50','Week format: 2026-W50'],
+ch_title_ph:['عنوان التحدي','Challenge title'],ch_body_ph:['نص التحدي…','Challenge text…'],
+ch_save:['حفظ التحدي','Save challenge'],ch_track:['التخصص','Track'],ch_title:['العنوان','Title'],
+ch_open:['افتح صفحة التحدي','Open challenge page']};
 const TR={prog:['برمجة','Programming'],english:['اللغة الإنجليزية','English'],mkt:['تسويق رقمي','Digital Marketing'],data:['تحليل البيانات','Data Analysis'],biz:['إدارة الأعمال','Business Management'],mech:['ميكاترونكس','Mechatronics']};
 const DOM={voc:['mech'],tech:['prog','english','mkt','data','biz']};
 const INFO={
@@ -130,7 +143,7 @@ async function auth(ev){ev.preventDefault();const f=new FormData(ev.target);fm.e
 async function out(){await api('logout','POST',{});ME=null;location.href='index.html'}
 async function setDom(d){try{const j=await api('profile','PUT',{domain:d});ME=j.user;R()}catch(e){}}
 function toast(t){const e=document.createElement('div');e.className='toast';e.textContent=t;document.body.appendChild(e);setTimeout(()=>e.remove(),2200)}
-const nav=[['index','home'],['advisor','adv'],['internships','int'],['companies','cmp'],['courses','crs'],['community','com'],['leaderboard','top'],['exam','exm'],['interview','itv'],['tutor','tut'],['account','acc']];
+const nav=[['index','home'],['advisor','adv'],['internships','int'],['companies','cmp'],['courses','crs'],['community','com'],['leaderboard','top'],['challenge','chl'],['exam','exm'],['interview','itv'],['tutor','tut'],['account','acc']];
 const head=()=>svgDefs()+`<header><div class="w hd"><a class="logo" href="index.html"><i>م</i><span>${L?'Mehara':'مِهارة'}</span></a><nav id="nv">${nav.map(n=>`<a href="${n[0]}.html" class="${n[0]===P?'on':''}">${T(U[n[1]])}</a>`).join('')}${ME&&ME.role==='admin'?`<a href="admin.html" class="${P==='admin'?'on':''}">${T(U.adm)}</a>`:''}${ME?'':`<a href="auth.html" class="${P==='auth'?'on':''}">${T(U.login)}</a>`}</nav><div class="tools"><button class="ic" onclick="L=1-L;S('mh_l',L);R()">${L?'ع':'EN'}</button><button class="ic" onclick="TT(event)">${TH==='dark'?'☀':'☾'}</button><button class="ic bg2" aria-label="menu" onclick="document.getElementById('nv').classList.toggle('open')">☰</button></div></div></header>`;
 const foot=()=>`<footer><div class="w ft"><span>${T(U.foot)}</span><a href="legal.html">${T(U.legal)}</a></div></footer>`;
 const chips=(arr,cur,fn)=>`<div class="row">${arr.map(k=>`<button class="chip ${cur===k?'on':''}" type="button" onclick="${fn}('${k}')">${T(U[k])}</button>`).join('')}</div>`;
@@ -183,6 +196,23 @@ if(P==='community'){
    b=`<section><div class="w narrow"><a class="btn" href="community.html?t=${d.track}">← ${T(U.com_back)}</a><div class="card post" style="margin-top:14px"><div class="row ph">${ava(p.name,p.photo)}<div><b>${esc(p.name)}</b><div class="mut">${ago(p.created)}${p.pin?' • 📌':''}</div></div></div><h2>${esc(p.title)}</h2><div class="pbody" dir="auto">${md(p.body)}</div><div class="row"><button class="chip ${p.liked?'on':''}" onclick="cmLike(${p.id})">♥ ${num(p.likes)}</button>${p.mine?`<button class="chip" onclick="cmDel(${p.id})">${T(U.com_del)}</button>`:''}</div></div><h3 style="margin:22px 0 10px">${num(p.thread.length)} ${T(U.com_replies)}</h3><div class="g">${p.thread.map(r=>`<div class="card reply"><div class="row ph">${ava(r.name,r.photo)}<b>${esc(r.name)}</b><span class="mut">${ago(r.created)}</span></div><div dir="auto">${md(r.body)}</div></div>`).join('')||`<p class="mut">${T(U.com_noreply)}</p>`}</div>${me?`<div class="card" style="margin-top:16px"><textarea id="rp" rows="3" maxlength="1200" placeholder="${T(U.com_reply_ph)}"></textarea><div class="row"><button class="pri" onclick="cmReply(${p.id})">${T(U.com_reply)}</button></div></div>`:`<div class="card comgate" style="margin-top:16px"><span class="mut">${T(U.com_login)}</span><a class="btn pri" href="auth.html?next=community.html">${T(U.login)}</a></div>`}</div></section>`}
   else b=`<section><div class="w"><h1 class="comhd">${T(U.com_h)}</h1><p class="mut comsub">${T(U.com_p)}</p><div class="row">${chips}</div><div class="row combar"><span class="mut">${num(cur.members)} ${T(U.com_members)} • ${num(cur.posts)} ${T(U.com_posts)}</span>${me?(me.track===d.track?`<span class="badge free">${T(U.com_joined)}</span>`:`<button class="chip" onclick="cmJoin('${d.track}')">${T(U.com_join)}</button>`):''}</div>${me?`<div class="card composer"><b>${T(U.com_new)}</b><input id="pt" maxlength="120" placeholder="${T(U.com_title_ph)}"><textarea id="pb" rows="4" maxlength="4000" placeholder="${T(U.com_body_ph)}"></textarea><div class="row" style="justify-content:space-between"><span class="demo">${T(U.com_rule)}</span><button class="pri" onclick="cmPost()">${T(U.com_publish)}</button></div></div>`:`<div class="card comgate"><span class="mut">${T(U.com_login)}</span><a class="btn pri" href="auth.html?next=community.html">${T(U.login)}</a></div>`}<div class="g">${d.posts.map(p=>`<a class="card post" href="community.html?t=${d.track}&p=${p.id}"><div class="row ph">${ava(p.name,p.photo)}<div><b>${esc(p.name)}</b><div class="mut">${ago(p.created)}</div></div>${p.pin?'<span class="badge">📌</span>':''}</div><h3>${esc(p.title)}</h3><div class="mut clamp" dir="auto">${esc(p.body.slice(0,160))}${p.body.length>160?'…':''}</div><div class="row"><span class="mut">💬 ${num(p.replies)}</span><span class="mut">♥ ${num(p.likes)}</span></div></a>`).join('')||`<div class="card"><p class="mut">${T(U.com_empty)}</p></div>`}</div></div></section>`}
  }
+if(P==='challenge'){
+ if(!ME){b=`<section><div class="w narrow"><div class="card comgate"><div><h2>${T(U.ch_h)}</h2><p class="mut">${T(U.com_login)}</p></div><a class="btn pri" href="auth.html?next=challenge.html">${T(U.login)}</a></div></div></section>`}
+ else if(!CH.data)b=CH.err?`<section><div class="w narrow"><div class="card"><p class="mut">${esc(CH.err)}</p><button onclick="chLoad().then(R)">${T(U.again)}</button></div></div></section>`:`<section><div class="w narrow"><div class="card" style="align-items:center"><div class="dots2"><i></i><i></i><i></i></div></div></div></section>`;
+ else{const d=CH.data,cur=chCur(),ch=cur.ch;
+  const chips=d.tracks.map(x=>`<button class="chip ${x.t===cur.t?'on':''}" onclick="chGo('${x.t}')">${T(TRC[x.t])}${x.ch?'':' ·'}</button>`).join('');
+  const showForm=!cur.mine||CH.edit;
+  b=`<section><div class="w narrow"><h1 class="comhd">${T(U.ch_h)}</h1><p class="mut comsub">${T(U.ch_p)}</p>
+   <div class="row"><span class="badge">${T(U.ch_week)} ${esc(d.week)}</span></div>
+   <div class="row" style="margin:12px 0 6px">${chips}</div>
+   ${ch?`<div class="card"><h2>${esc(ch.title)}</h2><div class="pbody" dir="auto">${md(ch.body)}</div></div>
+    ${showForm?`<div class="card composer" style="margin-top:12px"><b>${cur.mine?T(U.ch_yours):T(U.ch_submit)}</b><textarea id="chb" rows="4" maxlength="2000" placeholder="${T(U.ch_ph)}">${cur.mine?esc(cur.mine.body):''}</textarea><div class="row"><button class="pri" onclick="chSubmit(${ch.id})">${T(U.ch_send)}</button></div></div>`
+     :`<div class="card" style="margin-top:12px"><b>${T(U.ch_yours)}</b><div dir="auto">${md(cur.mine.body)}</div><button class="chip" onclick="chEdit()">${T(U.ch_edit)}</button></div>`}
+    <h3 style="margin:20px 0 4px">${T(U.ch_subs)} (${num(cur.subs.length)})</h3><p class="mut" style="margin-bottom:10px">${T(U.ch_one)}</p>
+    <div class="g">${cur.subs.map(x=>`<div class="card reply ${x.mine?'mine':''}"><div class="row ph">${ava(x.name,x.photo)}<b>${esc(x.name)}</b>${x.mine?`<span class="badge">${T(U.ch_mine)}</span>`:''}</div><div dir="auto">${md(x.body)}</div><div class="row">${x.mine?`<span class="chip">♥ ${num(x.votes)}</span>`:`<button class="chip ${cur.voted===x.id?'on':''}" onclick="chVote(${ch.id},${x.id})">♥ ${num(x.votes)}</button>`}</div></div>`).join('')||`<div class="card"><p class="mut">${T(U.ch_nosubs)}</p></div>`}</div>`
+    :`<div class="card" style="margin-top:14px"><h3>${T(U.ch_empty)}</h3><p class="mut">${T(U.ch_empty2)}</p></div>`}
+   </div></section>`}
+}
 if(P==='leaderboard'){
  if(!ME){b=`<section><div class="w narrow"><div class="card comgate"><div><h2>${T(U.lb_h)}</h2><p class="mut">${T(U.com_login)}</p></div><a class="btn pri" href="auth.html?next=leaderboard.html">${T(U.login)}</a></div></div></section>`}
  else if(!LB.data)b=LB.err?`<section><div class="w narrow"><div class="card"><p class="mut">${esc(LB.err)}</p><button onclick="lbLoad().then(R)">${T(U.again)}</button></div></div></section>`:`<section><div class="w narrow"><div class="card" style="align-items:center"><div class="dots2"><i></i><i></i><i></i></div></div></div></section>`;
@@ -203,6 +233,14 @@ let CM={data:null,err:''};
 let LB={data:null,err:'',t:'all'};
 async function lbLoad(){try{LB.data=await api('leaderboard');LB.err=''}catch(e){LB.err=errT(e);LB.data=null}}
 function lbGo(t){LB.t=t;R()}
+let CH={data:null,err:'',t:null};
+async function chLoad(){try{CH.data=await api('challenge');CH.err=''}catch(e){CH.err=errT(e);CH.data=null}}
+function chGo(t){CH.t=t;R()}
+function chCur(){const d=CH.data;if(!d)return null;return d.tracks.find(x=>x.t===CH.t)||d.tracks.find(x=>x.t===ME.track)||d.tracks.find(x=>x.ch)||d.tracks[0]}
+async function chSubmit(cid){const el=document.getElementById('chb'),body=(el?el.value:'').trim();if(body.length<10){toast(T(U.com_short));return}
+ try{await api('challenge/submit','POST',{cid,body});CH.edit=0;await chLoad();R();toast(T(U.ch_saved))}catch(e){toast(errT(e))}}
+function chEdit(){CH.edit=1;R()}
+async function chVote(cid,sub){try{await api('challenge/vote','POST',{cid,sub});await chLoad();R();toast(T(U.ch_saved))}catch(e){toast(errT(e))}}
 const ava=(n,ph)=>ph?`<img class="cav" src="${esc(ph)}" alt="">`:`<span class="cav">${esc(String(n||'?').trim().slice(0,1))}</span>`;
 const ago=t=>{const s=(Date.now()-t)/1e3;if(s<60)return T(U.com_now);if(s<3600)return num(Math.floor(s/60))+' '+T(U.com_min);if(s<86400)return num(Math.floor(s/3600))+' '+T(U.com_hr);if(s<604800)return num(Math.floor(s/86400))+' '+T(U.com_day);return date(t)};
 async function cmLoad(){const q=new URLSearchParams(location.search),p=new URLSearchParams();if(q.get('t'))p.set('t',q.get('t'));if(q.get('p'))p.set('p',q.get('p'));try{CM.data=await api('community'+(p.toString()?'?'+p.toString():''));CM.err=''}catch(e){CM.err=errT(e);CM.data=null}}
@@ -238,7 +276,7 @@ async function upPhoto(inp){const f=inp&&inp.files&&inp.files[0];if(!f)return;
  finally{if(src&&src.close)try{src.close()}catch{};inp.value=''}}
 async function cmDel(id){if(!confirm(T(U.com_delq)))return;try{await api('community/delete','POST',{id});location.href='community.html?t='+CM.data.track}catch(e){toast(errT(e))}}
 function setMode(m){fm.mode=m;fm.touched=1;fm.err='';R()}function setFd(d){fm.domain=d;R()}
-async function init(){if(location.protocol==='file:'){document.getElementById('app').innerHTML='<div style="max-width:560px;margin:80px auto;padding:24px;font-family:sans-serif;line-height:1.9;text-align:center"><h2>الموقع محتاج السيرفر</h2><p>مينفعش يتفتح من الملف مباشرة. شغّل <b>start.bat</b> (دبل كليك) أو اكتب <b>node server.js</b>، وبعدين افتح <b>http://localhost:3000</b></p></div>';return}await load();if(P==='community')await cmLoad();if(P==='leaderboard')await lbLoad();R()}
+async function init(){if(location.protocol==='file:'){document.getElementById('app').innerHTML='<div style="max-width:560px;margin:80px auto;padding:24px;font-family:sans-serif;line-height:1.9;text-align:center"><h2>الموقع محتاج السيرفر</h2><p>مينفعش يتفتح من الملف مباشرة. شغّل <b>start.bat</b> (دبل كليك) أو اكتب <b>node server.js</b>، وبعدين افتح <b>http://localhost:3000</b></p></div>';return}await load();if(P==='community')await cmLoad();if(P==='leaderboard')await lbLoad();if(P==='challenge')await chLoad();R()}
 
 Object.assign(U,{cmp:['الشركات','Companies'],crs:['الكورسات','Courses'],exm:['الاختبارات','Exams'],itv:['انترفيو','Interview'],tut:['مدرس AI','AI tutor'],
 e_noai:['الـ AI مش متفعل: صاحب الموقع لازم يضيف مفتاح API.','AI is not enabled: the site owner must add an API key.'],e_aifail:['الـ AI مشغول دلوقتي، حاول تاني.','The AI is busy right now, try again.'],
@@ -349,7 +387,7 @@ const inputBox=fn=>`<div class="row"><textarea id="ta" rows="3" placeholder="${T
 const courseCard=(c,why)=>{const on=ENR.includes(c.id);return `<div class="card"><div class="ban sm">${ill(c.t)}</div><div class="row"><span class="badge">${esc(c.p)}</span><span class="badge ${c.f?'free':'paid'}">${c.f?T(U.free):num(c.pc)+' '+T(U.egp)}</span><span class="badge">${T(U['lv_'+c.lv])}</span><span class="badge">${c.l==='en'?'EN':'AR'}</span></div><h3>${esc(T(c.n))}</h3><div class="mut">${T(TRC[c.t])}${c.h?' • '+num(c.h)+' '+T(U.hrs):''}${c.note?' • '+esc(c.note):''}</div>${why?`<div class="mut"><b>${why}</b></div>`:''}<div class="row mt">${c.u?`<a class="btn" href="${esc(c.u)}" target="_blank" rel="noopener">${T(U.openc)} ↗</a>`:''}<button class="${on?'':'pri'}" onclick="enr(${c.id})">${T(U[on?'enrolled':'enroll'])}</button>${c.ai?`<a class="btn" href="tutor.html?c=${c.id}">${T(U.startai)}</a>`:''}</div></div>`};
 
 // ===== internships, applications, admin, assistant, legal =====
-let APPS=[],ad={tab:'opp',apps:null};st.q='';st.open='all';
+let APPS=[],ad={tab:'opp',apps:null,chs:null,week:''};st.q='';st.open='all';
 {const _t=new URLSearchParams(location.search).get('t');if(_t&&TR[_t])st.track=_t}
 const TODAY=()=>new Date().toISOString().slice(0,10),isOpen=o=>o.open!==0&&o.dl>=TODAY();
 const cmpo=id=>CAT.companies.find(c=>c.id===id),cname=id=>{const c=cmpo(id);return c?T(c.n):''};
@@ -381,12 +419,26 @@ function adEdit(type,id){const it=id?({company:CAT.companies,course:CAT.courses,
 async function adSave(ev,type,id){ev.preventDefault();const f=new FormData(ev.target),d={},plain=['u','dl','t','cid','l','lv','ai','f','open','pc','h'];FS[type].forEach(k=>{let v=f.get(k)||'';if(!plain.includes(k)&&v.includes(' | '))v=v.split(' | ').map(s=>s.trim());d[k]=v});
  try{await api('admin/save','POST',{type,id,data:d});ev.target.closest('.modal').remove();await load();R();toast(T(U.saved))}catch(e){toast(T(U.adm_err))}}
 async function adDel(type,id){if(!confirm(T(U.sure)))return;try{await api('admin/delete','POST',{type,id});await load();R()}catch(e){toast(errT(e))}}
+async function adChs(){try{const j=await api('admin/challenges');ad.chs=j.rows;ad.week=j.week}catch(e){ad.chs=[]}R()}
+async function adChSave(){const g=id=>document.getElementById(id);
+ const w=g('chw').value.trim(),t=g('cht').value,ti=g('chtitle').value.trim(),bo=g('chbody').value.trim();
+ if(!/^\d{4}-W\d{2}$/.test(w)||ti.length<4||bo.length<10){toast(T(U.adm_err));return}
+ try{await api('admin/challenge','POST',{week:w,track:t,title:ti,body:bo});await adChs();toast(T(U.saved))}catch(e){toast(T(U.adm_err))}}
+async function adChDel(id){if(!confirm(T(U.sure)))return;try{await api('admin/challenge/delete','POST',{id});await adChs()}catch(e){toast(errT(e))}}
 async function adApps(){try{ad.apps=(await api('admin/apps')).apps}catch(e){ad.apps=[]}R()}
 async function adStatus(uid,oid,status){try{await api('admin/status','POST',{uid,oid,status});toast(T(U.saved))}catch(e){toast(errT(e))}}
-function adHtml(){const tabs=[['opp',U.int],['company',U.cmp],['course',U.crs],['apps',U.apps]];
+function adHtml(){const tabs=[['opp',U.int],['company',U.cmp],['course',U.crs],['apps',U.apps],['ch',U.chl]];
  const bar=`<div class="row f">${tabs.map(x=>`<button class="chip ${ad.tab===x[0]?'on':''}" onclick="ad.tab='${x[0]}';R()">${T(x[1])}</button>`).join('')}</div>`;
  if(ad.tab==='apps'){if(ad.apps===null){adApps();return bar+`<div class="mut">…</div>`}
   return bar+`<div class="tbl"><table><tr><th>${T(U.user)}</th><th>${T(U.int)}</th><th>${T(U.status)}</th></tr>${ad.apps.map(a=>{const o=CAT.opps.find(x=>x.id===a.oid);return `<tr><td>${esc(a.name)}<br><span class="mut">${esc(a.email)}</span></td><td>${o?esc(T(o.title)):'#'+a.oid}</td><td><select onchange="adStatus(${a.uid},${a.oid},this.value)">${opts(['applied','review','interview','accepted','rejected'],a.status,x=>T(U['s_'+x]))}</select></td></tr>`}).join('')||`<tr><td colspan="3" class="mut">${T(U.none2)}</td></tr>`}</table></div>`}
+ if(ad.tab==='ch'){if(ad.chs===null){adChs();return bar+`<div class="mut">…</div>`}
+  const wk=ad.week||'';
+  return bar+`<div class="card" style="margin:14px 0"><b>${T(U.ch_new)}</b><p class="mut" style="margin:6px 0">${T(U.ch_week_hint)}</p>
+   <div class="row"><input id="chw" value="${esc(wk)}" maxlength="8" style="max-width:140px"><select id="cht">${Object.keys(TRC).map(k=>`<option value="${k}">${T(TRC[k])}</option>`).join('')}</select></div>
+   <input id="chtitle" maxlength="120" placeholder="${T(U.ch_title_ph)}" style="margin-top:8px">
+   <textarea id="chbody" rows="4" maxlength="2000" placeholder="${T(U.ch_body_ph)}" style="margin-top:8px"></textarea>
+   <div class="row" style="margin-top:8px"><button class="pri" onclick="adChSave()">${T(U.ch_save)}</button><a class="btn" href="challenge.html" target="_blank">${T(U.ch_open)}</a></div></div>
+   <div class="tbl"><table><tr><th>${T(U.ch_week)}</th><th>${T(U.ch_track)}</th><th>${T(U.ch_title)}</th><th>${T(U.ch_subs)}</th><th></th></tr>${ad.chs.map(c=>`<tr><td>${esc(c.week)}</td><td>${T(TRC[c.track]||[c.track,c.track])}</td><td>${esc(c.title)}</td><td>${num(c.subs)} / ${num(c.votes)}</td><td><button onclick="adChDel(${c.id})">${T(U.del)}</button></td></tr>`).join('')||`<tr><td colspan="5" class="mut">${T(U.none2)}</td></tr>`}</table></div>`}
  const list={company:CAT.companies,course:CAT.courses,opp:CAT.opps}[ad.tab];
  return bar+`<div class="row" style="margin-bottom:12px"><button class="pri" onclick="adEdit('${ad.tab}',0)">+ ${T(U.add)}</button></div><div class="tbl"><table>${list.map(x=>`<tr><td>${esc(T(x.n||x.title))}${ad.tab==='opp'?`<br><span class="mut">${esc(cname(x.cid))} • ${date(x.dl)}</span>`:''}</td><td><span class="badge">${esc(T(TRC[x.t]))}</span></td><td><button onclick="adEdit('${ad.tab}',${x.id})">${T(U.edit)}</button> <button onclick="adDel('${ad.tab}',${x.id})">${T(U.del)}</button></td></tr>`).join('')}</table></div>`}
 // legal
