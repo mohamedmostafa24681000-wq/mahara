@@ -45,8 +45,9 @@ function start(db,dbFile){
   const t=setInterval(()=>{ST.lastCheckAt=Date.now();save(false)},60000);t.unref();
   return{flush:()=>save(true)};
 }
+const markRestored=(existed)=>{if(existed){ST.restores++;ST.restoreState='restored'}else{ST.restoreState='no_snapshot'}};
 const markRestoreFailed=(msg)=>{ST.ok=false;ST.restoreState='failed';ST.lastError=String(msg||'restore failed').slice(0,200)};
-module.exports={enabled,restore,start,state,markRestoreFailed};
+module.exports={enabled,restore,start,state,markRestoreFailed,markRestored};
 if(require.main===module&&process.argv[2]==='restore'){
   const dbFile=E.DB_FILE||path.join(__dirname,'mehara.db');
   restore(dbFile).then(()=>process.exit(0),e=>{console.error('[backup] '+e.message);process.exit(3)});
