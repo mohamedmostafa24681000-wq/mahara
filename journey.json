@@ -1,0 +1,463 @@
+{
+ "prog": {
+  "nm": [
+   "برمجة",
+   "Programming"
+  ],
+  "stages": [
+   {
+    "k": "p1",
+    "n": [
+     "الأساسيات: HTML وCSS وJavaScript",
+     "Foundations: HTML, CSS, JavaScript"
+    ],
+    "g": [
+     "تبني صفحات بتشتغل على الموبايل وتفهم الـDOM والأحداث.",
+     "Build mobile-friendly pages and understand the DOM and events."
+    ],
+    "cs": [],
+    "ex": "أساسيات الويب",
+    "pjn": [
+     "انشر صفحة شخصية بسيطة على الإنترنت",
+     "Publish a simple personal page"
+    ]
+   },
+   {
+    "k": "p2",
+    "n": [
+     "React وواجهات حديثة",
+     "React and modern interfaces"
+    ],
+    "g": [
+     "تشتغل بمكوّنات وحالة، وتستهلك API من واجهة حقيقية.",
+     "Work with components and state, and consume an API from a real interface."
+    ],
+    "cs": [],
+    "ex": "React",
+    "pjn": [
+     "تطبيق قائمة مهام بـReact",
+     "A to-do app in React"
+    ]
+   },
+   {
+    "k": "p3",
+    "n": [
+     "الخلفية وقواعد البيانات",
+     "Backend and databases"
+    ],
+    "g": [
+     "تبني REST API بسيط وتحفظ بيانات في قاعدة بيانات.",
+     "Build a simple REST API and store data in a database."
+    ],
+    "cs": [],
+    "ex": "Node وقواعد البيانات",
+    "pjn": [
+     "API صغير مربوط بالواجهة",
+     "A small API wired to the interface"
+    ]
+   },
+   {
+    "k": "p4",
+    "n": [
+     "الشغل الحقيقي: Git والاختبارات",
+     "Working like a team: Git and tests"
+    ],
+    "g": [
+     "تشتغل بفروع وpull requests وتكتب اختبارات أولى وتستخدم مساعد ذكاء اصطناعي بذكاء.",
+     "Work with branches and pull requests, write first tests, and use AI assistance well."
+    ],
+    "cs": [],
+    "ex": "Git والاختبارات",
+    "pjn": [
+     "ساهم في مشروع مفتوح المصدر ببونت واحد",
+     "Contribute one pull request to an open source project"
+    ]
+   }
+  ]
+ },
+ "english": {
+  "nm": [
+   "اللغة الإنجليزية",
+   "English"
+  ],
+  "stages": [
+   {
+    "k": "e1",
+    "n": [
+     "ابدأ من A2",
+     "Start from A2"
+    ],
+    "g": [
+     "تفهم الجمل اليومية وتتكلم عن نفسك بثقة.",
+     "Understand everyday sentences and talk about yourself with confidence."
+    ],
+    "cs": [
+     "https://www.bbc.com/learningenglish/english/easy_course",
+     "https://www.usalearns.org/free-online-english-courses",
+     "https://learningenglish.voanews.com/p/5644.html"
+    ],
+    "ex": "English A2",
+    "pjn": [
+     "سجّل ٥ دقائق كلام عن نفسك",
+     "Record five minutes about yourself"
+    ]
+   },
+   {
+    "k": "e2",
+    "n": [
+     "ثبّت الأساسيات B1",
+     "Lock in B1"
+    ],
+    "g": [
+     "تقرأ نصوص عمل قصيرة وتكتب رسالة واضحة.",
+     "Read short work texts and write a clear message."
+    ],
+    "cs": [
+     "https://learn.saylor.org/course/esl001",
+     "https://alison.com/course/beginner-level-english-1-foundations"
+    ],
+    "ex": "English B1",
+    "pjn": [
+     "اكتب إيميل عمل من ١٥٠ كلمة",
+     "Write a 150-word work email"
+    ]
+   },
+   {
+    "k": "e3",
+    "n": [
+     "مستوى السوق B2-C1",
+     "The level the market asks for: B2-C1"
+    ],
+    "g": [
+     "تتكلم في انترفيو وتكتب تقارير. مفيش كورس لسه في المكتبة للمستوى ده.",
+     "Speak in an interview and write reports. No course for this level in the library yet."
+    ],
+    "cs": [],
+    "ex": "English B2",
+    "pjn": [
+     "انترفيو تجريبي بالإنجليزي مع المدرّب",
+     "A mock interview in English with the tutor"
+    ]
+   }
+  ]
+ },
+ "mkt": {
+  "nm": [
+   "تسويق رقمي",
+   "Digital Marketing"
+  ],
+  "stages": [
+   {
+    "k": "m1",
+    "n": [
+     "افهم السوق والجمهور",
+     "Understand the market and the audience"
+    ],
+    "g": [
+     "تحدد الجمهور والرسالة قبل ما تصرف جنيه على إعلان.",
+     "Define the audience and the message before spending on an ad."
+    ],
+    "cs": [
+     "https://www.life-global.org/course/27-your-target-audience",
+     "https://academy.hubspot.com/courses/digital-marketing"
+    ],
+    "ex": "أساسيات التسويق الرقمي",
+    "pjn": [
+     "خطة حملة لصفحة واحدة",
+     "A one-page campaign plan"
+    ]
+   },
+   {
+    "k": "m2",
+    "n": [
+     "الإعلانات المدفوعة",
+     "Paid ads"
+    ],
+    "g": [
+     "تشغّل حملة Google Ads وتقرأ نتايجها. Meta Ads لسه مش في المكتبة.",
+     "Run a Google Ads campaign and read its results. Meta Ads is not in the library yet."
+    ],
+    "cs": [
+     "https://skillshop.withgoogle.com/googleads/?locale=en",
+     "https://www.semrush.com/academy/courses/influencer-marketing-campaigns-for-beginners"
+    ],
+    "ex": "Google Ads",
+    "pjn": [
+     "حمله تجريبية بميزانية صغيرة وتقرير",
+     "A small-budget test campaign with a report"
+    ]
+   },
+   {
+    "k": "m3",
+    "n": [
+     "القياس والمحتوى",
+     "Measurement and content"
+    ],
+    "g": [
+     "تقيس النتايج وتكتب محتوى يبيع.",
+     "Measure results and write content that sells."
+    ],
+    "cs": [
+     "https://www.scu.edu/mobi/business-courses/sales-and-marketing"
+    ],
+    "ex": "قياس الحملات",
+    "pjn": [
+     "تقرير أداء حملة بثلاث أرقام",
+     "A campaign performance report with three numbers"
+    ]
+   }
+  ]
+ },
+ "data": {
+  "nm": [
+   "تحليل البيانات",
+   "Data Analysis"
+  ],
+  "stages": [
+   {
+    "k": "d1",
+    "n": [
+     "الأساسيات والأدوات",
+     "Fundamentals and tools"
+    ],
+    "g": [
+     "تنضف بيانات وتقرأها وتطلع منها أول استنتاج.",
+     "Clean data, read it, and reach a first conclusion."
+    ],
+    "cs": [
+     "https://www.kaggle.com/learn",
+     "https://www.netacad.com/courses/introduction-data-science"
+    ],
+    "ex": "أساسيات تحليل البيانات",
+    "pjn": [
+     "حلّل داتاسِت صغير وانشر النتيجة",
+     "Analyse a small dataset and post the result"
+    ]
+   },
+   {
+    "k": "d2",
+    "n": [
+     "Power BI وPython",
+     "Power BI and Python"
+    ],
+    "g": [
+     "تبني داشبورد وتحسب بـpandas.",
+     "Build a dashboard and compute with pandas."
+    ],
+    "cs": [
+     "https://learn.microsoft.com/en-us/training/paths/prepare-data-for-analysis-with-power-bi",
+     "https://skillsbuild.skillsnetwork.site/courses/course-v1:IBM+DS0101EN+v1"
+    ],
+    "ex": "Power BI",
+    "pjn": [
+     "داشبورد من ٣ صفحات",
+     "A three-page dashboard"
+    ]
+   },
+   {
+    "k": "d3",
+    "n": [
+     "العرض والتصور",
+     "Presenting and visualising"
+    ],
+    "g": [
+     "تعرض الرقم في صورة يفهمها صاحب القرار.",
+     "Turn the number into a picture a decision-maker understands."
+    ],
+    "cs": [
+     "https://www.open.edu/openlearn/science-maths-technology/data-analysis-visualisations-excel/content-section-overview"
+    ],
+    "ex": "تصور البيانات",
+    "pjn": [
+     "عرض ٥ دقايق بشرائح",
+     "A five-minute slide presentation"
+    ]
+   }
+  ]
+ },
+ "biz": {
+  "nm": [
+   "إدارة الأعمال",
+   "Business Management"
+  ],
+  "stages": [
+   {
+    "k": "b1",
+    "n": [
+     "أساسيات البيزنس",
+     "Business fundamentals"
+    ],
+    "g": [
+     "تفهم وظائف الشركة وإزاي بتكسب.",
+     "Understand how a company works and how it makes money."
+    ],
+    "cs": [
+     "https://learn.saylor.org/course/bus101",
+     "https://alison.com/course/introduction-to-business-management"
+    ],
+    "ex": "أساسيات إدارة الأعمال",
+    "pjn": [
+     "تحليل شركة صغيرة من ٣ نواحي",
+     "A three-angle analysis of a small company"
+    ]
+   },
+   {
+    "k": "b2",
+    "n": [
+     "التخطيط والتنفيذ",
+     "Planning and execution"
+    ],
+    "g": [
+     "تخطط لهدف وتقيس تنفيذه.",
+     "Plan a goal and measure its execution."
+    ],
+    "cs": [
+     "https://www.life-global.org/course/447-strategic-planning-in-the-ai-age",
+     "https://www.scu.edu/mobi/business-courses/starting-a-business"
+    ],
+    "ex": "التخطيط الاستراتيجي",
+    "pjn": [
+     "خطة ٩٠ يوم لمشروع",
+     "A 90-day plan for a project"
+    ]
+   },
+   {
+    "k": "b3",
+    "n": [
+     "التشغيل والرشاقة",
+     "Operations and agility"
+    ],
+    "g": [
+     "تحسّن عملية شغالة بدل ما تبدأ من الصفر.",
+     "Improve a running process instead of starting from scratch."
+    ],
+    "cs": [
+     "https://www.open.edu/openlearn/money-business/introduction-business-agility/content-section-overview"
+    ],
+    "ex": "إدارة العمليات",
+    "pjn": [
+     "حسّن عملية ووفر وقت وقيسه",
+     "Improve one process and measure the time saved"
+    ]
+   }
+  ]
+ },
+ "mech": {
+  "nm": [
+   "ميكاترونكس",
+   "Mechatronics"
+  ],
+  "stages": [
+   {
+    "k": "h1",
+    "n": [
+     "الرسم الهندسي وCAD",
+     "Drawings and CAD"
+    ],
+    "g": [
+     "ترسم قطعة وتخرجها للتصنيع. مفيش كورس لسه في المكتبة.",
+     "Draw a part and send it for manufacturing. No course in the library yet."
+    ],
+    "cs": [],
+    "ex": "أساسيات CAD",
+    "pjn": [
+     "ارسم قطعة بسيطة وارفع الصورة",
+     "Draw a simple part and post the image"
+    ]
+   },
+   {
+    "k": "h2",
+    "n": [
+     "التحكم والPLC",
+     "Control and PLC"
+    ],
+    "g": [
+     "تفهم منطق التحكم وبرمجة PLC بسيطة.",
+     "Understand control logic and basic PLC programming."
+    ],
+    "cs": [],
+    "ex": "PLC",
+    "pjn": [
+     "برنامج PLC لمنطق تشغيل موتور",
+     "A PLC program for a motor control logic"
+    ]
+   },
+   {
+    "k": "h3",
+    "n": [
+     "الحساسات والمشغلات",
+     "Sensors and actuators"
+    ],
+    "g": [
+     "تختار حساس وتوصّله وتشغّله.",
+     "Choose a sensor, wire it, and get it working."
+    ],
+    "cs": [],
+    "ex": "الحساسات والمشغلات",
+    "pjn": [
+     "نموذج صغير شغال وفيديو",
+     "A working mini prototype and a video"
+    ]
+   }
+  ]
+ },
+ "soft": {
+  "nm": [
+   "المهارات الشخصية",
+   "Soft skills"
+  ],
+  "stages": [
+   {
+    "k": "s1",
+    "n": [
+     "التواصل والاستماع",
+     "Communication and listening"
+    ],
+    "g": [
+     "تسمع قبل ما ترد وتوصل فكرتك في دقيقة.",
+     "Listen before replying and land your point in a minute."
+    ],
+    "cs": [],
+    "ex": "التواصل الفعّال",
+    "pjn": [
+     "اشرح فكرة في دقيقة واحدة في المجتمع",
+     "Explain an idea in one minute in the community"
+    ]
+   },
+   {
+    "k": "s2",
+    "n": [
+     "العمل الجماعي والاحترافية",
+     "Teamwork and professionalism"
+    ],
+    "g": [
+     "تسلّم شغل في وقته وتتعامل مع خلاف بشكل مهني.",
+     "Deliver on time and handle disagreement professionally."
+    ],
+    "cs": [],
+    "ex": "العمل الجماعي",
+    "pjn": [
+     "نظّم مهمة جماعية وقيّم النتيجة",
+     "Organise a group task and review the outcome"
+    ]
+   },
+   {
+    "k": "s3",
+    "n": [
+     "التفكير التحليلي وإدارة الوقت",
+     "Analytical thinking and time management"
+    ],
+    "g": [
+     "تفكك مشكلة لأجزاء وترتب أولوياتك.",
+     "Break a problem into parts and order your priorities."
+    ],
+    "cs": [],
+    "ex": "إدارة الوقت",
+    "pjn": [
+     "خطة أسبوع ومراجعتها في الآخر",
+     "A weekly plan and a review at the end"
+    ]
+   }
+  ]
+ }
+}
