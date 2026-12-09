@@ -366,10 +366,13 @@
      "Drawings and CAD"
     ],
     "g": [
-     "ترسم قطعة وتخرجها للتصنيع. مفيش كورس لسه في المكتبة.",
-     "Draw a part and send it for manufacturing. No course in the library yet."
+     "ترسم قطعة وتخرجها للتصنيع، وتبدأ ببرنامج مجاني على المتصفح.",
+     "Draw a part and send it for manufacturing, starting in a free browser CAD."
     ],
-    "cs": [],
+    "cs": [
+     "https://learn.onshape.com/",
+     "https://www.tinkercad.com/learn"
+    ],
     "ex": "أساسيات CAD",
     "pjn": [
      "ارسم قطعة بسيطة وارفع الصورة",
@@ -386,7 +389,11 @@
      "تفهم منطق التحكم وبرمجة PLC بسيطة.",
      "Understand control logic and basic PLC programming."
     ],
-    "cs": [],
+    "cs": [
+     "https://www.plcacademy.com/",
+     "https://www.plcs.net/",
+     "https://www.realpars.com/"
+    ],
     "ex": "PLC",
     "pjn": [
      "برنامج PLC لمنطق تشغيل موتور",
@@ -400,10 +407,13 @@
      "Sensors and actuators"
     ],
     "g": [
-     "تختار حساس وتوصّله وتشغّله.",
-     "Choose a sensor, wire it, and get it working."
+     "تفهم الكهرباء الأساسية وتختار حساس وتوصّله وتشغّله.",
+     "Understand electrical basics, choose a sensor, wire it and get it working."
     ],
-    "cs": [],
+    "cs": [
+     "https://www.allaboutcircuits.com/textbook/",
+     "https://docs.arduino.cc/learn/"
+    ],
     "ex": "الحساسات والمشغلات",
     "pjn": [
      "نموذج صغير شغال وفيديو",
