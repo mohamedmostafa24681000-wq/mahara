@@ -218,5 +218,192 @@
   "l": "en",
   "lv": "b",
   "note": ""
+ },
+ {
+  "t": "prog",
+  "p": "javascript.info",
+  "n": "The Modern JavaScript Tutorial",
+  "u": "https://javascript.info/",
+  "f": 1,
+  "pc": 0,
+  "l": "en",
+  "lv": "b",
+  "note": ""
+ },
+ {
+  "t": "prog",
+  "p": "Full stack open",
+  "n": "Full Stack Open (React, Node, REST)",
+  "u": "https://fullstackopen.com/en/",
+  "f": 1,
+  "pc": 0,
+  "l": "en",
+  "lv": "b",
+  "note": ""
+ },
+ {
+  "t": "prog",
+  "p": "React",
+  "n": "Quick Start",
+  "u": "https://react.dev/learn",
+  "f": 1,
+  "pc": 0,
+  "l": "en",
+  "lv": "b",
+  "note": ""
+ },
+ {
+  "t": "prog",
+  "p": "SQLBolt",
+  "n": "SQLBolt - Learn SQL",
+  "u": "https://sqlbolt.com/",
+  "f": 1,
+  "pc": 0,
+  "l": "en",
+  "lv": "b",
+  "note": ""
+ },
+ {
+  "t": "prog",
+  "p": "Learn Git Branching",
+  "n": "Learn Git Branching",
+  "u": "https://learngitbranching.js.org/",
+  "f": 1,
+  "pc": 0,
+  "l": "en",
+  "lv": "b",
+  "note": ""
+ },
+ {
+  "t": "prog",
+  "p": "Jest",
+  "n": "Getting Started with Jest",
+  "u": "https://jestjs.io/docs/getting-started",
+  "f": 1,
+  "pc": 0,
+  "l": "en",
+  "lv": "b",
+  "note": ""
+ },
+ {
+  "t": "prog",
+  "p": "Microsoft Learn",
+  "n": "GitHub Copilot Fundamentals",
+  "u": "https://learn.microsoft.com/en-us/training/paths/copilot/",
+  "f": 1,
+  "pc": 0,
+  "l": "en",
+  "lv": "b",
+  "note": ""
+ },
+ {
+  "t": "soft",
+  "p": "Coursera",
+  "n": "Communication Skills: Speak Clearly and Listen Better",
+  "u": "https://www.coursera.org/learn/wharton-communication-skills",
+  "f": 1,
+  "pc": 0,
+  "l": "en",
+  "lv": "b",
+  "note": ""
+ },
+ {
+  "t": "soft",
+  "p": "Coursera",
+  "n": "Teamwork Skills: Communicating Effectively in Groups",
+  "u": "https://www.coursera.org/learn/teamwork-skills-effective-communication",
+  "f": 1,
+  "pc": 0,
+  "l": "en",
+  "lv": "b",
+  "note": ""
+ },
+ {
+  "t": "soft",
+  "p": "Coursera",
+  "n": "Professional Skills: Grit and Growth Mindset",
+  "u": "https://www.coursera.org/learn/grit-and-growth-mindset",
+  "f": 1,
+  "pc": 0,
+  "l": "en",
+  "lv": "b",
+  "note": ""
+ },
+ {
+  "t": "soft",
+  "p": "Coursera",
+  "n": "Success (grit, goals, adapting)",
+  "u": "https://www.coursera.org/learn/wharton-success",
+  "f": 1,
+  "pc": 0,
+  "l": "en",
+  "lv": "b",
+  "note": ""
+ },
+ {
+  "t": "soft",
+  "p": "Coursera",
+  "n": "Critical Thinking Skills for University Success",
+  "u": "https://www.coursera.org/learn/critical-thinking-skills",
+  "f": 1,
+  "pc": 0,
+  "l": "en",
+  "lv": "b",
+  "note": ""
+ },
+ {
+  "t": "soft",
+  "p": "Coursera",
+  "n": "Creative Thinking: Techniques and Tools for Success",
+  "u": "https://www.coursera.org/learn/creative-thinking-techniques-and-tools-for-success",
+  "f": 1,
+  "pc": 0,
+  "l": "en",
+  "lv": "b",
+  "note": ""
+ },
+ {
+  "t": "soft",
+  "p": "Coursera",
+  "n": "Work Smarter, Not Harder: Time Management",
+  "u": "https://www.coursera.org/learn/work-smarter-not-harder",
+  "f": 1,
+  "pc": 0,
+  "l": "en",
+  "lv": "b",
+  "note": ""
+ },
+ {
+  "t": "soft",
+  "p": "Coursera",
+  "n": "Effective Problem-Solving and Decision-Making",
+  "u": "https://www.coursera.org/learn/problem-solving",
+  "f": 1,
+  "pc": 0,
+  "l": "en",
+  "lv": "b",
+  "note": ""
+ },
+ {
+  "t": "soft",
+  "p": "Alison",
+  "n": "Customer Service Skills",
+  "u": "https://alison.com/course/customer-service-skills",
+  "f": 1,
+  "pc": 0,
+  "l": "en",
+  "lv": "b",
+  "note": ""
+ },
+ {
+  "t": "soft",
+  "p": "Coursera",
+  "n": "AI for Everyone",
+  "u": "https://www.coursera.org/learn/ai-for-everyone",
+  "f": 1,
+  "pc": 0,
+  "l": "en",
+  "lv": "b",
+  "note": ""
  }
 ]
