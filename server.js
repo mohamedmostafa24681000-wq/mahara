@@ -21,6 +21,9 @@ CREATE TABLE IF NOT EXISTS replies(id INTEGER PRIMARY KEY AUTOINCREMENT,pid INTE
 CREATE TABLE IF NOT EXISTS plikes(pid INTEGER,uid INTEGER,PRIMARY KEY(pid,uid));
 CREATE INDEX IF NOT EXISTS posts_track ON posts(track,id);
 CREATE INDEX IF NOT EXISTS replies_pid ON replies(pid,id);`);
+db.exec(`CREATE TABLE IF NOT EXISTS points(id INTEGER PRIMARY KEY AUTOINCREMENT,uid INTEGER,kind TEXT,ref TEXT,value INTEGER,created INTEGER);
+CREATE UNIQUE INDEX IF NOT EXISTS points_uniq ON points(uid,kind,ref);
+CREATE INDEX IF NOT EXISTS points_uid ON points(uid,kind);`);
 const load=f=>JSON.parse(fs.readFileSync(path.join(__dirname,f),'utf8'));
 const items=type=>db.prepare('SELECT id,data FROM items WHERE type=? ORDER BY id').all(type).map(r=>({id:r.id,...JSON.parse(r.data)}));
 const addItem=(type,d)=>Number(db.prepare('INSERT INTO items(type,data) VALUES(?,?)').run(type,JSON.stringify(d)).lastInsertRowid);
@@ -53,6 +56,11 @@ function user(req){const t=cookie(req,'sid');if(!t)return null;return db.prepare
 function login(res,uid){const t=crypto.randomBytes(32).toString('hex');db.prepare('INSERT INTO sessions VALUES(?,?,?)').run(sha(t),uid,Date.now()+30*864e5);res.setHeader('Set-Cookie',`sid=${t}; HttpOnly; SameSite=Lax; Path=/; Max-Age=${30*86400}${E.NODE_ENV==='production'?'; Secure':''}`)}
 const str=(v,min,max)=>{if(typeof v!=='string')throw new HE(400,'invalid');v=v.trim();if(v.length<min||v.length>max)throw new HE(400,'invalid');return v};
 const need=(req,adm)=>{const u=user(req);if(!u)throw new HE(401,'auth');if(adm&&u.role!=='admin')throw new HE(403,'auth');return u};
+// ---------- points (v3) ----------
+const PTS={exam:10,course:15,apply:5,post:3,reply:1},PCAP={exam:3,post:3,reply:5};
+function award(uid,kind,ref){if(!PTS[kind])return;const cap=PCAP[kind];
+ if(cap){const d=new Date();d.setHours(0,0,0,0);const n=db.prepare('SELECT count(*) c FROM points WHERE uid=? AND kind=? AND created>=?').get(uid,kind,d.getTime()).c;if(n>=cap)return}
+ try{db.prepare('INSERT OR IGNORE INTO points(uid,kind,ref,value,created) VALUES(?,?,?,?,?)').run(uid,kind,String(ref),PTS[kind],Date.now())}catch{}}
 // ---------- AI ----------
 const provider=()=>{const p=(E.AI_PROVIDER||'').toLowerCase();if(p==='groq'&&E.GROQ_API_KEY)return'groq';if(p==='claude'&&E.ANTHROPIC_API_KEY)return'claude';if(p==='gemini'&&E.GEMINI_API_KEY)return'gemini';return E.GROQ_API_KEY?'groq':E.ANTHROPIC_API_KEY?'claude':E.GEMINI_API_KEY?'gemini':null};
 async function ask(system,messages,max=1200){const p=provider();if(!p)throw new HE(503,'noai');
@@ -82,8 +90,8 @@ const R={
 'POST logout':async(req,res)=>{const t=cookie(req,'sid');if(t)db.prepare('DELETE FROM sessions WHERE th=?').run(sha(t));res.setHeader('Set-Cookie','sid=; HttpOnly; Path=/; Max-Age=0');return{ok:1}},
 'PUT profile':async(req,res,b)=>{const u=need(req);if(!['voc','tech','both'].includes(b.domain))throw new HE(400,'invalid');db.prepare('UPDATE users SET domain=? WHERE id=?').run(b.domain,u.id);return{user:{...u,domain:b.domain}}},
 'POST advisor':async(req,res,b)=>{const u=need(req);if(!Array.isArray(b.answers)||b.answers.length>20||!Array.isArray(b.recs)||b.recs.length>6)throw new HE(400,'invalid');const recs=b.recs.map(r=>{if(!TRACKS.includes(r.t)||!(r.pc>=0&&r.pc<=100))throw new HE(400,'invalid');return{t:r.t,pc:Math.round(r.pc)}});db.prepare('INSERT INTO results(uid,kind,data,created) VALUES(?,?,?,?)').run(u.id,'advisor',JSON.stringify({answers:b.answers.map(n=>n|0),recs}),Date.now());return{ok:1}},
-'POST result':async(req,res,b)=>{const u=need(req),d=b.data||{};let data;if(b.kind==='exam'){const total=+d.total,score=+d.score;if(!(total>=1&&total<=50&&score>=0&&score<=total))throw new HE(400,'invalid');data={topic:str(d.topic,1,80),score:score|0,total:total|0}}else if(b.kind==='interview'){const s=+d.score;if(!(s>=0&&s<=100))throw new HE(400,'invalid');data={role:str(d.role,1,60),score:s|0}}else throw new HE(400,'invalid');db.prepare('INSERT INTO results(uid,kind,data,created) VALUES(?,?,?,?)').run(u.id,b.kind,JSON.stringify(data),Date.now());return{ok:1}},
-'POST enroll':async(req,res,b)=>{const u=need(req);if(!db.prepare("SELECT 1 FROM items WHERE id=? AND type='course'").get(b.id|0))throw new HE(400,'invalid');db.prepare('INSERT OR IGNORE INTO enroll VALUES(?,?)').run(u.id,b.id|0);return{ok:1}},
+'POST result':async(req,res,b)=>{const u=need(req),d=b.data||{};let data;if(b.kind==='exam'){const total=+d.total,score=+d.score;if(!(total>=1&&total<=50&&score>=0&&score<=total))throw new HE(400,'invalid');data={topic:str(d.topic,1,80),score:score|0,total:total|0}}else if(b.kind==='interview'){const s=+d.score;if(!(s>=0&&s<=100))throw new HE(400,'invalid');data={role:str(d.role,1,60),score:s|0}}else throw new HE(400,'invalid');const rid=Number(db.prepare('INSERT INTO results(uid,kind,data,created) VALUES(?,?,?,?)').run(u.id,b.kind,JSON.stringify(data),Date.now()).lastInsertRowid);if(b.kind==='exam')award(u.id,'exam',rid);return{ok:1}},
+'POST enroll':async(req,res,b)=>{const u=need(req);if(!db.prepare("SELECT 1 FROM items WHERE id=? AND type='course'").get(b.id|0))throw new HE(400,'invalid');db.prepare('INSERT OR IGNORE INTO enroll VALUES(?,?)').run(u.id,b.id|0);award(u.id,'course',b.id|0);return{ok:1}},
 'POST ai':async(req,res,b)=>{const u=need(req);limit('ai'+u.id,40,6e5);if(b.mode!=='interview'&&!MODES[b.mode])throw new HE(400,'invalid');return{text:(await ask(sysFor(b.mode,b.role),cleanMsgs(b.messages))).trim()}},
 'POST ai/exam':async(req,res,b)=>{const u=need(req);limit('ai'+u.id,40,6e5);const topic=str(b.topic,2,80).replace(/[\r\n"]/g,' '),lv=['easy','medium','hard'].includes(b.level)?b.level:'medium';
  const sys=`${BASE}\nYou write multiple-choice exams. Output ONLY a JSON array, no prose, no code fences.`,msg=`Write 10 ${lv}-level multiple-choice questions about "${topic}" for a student/junior. Each item: {"q":"question","o":["opt A","opt B","opt C","opt D"],"a":<index 0-3 of the single correct option>,"e":"one-sentence explanation"}. Vary the position of the correct answer. Use the same language as the topic (Arabic topic -> Arabic questions). Only include facts you are sure about.`;
@@ -96,15 +104,16 @@ const SCH={
 company:b=>({n:s2(b.n,100),t:trk(b.t),ci:s2(b.ci,80),a:s2(b.a,300,0),r:s2(b.r,200,0),u:url(b.u)}),
 course:b=>({n:s2(b.n,150),p:str(b.p,1,60),t:trk(b.t),u:url(b.u),f:+b.f?1:0,pc:+b.f?0:num(b.pc||0,0,1e6),l:b.l==='ar'?'ar':'en',lv:['b','i','a'].includes(b.lv)?b.lv:'b',h:b.h?num(b.h,0,2000):undefined,note:b.note?str(b.note,1,100):undefined,ai:MODES[b.ai]?b.ai:undefined}),
 opp:b=>{if(!db.prepare("SELECT 1 FROM items WHERE id=? AND type='company'").get(b.cid|0))throw new HE(400,'invalid');if(!/^\d{4}-\d{2}-\d{2}$/.test(b.dl||''))throw new HE(400,'invalid');return{title:s2(b.title,120),cid:b.cid|0,t:trk(b.t),dur:s2(b.dur,60),pay:s2(b.pay,60),dl:b.dl,open:+b.open===0?0:1,req:s2(b.req,600,0),desc:s2(b.desc,800,0)}}};
-const STATUS=['applied','review','interview','accepted','rejected'],PAGES=['index','advisor','internships','companies','courses','community','exam','interview','tutor','account','legal'];
+const STATUS=['applied','review','interview','accepted','rejected'],PAGES=['index','advisor','internships','companies','courses','community','leaderboard','exam','interview','tutor','account','legal'];
 Object.assign(R,{
-'POST apply':async(req,res,b)=>{const u=need(req);const o=db.prepare("SELECT data FROM items WHERE id=? AND type='opp'").get(b.id|0);if(!o)throw new HE(400,'invalid');const d=JSON.parse(o.data);if(!d.open||d.dl<new Date().toISOString().slice(0,10))throw new HE(409,'closed');try{db.prepare('INSERT INTO apps(uid,oid,status,created) VALUES(?,?,?,?)').run(u.id,b.id|0,'applied',Date.now())}catch{throw new HE(409,'dup')}return{ok:1}},
+'POST apply':async(req,res,b)=>{const u=need(req);const o=db.prepare("SELECT data FROM items WHERE id=? AND type='opp'").get(b.id|0);if(!o)throw new HE(400,'invalid');const d=JSON.parse(o.data);if(!d.open||d.dl<new Date().toISOString().slice(0,10))throw new HE(409,'closed');try{db.prepare('INSERT INTO apps(uid,oid,status,created) VALUES(?,?,?,?)').run(u.id,b.id|0,'applied',Date.now())}catch{throw new HE(409,'dup')}award(u.id,'apply',b.id|0);return{ok:1}},
 'POST password':async(req,res,b)=>{const u=need(req);limit('pw'+u.id,10,9e5);const r=db.prepare('SELECT * FROM users WHERE id=?').get(u.id),np=str(b.newPassword,8,200);if(!crypto.timingSafeEqual(Buffer.from(hashPw(str(b.password,1,200),r.salt),'hex'),Buffer.from(r.hash,'hex')))throw new HE(401,'creds');const salt=crypto.randomBytes(16).toString('hex');db.prepare('UPDATE users SET hash=?,salt=? WHERE id=?').run(hashPw(np,salt),salt,u.id);return{ok:1}},
 'POST admin/save':async(req,res,b)=>{need(req,1);if(!SCH[b.type])throw new HE(400,'invalid');const d=SCH[b.type](b.data||{});if(b.id){if(!db.prepare('UPDATE items SET data=? WHERE id=? AND type=?').run(JSON.stringify(d),b.id|0,b.type).changes)throw new HE(404,'invalid')}else addItem(b.type,d);return{ok:1}},
 'POST admin/delete':async(req,res,b)=>{need(req,1);if(!SCH[b.type])throw new HE(400,'invalid');const id=b.id|0;if(b.type==='company')for(const o of items('opp').filter(o=>o.cid===id)){db.prepare('DELETE FROM apps WHERE oid=?').run(o.id);db.prepare('DELETE FROM items WHERE id=?').run(o.id)}if(b.type==='opp')db.prepare('DELETE FROM apps WHERE oid=?').run(id);if(b.type==='course')db.prepare('DELETE FROM enroll WHERE cid=?').run(id);db.prepare('DELETE FROM items WHERE id=? AND type=?').run(id,b.type);return{ok:1}},
 'POST account/delete':async(req,res,b)=>{const u=need(req);if(str(b.confirm,1,40)!=='DELETE')throw new HE(400,'invalid');
  for(const p of db.prepare('SELECT id FROM posts WHERE uid=?').all(u.id)){db.prepare('DELETE FROM replies WHERE pid=?').run(p.id);db.prepare('DELETE FROM plikes WHERE pid=?').run(p.id)}
  db.prepare('DELETE FROM posts WHERE uid=?').run(u.id);db.prepare('DELETE FROM replies WHERE uid=?').run(u.id);db.prepare('DELETE FROM plikes WHERE uid=?').run(u.id);
+ db.prepare('DELETE FROM points WHERE uid=?').run(u.id);
  db.prepare('DELETE FROM results WHERE uid=?').run(u.id);db.prepare('DELETE FROM enroll WHERE uid=?').run(u.id);db.prepare('DELETE FROM apps WHERE uid=?').run(u.id);
  db.prepare('DELETE FROM sessions WHERE uid=?').run(u.id);db.prepare('DELETE FROM users WHERE id=?').run(u.id);
  res.setHeader('Set-Cookie','sid=; HttpOnly; Path=/; Max-Age=0');return{ok:1}},
@@ -130,6 +139,12 @@ const COM={
  thread:db.prepare("SELECT r.id,r.uid,r.body,r.created,u.name,u.photo FROM replies r JOIN users u ON u.id=r.uid WHERE r.pid=? ORDER BY r.id LIMIT 300")};
 const comPost=(p,uid)=>({id:p.id,title:p.title,body:p.body,created:p.created,pin:p.pin,name:p.name,photo:p.photo||null,replies:COM.nrep.get(p.id).c,likes:COM.nlike.get(p.id).c,liked:!!COM.liked.get(p.id,uid),mine:p.uid===uid});
 Object.assign(R,{
+'GET leaderboard':async(req)=>{const u=need(req);
+ const rows=db.prepare("SELECT u.id,u.name,u.photo,u.track,COALESCE(SUM(p.value),0) pts FROM users u LEFT JOIN points p ON p.uid=u.id GROUP BY u.id HAVING pts>0 ORDER BY pts DESC,u.id").all();
+ const all=rows.map((r,i)=>({rank:i+1,id:r.id,name:r.name,photo:r.photo||null,track:r.track||null,pts:r.pts}));
+ const tracks={};for(const t of TRACKS)tracks[t]=all.filter(x=>x.track===t).slice(0,10);
+ const mine=db.prepare('SELECT kind,SUM(value) v,COUNT(*) n FROM points WHERE uid=? GROUP BY kind').all(u.id);
+ return{board:all.slice(0,20),tracks,total:all.length,me:all.find(x=>x.id===u.id)||{rank:null,id:u.id,name:u.name,photo:u.photo||null,track:u.track||null,pts:0},mine}},
 'GET community':async(req)=>{
  const q=new URL(req.url,'http://x').searchParams,u=user(req),uid=u?u.id:-1,sel=q.get('t');
  const track=TRACKS.includes(sel)?sel:(u&&TRACKS.includes(u.track)?u.track:'prog');
@@ -142,13 +157,13 @@ Object.assign(R,{
  return out},
 'POST community/post':async(req,res,b)=>{const u=need(req);limit('cp'+u.id,12,6e5);
  const track=trk(b.track),title=str(b.title,4,120),body=str(b.body,10,4000);
- const id=Number(db.prepare('INSERT INTO posts(uid,track,title,body,created) VALUES(?,?,?,?,?)').run(u.id,track,title,body,Date.now()).lastInsertRowid);
+ const id=Number(db.prepare('INSERT INTO posts(uid,track,title,body,created) VALUES(?,?,?,?,?)').run(u.id,track,title,body,Date.now()).lastInsertRowid);award(u.id,'post',id);
  if(!u.track)db.prepare('UPDATE users SET track=? WHERE id=?').run(track,u.id);
  return{id,track}},
 'POST community/reply':async(req,res,b)=>{const u=need(req);limit('cr'+u.id,40,6e5);
  const pid=num(b.pid,1,1e9),body=str(b.body,1,1200);
  if(!db.prepare('SELECT 1 FROM posts WHERE id=?').get(pid))throw new HE(404,'notfound');
- const id=Number(db.prepare('INSERT INTO replies(pid,uid,body,created) VALUES(?,?,?,?)').run(pid,u.id,body,Date.now()).lastInsertRowid);
+ const id=Number(db.prepare('INSERT INTO replies(pid,uid,body,created) VALUES(?,?,?,?)').run(pid,u.id,body,Date.now()).lastInsertRowid);award(u.id,'reply',id);
  return{id}},
 'POST community/like':async(req,res,b)=>{const u=need(req);limit('cl'+u.id,120,6e5);
  const pid=num(b.pid,1,1e9);if(!db.prepare('SELECT 1 FROM posts WHERE id=?').get(pid))throw new HE(404,'notfound');
