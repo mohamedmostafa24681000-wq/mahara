@@ -24,6 +24,9 @@ CREATE INDEX IF NOT EXISTS replies_pid ON replies(pid,id);`);
 db.exec(`CREATE TABLE IF NOT EXISTS points(id INTEGER PRIMARY KEY AUTOINCREMENT,uid INTEGER,kind TEXT,ref TEXT,value INTEGER,created INTEGER);
 CREATE UNIQUE INDEX IF NOT EXISTS points_uniq ON points(uid,kind,ref);
 CREATE INDEX IF NOT EXISTS points_uid ON points(uid,kind);`);
+db.exec(`CREATE TABLE IF NOT EXISTS challenges(id INTEGER PRIMARY KEY AUTOINCREMENT,week TEXT,track TEXT,title TEXT,body TEXT,created INTEGER,UNIQUE(week,track));
+CREATE TABLE IF NOT EXISTS chsubs(id INTEGER PRIMARY KEY AUTOINCREMENT,cid INTEGER,uid INTEGER,body TEXT,created INTEGER,UNIQUE(cid,uid));
+CREATE TABLE IF NOT EXISTS chvotes(cid INTEGER,voter INTEGER,sub INTEGER,created INTEGER,PRIMARY KEY(cid,voter));`);
 const load=f=>JSON.parse(fs.readFileSync(path.join(__dirname,f),'utf8'));
 const items=type=>db.prepare('SELECT id,data FROM items WHERE type=? ORDER BY id').all(type).map(r=>({id:r.id,...JSON.parse(r.data)}));
 const addItem=(type,d)=>Number(db.prepare('INSERT INTO items(type,data) VALUES(?,?)').run(type,JSON.stringify(d)).lastInsertRowid);
@@ -61,6 +64,10 @@ const PTS={exam:10,course:15,apply:5,post:3,reply:1},PCAP={exam:3,post:3,reply:5
 function award(uid,kind,ref){if(!PTS[kind])return;const cap=PCAP[kind];
  if(cap){const d=new Date();d.setHours(0,0,0,0);const n=db.prepare('SELECT count(*) c FROM points WHERE uid=? AND kind=? AND created>=?').get(uid,kind,d.getTime()).c;if(n>=cap)return}
  try{db.prepare('INSERT OR IGNORE INTO points(uid,kind,ref,value,created) VALUES(?,?,?,?,?)').run(uid,kind,String(ref),PTS[kind],Date.now())}catch{}}
+// ---------- weekly challenge (v4) ----------
+function isoWeek(d){const t=new Date(Date.UTC(d.getUTCFullYear(),d.getUTCMonth(),d.getUTCDate()));const day=(t.getUTCDay()+6)%7;t.setUTCDate(t.getUTCDate()-day+3);
+ const first=new Date(Date.UTC(t.getUTCFullYear(),0,4));const fday=(first.getUTCDay()+6)%7;first.setUTCDate(first.getUTCDate()-fday+3);
+ return t.getUTCFullYear()+'-W'+String(1+Math.round((t-first)/6048e5)).padStart(2,'0')}
 // ---------- AI ----------
 const provider=()=>{const p=(E.AI_PROVIDER||'').toLowerCase();if(p==='groq'&&E.GROQ_API_KEY)return'groq';if(p==='claude'&&E.ANTHROPIC_API_KEY)return'claude';if(p==='gemini'&&E.GEMINI_API_KEY)return'gemini';return E.GROQ_API_KEY?'groq':E.ANTHROPIC_API_KEY?'claude':E.GEMINI_API_KEY?'gemini':null};
 async function ask(system,messages,max=1200){const p=provider();if(!p)throw new HE(503,'noai');
@@ -104,7 +111,7 @@ const SCH={
 company:b=>({n:s2(b.n,100),t:trk(b.t),ci:s2(b.ci,80),a:s2(b.a,300,0),r:s2(b.r,200,0),u:url(b.u)}),
 course:b=>({n:s2(b.n,150),p:str(b.p,1,60),t:trk(b.t),u:url(b.u),f:+b.f?1:0,pc:+b.f?0:num(b.pc||0,0,1e6),l:b.l==='ar'?'ar':'en',lv:['b','i','a'].includes(b.lv)?b.lv:'b',h:b.h?num(b.h,0,2000):undefined,note:b.note?str(b.note,1,100):undefined,ai:MODES[b.ai]?b.ai:undefined}),
 opp:b=>{if(!db.prepare("SELECT 1 FROM items WHERE id=? AND type='company'").get(b.cid|0))throw new HE(400,'invalid');if(!/^\d{4}-\d{2}-\d{2}$/.test(b.dl||''))throw new HE(400,'invalid');return{title:s2(b.title,120),cid:b.cid|0,t:trk(b.t),dur:s2(b.dur,60),pay:s2(b.pay,60),dl:b.dl,open:+b.open===0?0:1,req:s2(b.req,600,0),desc:s2(b.desc,800,0)}}};
-const STATUS=['applied','review','interview','accepted','rejected'],PAGES=['index','advisor','internships','companies','courses','community','leaderboard','exam','interview','tutor','account','legal'];
+const STATUS=['applied','review','interview','accepted','rejected'],PAGES=['index','advisor','internships','companies','courses','community','leaderboard','challenge','exam','interview','tutor','account','legal'];
 Object.assign(R,{
 'POST apply':async(req,res,b)=>{const u=need(req);const o=db.prepare("SELECT data FROM items WHERE id=? AND type='opp'").get(b.id|0);if(!o)throw new HE(400,'invalid');const d=JSON.parse(o.data);if(!d.open||d.dl<new Date().toISOString().slice(0,10))throw new HE(409,'closed');try{db.prepare('INSERT INTO apps(uid,oid,status,created) VALUES(?,?,?,?)').run(u.id,b.id|0,'applied',Date.now())}catch{throw new HE(409,'dup')}award(u.id,'apply',b.id|0);return{ok:1}},
 'POST password':async(req,res,b)=>{const u=need(req);limit('pw'+u.id,10,9e5);const r=db.prepare('SELECT * FROM users WHERE id=?').get(u.id),np=str(b.newPassword,8,200);if(!crypto.timingSafeEqual(Buffer.from(hashPw(str(b.password,1,200),r.salt),'hex'),Buffer.from(r.hash,'hex')))throw new HE(401,'creds');const salt=crypto.randomBytes(16).toString('hex');db.prepare('UPDATE users SET hash=?,salt=? WHERE id=?').run(hashPw(np,salt),salt,u.id);return{ok:1}},
@@ -114,6 +121,8 @@ Object.assign(R,{
  for(const p of db.prepare('SELECT id FROM posts WHERE uid=?').all(u.id)){db.prepare('DELETE FROM replies WHERE pid=?').run(p.id);db.prepare('DELETE FROM plikes WHERE pid=?').run(p.id)}
  db.prepare('DELETE FROM posts WHERE uid=?').run(u.id);db.prepare('DELETE FROM replies WHERE uid=?').run(u.id);db.prepare('DELETE FROM plikes WHERE uid=?').run(u.id);
  db.prepare('DELETE FROM points WHERE uid=?').run(u.id);
+ for(const s of db.prepare('SELECT id FROM chsubs WHERE uid=?').all(u.id))db.prepare('DELETE FROM chvotes WHERE sub=?').run(s.id);
+ db.prepare('DELETE FROM chvotes WHERE voter=?').run(u.id);db.prepare('DELETE FROM chsubs WHERE uid=?').run(u.id);
  db.prepare('DELETE FROM results WHERE uid=?').run(u.id);db.prepare('DELETE FROM enroll WHERE uid=?').run(u.id);db.prepare('DELETE FROM apps WHERE uid=?').run(u.id);
  db.prepare('DELETE FROM sessions WHERE uid=?').run(u.id);db.prepare('DELETE FROM users WHERE id=?').run(u.id);
  res.setHeader('Set-Cookie','sid=; HttpOnly; Path=/; Max-Age=0');return{ok:1}},
@@ -139,6 +148,39 @@ const COM={
  thread:db.prepare("SELECT r.id,r.uid,r.body,r.created,u.name,u.photo FROM replies r JOIN users u ON u.id=r.uid WHERE r.pid=? ORDER BY r.id LIMIT 300")};
 const comPost=(p,uid)=>({id:p.id,title:p.title,body:p.body,created:p.created,pin:p.pin,name:p.name,photo:p.photo||null,replies:COM.nrep.get(p.id).c,likes:COM.nlike.get(p.id).c,liked:!!COM.liked.get(p.id,uid),mine:p.uid===uid});
 Object.assign(R,{
+'GET challenge':async(req)=>{const u=need(req);const week=isoWeek(new Date());
+ const rows=db.prepare('SELECT id,track,title,body FROM challenges WHERE week=?').all(week);
+ const tracks=[];
+ for(const t of TRACKS){const ch=rows.find(r=>r.track===t)||null;let subs=[],mine=null,voted=null;
+  if(ch){
+   subs=db.prepare('SELECT s.id,s.uid,s.body,usr.name,usr.photo,(SELECT count(*) FROM chvotes v WHERE v.sub=s.id) votes FROM chsubs s JOIN users usr ON usr.id=s.uid WHERE s.cid=? ORDER BY votes DESC,s.id LIMIT 100').all(ch.id)
+    .map(s=>({id:s.id,body:s.body,name:s.name,photo:s.photo||null,votes:s.votes,mine:s.uid===u.id}));
+   const m=subs.find(s=>s.mine);mine=m?{id:m.id,body:m.body}:null;
+   const v=db.prepare('SELECT sub FROM chvotes WHERE cid=? AND voter=?').get(ch.id,u.id);voted=v?v.sub:null}
+  tracks.push({t,ch:ch?{id:ch.id,title:ch.title,body:ch.body}:null,subs,mine,voted})}
+ return{week,tracks}},
+'POST challenge/submit':async(req,res,b)=>{const u=need(req);limit('chs'+u.id,20,6e5);
+ const cid=num(b.cid,1,1e9),body=str(b.body,10,2000);
+ if(!db.prepare('SELECT 1 FROM challenges WHERE id=?').get(cid))throw new HE(404,'notfound');
+ db.prepare('INSERT INTO chsubs(cid,uid,body,created) VALUES(?,?,?,?) ON CONFLICT(cid,uid) DO UPDATE SET body=excluded.body').run(cid,u.id,body,Date.now());
+ return{ok:1}},
+'POST challenge/vote':async(req,res,b)=>{const u=need(req);limit('chv'+u.id,60,6e5);
+ const cid=num(b.cid,1,1e9),sub=num(b.sub,1,1e9);
+ const s=db.prepare('SELECT id,uid,cid FROM chsubs WHERE id=?').get(sub);
+ if(!s||s.cid!==cid)throw new HE(400,'invalid');
+ if(s.uid===u.id)throw new HE(400,'selfvote');
+ db.prepare('DELETE FROM chvotes WHERE cid=? AND voter=?').run(cid,u.id);
+ db.prepare('INSERT INTO chvotes(cid,voter,sub,created) VALUES(?,?,?,?)').run(cid,u.id,sub,Date.now());
+ return{ok:1}},
+'GET admin/challenges':async(req)=>{need(req,1);
+ return{week:isoWeek(new Date()),rows:db.prepare('SELECT c.id,c.week,c.track,c.title,c.body,(SELECT count(*) FROM chsubs s WHERE s.cid=c.id) subs,(SELECT count(*) FROM chvotes v WHERE v.cid=c.id) votes FROM challenges c ORDER BY c.week DESC,c.id DESC LIMIT 60').all()}},
+'POST admin/challenge':async(req,res,b)=>{need(req,1);
+ const week=str(b.week,7,8),track=trk(b.track),title=str(b.title,4,120),body=str(b.body,10,2000);
+ if(!/^\d{4}-W\d{2}$/.test(week))throw new HE(400,'invalid');
+ db.prepare('INSERT INTO challenges(week,track,title,body,created) VALUES(?,?,?,?,?) ON CONFLICT(week,track) DO UPDATE SET title=excluded.title,body=excluded.body').run(week,track,title,body,Date.now());
+ return{ok:1,week,track}},
+'POST admin/challenge/delete':async(req,res,b)=>{need(req,1);const id=num(b.id,1,1e9);
+ db.prepare('DELETE FROM chvotes WHERE cid=?').run(id);db.prepare('DELETE FROM chsubs WHERE cid=?').run(id);db.prepare('DELETE FROM challenges WHERE id=?').run(id);return{ok:1}},
 'GET leaderboard':async(req)=>{const u=need(req);
  const rows=db.prepare("SELECT u.id,u.name,u.photo,u.track,COALESCE(SUM(p.value),0) pts FROM users u LEFT JOIN points p ON p.uid=u.id GROUP BY u.id HAVING pts>0 ORDER BY pts DESC,u.id").all();
  const all=rows.map((r,i)=>({rank:i+1,id:r.id,name:r.name,photo:r.photo||null,track:r.track||null,pts:r.pts}));
