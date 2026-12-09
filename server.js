@@ -6,7 +6,7 @@ const E=process.env,PORT=+E.PORT||3000,TRACKS=['prog','english','mkt','data','bi
 const DBF=E.DB_FILE||path.join(__dirname,'mehara.db');
 const BK=require('./backup.js');let backupOk=true;
 const RESTORE_FAILED=()=>BK.enabled()&&!backupOk;
-if(BK.enabled()){try{require('node:child_process').execFileSync(process.execPath,[path.join(__dirname,'backup.js'),'restore'],{stdio:'inherit',timeout:60000})}catch(e){backupOk=false;try{BK.markRestoreFailed(e&&e.message)}catch{};console.error('[backup] restore failed, saving disabled so the old snapshot is not overwritten')}}
+if(BK.enabled()){try{require('node:child_process').execFileSync(process.execPath,[path.join(__dirname,'backup.js'),'restore'],{stdio:'inherit',timeout:60000});try{BK.markRestored(fs.existsSync(DBF))}catch{}}catch(e){backupOk=false;try{BK.markRestoreFailed(e&&e.message)}catch{};console.error('[backup] restore failed, saving disabled so the old snapshot is not overwritten')}}
 const db=new DatabaseSync(DBF);
 try{db.exec('PRAGMA journal_mode=WAL;PRAGMA synchronous=NORMAL;PRAGMA busy_timeout=5000;PRAGMA foreign_keys=OFF;')}catch(e){console.error('[db] pragma',String(e.message).slice(0,120))}
 db.exec(`CREATE TABLE IF NOT EXISTS users(id INTEGER PRIMARY KEY,name TEXT,email TEXT UNIQUE,hash TEXT,salt TEXT,domain TEXT DEFAULT 'both',created INTEGER);
