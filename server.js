@@ -5,7 +5,8 @@ try{for(const l of fs.readFileSync(path.join(__dirname,'.env'),'utf8').split('\n
 const E=process.env,PORT=+E.PORT||3000,TRACKS=['prog','english','mkt','data','biz','mech'];
 const DBF=E.DB_FILE||path.join(__dirname,'mehara.db');
 const BK=require('./backup.js');let backupOk=true;
-if(BK.enabled()){try{require('node:child_process').execFileSync(process.execPath,[path.join(__dirname,'backup.js'),'restore'],{stdio:'inherit',timeout:60000})}catch{backupOk=false;console.error('[backup] restore failed, saving disabled so the old snapshot is not overwritten')}}
+const RESTORE_FAILED=()=>BK.enabled()&&!backupOk;
+if(BK.enabled()){try{require('node:child_process').execFileSync(process.execPath,[path.join(__dirname,'backup.js'),'restore'],{stdio:'inherit',timeout:60000})}catch(e){backupOk=false;try{BK.markRestoreFailed(e&&e.message)}catch{};console.error('[backup] restore failed, saving disabled so the old snapshot is not overwritten')}}
 const db=new DatabaseSync(DBF);
 try{db.exec('PRAGMA journal_mode=WAL;PRAGMA synchronous=NORMAL;PRAGMA busy_timeout=5000;PRAGMA foreign_keys=OFF;')}catch(e){console.error('[db] pragma',String(e.message).slice(0,120))}
 db.exec(`CREATE TABLE IF NOT EXISTS users(id INTEGER PRIMARY KEY,name TEXT,email TEXT UNIQUE,hash TEXT,salt TEXT,domain TEXT DEFAULT 'both',created INTEGER);
@@ -103,7 +104,7 @@ function parseQs(txt){const m=/\[[\s\S]*\]/.exec(txt.replace(/```json|```/g,''))
 // ---------- routes ----------
 const R={
 'GET catalog':async()=>({companies:items('company'),courses:items('course'),opps:items('opp'),ai:!!provider()}),
-'GET health':async()=>({ok:1,ts:Date.now(),db:db.prepare('SELECT 1 x').get().x}),
+'GET health':async()=>{const b=BK.state();let alarm='ok';if(RESTORE_FAILED())alarm='backup_restore_failed';else if(b.enabled&&!b.ok)alarm='backup_save_failing';else if(b.enabled&&(b.loopAgoSec==null||b.loopAgoSec>300))alarm='backup_loop_dead';return {ok:alarm==='ok'?1:0,alarm,ts:Date.now(),db:db.prepare('SELECT 1 x').get().x,backup:{enabled:b.enabled,ok:b.ok,saves:b.saves,restores:b.restores,restoreState:b.restoreState,snapshotBytes:b.snapshotBytes,lastSaveAgoSec:b.lastSaveAgoSec,loopAgoSec:b.loopAgoSec,lastError:b.lastError||''}}},
 'GET journey':async(req)=>{const u=user(req),J=require('./journey.json');
  const byUrl=new Map(items('course').map(c=>[c.u,c]));
  let en=new Set(),ex=[],pst=new Set();
@@ -318,6 +319,10 @@ const send=(res,s,body,h={})=>{res.writeHead(s,{...SEC,...h});res.end(body)};
 const SRV=http.createServer(async(req,res)=>{try{
  req.ip=E.TRUST_PROXY?String(req.headers['x-forwarded-for']||'').split(',')[0].trim()||req.socket.remoteAddress:req.socket.remoteAddress;
  const url=new URL(req.url,'http://x');
+ if(RESTORE_FAILED()){const b=BK.state(),loud={ok:0,alarm:'backup_restore_failed',ts:Date.now(),backup:{enabled:b.enabled,ok:b.ok,restoreState:b.restoreState,lastError:b.lastError||''}};
+  if(url.pathname==='/api/health')return send(res,503,JSON.stringify(loud),{'Content-Type':'application/json','Cache-Control':'no-store'});
+  return send(res,503,'<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Mahara</title><div style="font-family:system-ui;background:#08080B;color:#F4F4F6;min-height:100vh;display:grid;place-items:center;text-align:center;padding:24px;line-height:1.8"><div><h1 style="font-size:22px;margin:0 0 12px">الموقع متوقف مؤقتًا لحماية بياناتك</h1><p style="color:#A0A0AC;margin:0 0 8px">Site paused on purpose: the database snapshot could not be restored, so we are not starting from an empty database.</p><p style="color:#A0A0AC;font-size:13px;margin:0">لو محتاج تكلمنا: واتساب +201283070797</p></div></div>',{'Content-Type':'text/html; charset=utf-8','Cache-Control':'no-store','Retry-After':'300'})}
+
  if(url.pathname.startsWith('/api/')){const key=`${req.method} ${url.pathname.slice(5)}`,fn=R[key];if(!fn)return send(res,404,'{"error":"notfound"}',{'Content-Type':'application/json'});
   let b={},raw='';if(req.method!=='GET'){
    if(!/application\/json/.test(req.headers['content-type']||''))throw new HE(415,'invalid');
