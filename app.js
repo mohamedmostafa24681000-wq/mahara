@@ -2,7 +2,19 @@ const S=(k,v)=>{try{if(v===undefined)return JSON.parse(localStorage.getItem(k));
 let L=S('mh_l')??0, TH=S('mh_t')||'dark';
 const P=document.body.dataset.p, T=x=>Array.isArray(x)?x[L]:x, num=n=>n.toLocaleString(L?'en-US':'ar-EG');
 const date=d=>new Date(d).toLocaleDateString(L?'en-GB':'ar-EG',{day:'numeric',month:'short',year:'numeric'});
-async function api(u,m='GET',b){const r=await fetch('/api/'+u,{method:m,headers:{'Content-Type':'application/json'},body:b?JSON.stringify(b):undefined});const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(j.error||'server');return j}
+let booting=true;const busy=new Set();
+async function once(key,fn){if(busy.has(key))return;busy.add(key);try{return await fn()}finally{busy.delete(key)}}
+async function api(u,m='GET',b){
+ const ctl=typeof AbortController!=='undefined'?new AbortController():null,tm=ctl?setTimeout(()=>ctl.abort(),25000):null;
+ try{
+  const r=await fetch('/api/'+u,{method:m,headers:{'Content-Type':'application/json'},body:b?JSON.stringify(b):undefined,signal:ctl?ctl.signal:undefined});
+  const j=await r.json().catch(()=>({}));
+  if(!r.ok){
+   if(r.status===401&&ME){ME=null;HIST=[];ENR=[];APPS=[];if(!booting)try{R()}catch(e){}}
+   throw new Error(j.error||'server')}
+  return j
+ }catch(e){if(e&&(e.name==='AbortError'))throw new Error('timeout');throw e}
+ finally{if(tm)clearTimeout(tm)}}
 let ME=null,HIST=[],qz={i:0,a:[]},res=null,fm={mode:'login',domain:'both',err:''};
 const U={home:['الرئيسية','Home'],adv:['ساعدني أختار','Help me choose'],acc:['حسابي','My account'],login:['دخول / تسجيل','Log in / Sign up'],
 tag:['منصة تربط التعليم الفني بسوق العمل','Connecting technical education to the job market'],
@@ -77,7 +89,9 @@ ch_open:['افتح صفحة التحدي','Open challenge page'],
 notif:['ردود جديدة','New replies'],lead:['قائد المجتمع','Community leader'],leaders:['قادة المجتمع','Community leaders'],
 lead_pick:['اختار العضو','Pick the member'],lead_save:['حفظ القائد','Save leader'],
 lead_none:['مفيش قائد متعين','No leader set'],lead_cur:['القائد','Leader'],
-lead_hint:['القائد بيظهر جنبه شعار في المجتمع. بتختاره من هنا.','The leader gets a badge next to their name in the community. You pick them here.']};
+lead_hint:['القائد بيظهر جنبه شعار في المجتمع. بتختاره من هنا.','The leader gets a badge next to their name in the community. You pick them here.'],
+e_timeout:['الاتصال بطيء، استنى لحظة وجرب تاني.','The connection is slow. Wait a moment and try again.'],
+e_session:['الجلسة انتهت، سجّل دخول تاني.','Your session ended. Please sign in again.']};
 const TR={prog:['برمجة','Programming'],english:['اللغة الإنجليزية','English'],mkt:['تسويق رقمي','Digital Marketing'],data:['تحليل البيانات','Data Analysis'],biz:['إدارة الأعمال','Business Management'],mech:['ميكاترونكس','Mechatronics']};
 const DOM={voc:['mech'],tech:['prog','english','mkt','data','biz']};
 const INFO={
@@ -143,7 +157,7 @@ function pick(i){qz.a[qz.i]=i;qz.i++;qz.i>=QS.length?submitAdv():R()}
 function again(){qz={i:0,a:[]};res=null;R()}
 let CAT={companies:[],courses:[],opps:[],ai:false},ENR=[];
 async function load(){try{const j=await api('me');ME=j.user;HIST=j.results;ENR=j.enroll||[];APPS=j.apps||[]}catch(e){ME=null}try{CAT=await api('catalog')}catch(e){}}
-async function auth(ev){ev.preventDefault();const f=new FormData(ev.target);fm.err='';try{const b={email:f.get('email'),password:f.get('pw')};if(fm.mode==='reg'){b.name=f.get('name');b.domain=fm.domain}const j=await api(fm.mode==='reg'?'register':'login','POST',b);ME=j.user;location.href=new URLSearchParams(location.search).get('next')||'advisor.html'}catch(e){fm.err=T(U['e_'+e.message])||e.message;R()}}
+async function auth(ev){ev.preventDefault();return once('auth',async()=>{const f=new FormData(ev.target);fm.err='';try{const b={email:f.get('email'),password:f.get('pw')};if(fm.mode==='reg'){b.name=f.get('name');b.domain=fm.domain}const j=await api(fm.mode==='reg'?'register':'login','POST',b);ME=j.user;location.href=new URLSearchParams(location.search).get('next')||'advisor.html'}catch(e){fm.err=T(U['e_'+e.message])||e.message;R()}})}
 async function out(){await api('logout','POST',{});ME=null;location.href='index.html'}
 async function setDom(d){try{const j=await api('profile','PUT',{domain:d});ME=j.user;R()}catch(e){}}
 function toast(t){const e=document.createElement('div');e.className='toast';e.textContent=t;document.body.appendChild(e);setTimeout(()=>e.remove(),2200)}
@@ -241,18 +255,18 @@ let CH={data:null,err:'',t:null};
 async function chLoad(){try{CH.data=await api('challenge');CH.err=''}catch(e){CH.err=errT(e);CH.data=null}}
 function chGo(t){CH.t=t;R()}
 function chCur(){const d=CH.data;if(!d)return null;return d.tracks.find(x=>x.t===CH.t)||d.tracks.find(x=>x.t===ME.track)||d.tracks.find(x=>x.ch)||d.tracks[0]}
-async function chSubmit(cid){const el=document.getElementById('chb'),body=(el?el.value:'').trim();if(body.length<10){toast(T(U.com_short));return}
- try{await api('challenge/submit','POST',{cid,body});CH.edit=0;await chLoad();R();toast(T(U.ch_saved))}catch(e){toast(errT(e))}}
+async function chSubmit(cid){return once('chSubmit',async()=>{const el=document.getElementById('chb'),body=(el?el.value:'').trim();if(body.length<10){toast(T(U.com_short));return}
+ try{await api('challenge/submit','POST',{cid,body});CH.edit=0;await chLoad();R();toast(T(U.ch_saved))}catch(e){toast(errT(e))}})}
 function chEdit(){CH.edit=1;R()}
-async function chVote(cid,sub){try{await api('challenge/vote','POST',{cid,sub});await chLoad();R();toast(T(U.ch_saved))}catch(e){toast(errT(e))}}
+async function chVote(cid,sub){return once('chVote',async()=>{try{await api('challenge/vote','POST',{cid,sub});await chLoad();R();toast(T(U.ch_saved))}catch(e){toast(errT(e))}})}
 const ava=(n,ph)=>ph?`<img class="cav" src="${esc(ph)}" alt="">`:`<span class="cav">${esc(String(n||'?').trim().slice(0,1))}</span>`;
 const ago=t=>{const s=(Date.now()-t)/1e3;if(s<60)return T(U.com_now);if(s<3600)return num(Math.floor(s/60))+' '+T(U.com_min);if(s<86400)return num(Math.floor(s/3600))+' '+T(U.com_hr);if(s<604800)return num(Math.floor(s/86400))+' '+T(U.com_day);return date(t)};
 async function cmLoad(){const q=new URLSearchParams(location.search),p=new URLSearchParams();if(q.get('t'))p.set('t',q.get('t'));if(q.get('p'))p.set('p',q.get('p'));try{CM.data=await api('community'+(p.toString()?'?'+p.toString():''));CM.err=''}catch(e){CM.err=errT(e);CM.data=null}}
 function cmGo(t){location.href='community.html?t='+t}
-async function cmPost(){const a=document.getElementById('pt'),c=document.getElementById('pb'),title=(a?a.value:'').trim(),body=(c?c.value:'').trim();if(title.length<4||body.length<10){toast(T(U.com_short));return}
- try{await api('community/post','POST',{track:CM.data.track,title,body});a.value='';c.value='';await cmLoad();R();toast(T(U.com_posted))}catch(e){toast(errT(e))}}
-async function cmReply(pid){const el=document.getElementById('rp'),body=(el?el.value:'').trim();if(!body){toast(T(U.com_short));return}
- try{await api('community/reply','POST',{pid,body});el.value='';await cmLoad();R();toast(T(U.saved))}catch(e){toast(errT(e))}}
+async function cmPost(){return once('cmPost',async()=>{const a=document.getElementById('pt'),c=document.getElementById('pb'),title=(a?a.value:'').trim(),body=(c?c.value:'').trim();if(title.length<4||body.length<10){toast(T(U.com_short));return}
+ try{await api('community/post','POST',{track:CM.data.track,title,body});a.value='';c.value='';await cmLoad();R();toast(T(U.com_posted))}catch(e){toast(errT(e))}})}
+async function cmReply(pid){return once('cmReply',async()=>{const el=document.getElementById('rp'),body=(el?el.value:'').trim();if(!body){toast(T(U.com_short));return}
+ try{await api('community/reply','POST',{pid,body});el.value='';await cmLoad();R();toast(T(U.saved))}catch(e){toast(errT(e))}})}
 async function cmLike(pid){if(!CM.data||!CM.data.me){location.href='auth.html?next=community.html';return}
  try{await api('community/like','POST',{pid});await cmLoad();R()}catch(e){toast(errT(e))}}
 async function cmJoin(t){try{await api('community/join','POST',{track:t});await load();await cmLoad();R();toast(T(U.saved))}catch(e){toast(errT(e))}}
@@ -281,7 +295,7 @@ async function upPhoto(inp){const f=inp&&inp.files&&inp.files[0];if(!f)return;
 async function cmDel(id){if(!confirm(T(U.com_delq)))return;try{await api('community/delete','POST',{id});location.href='community.html?t='+CM.data.track}catch(e){toast(errT(e))}}
 function setMode(m){fm.mode=m;fm.touched=1;fm.err='';R()}function setFd(d){fm.domain=d;R()}
 async function init(){if(location.protocol==='file:'){document.getElementById('app').innerHTML='<div style="max-width:560px;margin:80px auto;padding:24px;font-family:sans-serif;line-height:1.9;text-align:center"><h2>الموقع محتاج السيرفر</h2><p>مينفعش يتفتح من الملف مباشرة. شغّل <b>start.bat</b> (دبل كليك) أو اكتب <b>node server.js</b>، وبعدين افتح <b>http://localhost:3000</b></p></div>';return}await load();if(P==='community'){await cmLoad();if(ME&&ME.unread>0){try{await api('notif/read','POST',{});ME.unread=0}catch(e){}}}
- if(P==='leaderboard')await lbLoad();if(P==='challenge')await chLoad();R()}
+ if(P==='leaderboard')await lbLoad();if(P==='challenge')await chLoad();booting=false;R()}
 
 Object.assign(U,{cmp:['الشركات','Companies'],crs:['الكورسات','Courses'],exm:['الاختبارات','Exams'],itv:['انترفيو','Interview'],tut:['مدرس AI','AI tutor'],
 e_noai:['الـ AI مش متفعل: صاحب الموقع لازم يضيف مفتاح API.','AI is not enabled: the site owner must add an API key.'],e_aifail:['الـ AI مشغول دلوقتي، حاول تاني.','The AI is busy right now, try again.'],
