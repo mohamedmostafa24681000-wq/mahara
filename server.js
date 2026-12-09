@@ -97,6 +97,24 @@ function parseQs(txt){const m=/\[[\s\S]*\]/.exec(txt.replace(/```json|```/g,''))
 const R={
 'GET catalog':async()=>({companies:items('company'),courses:items('course'),opps:items('opp'),ai:!!provider()}),
 'GET health':async()=>({ok:1,ts:Date.now(),db:db.prepare('SELECT 1 x').get().x}),
+'GET journey':async(req)=>{const u=user(req),J=require('./journey.json');
+ const byUrl=new Map(items('course').map(c=>[c.u,c]));
+ let en=new Set(),ex=[],pst=new Set();
+ if(u){en=new Set(db.prepare('SELECT cid FROM enroll WHERE uid=?').all(u.id).map(r=>r.cid));
+  ex=db.prepare("SELECT data FROM results WHERE uid=? AND kind='exam'").all(u.id).map(r=>{try{return JSON.parse(r.data)}catch{return{}}});
+  pst=new Set(db.prepare('SELECT DISTINCT track FROM posts WHERE uid=?').all(u.id).map(r=>r.track))}
+ const nz=x=>String(x||'').replace(/\s+/g,' ').trim().toLowerCase(),out={};
+ for(const[t,v]of Object.entries(J)){let total=0,done=0,cur=-1;const stg=[];
+  for(const s of v.stages){
+   const cs=(s.cs||[]).map(url=>{const c=byUrl.get(url);return c?{id:c.id,n:c.n,p:c.p,u:c.u,done:en.has(c.id)}:{n:url,u:url,p:'',done:false}});
+   const cd=cs.filter(c=>c.done).length,exd=ex.some(r=>nz(r.topic)===nz(s.ex)&&+r.total>0&&(+r.score/+r.total)>=0.6),pjd=pst.has(t);
+   const parts=cs.length+2,got=cd+(exd?1:0)+(pjd?1:0);
+   total+=parts;done+=got;if(cur<0&&got<parts)cur=stg.length;
+   stg.push({k:s.k,n:s.n,g:s.g,cs,ex:{topic:s.ex,done:exd},pj:{n:s.pjn,done:pjd},pct:Math.round(got/parts*100)});
+  }
+  out[t]={nm:v.nm,stages:stg,cur:cur<0?stg.length-1:cur,pct:total?Math.round(done/total*100):0,done,total};
+ }
+ return {tracks:out,me:u?{track:u.track}:null};},
 'GET me':async(req)=>{const u=need(req);u.unread=db.prepare('SELECT count(*) c FROM notifs WHERE uid=? AND seen=0').get(u.id).c;return{user:u,results:db.prepare('SELECT kind,data,created FROM results WHERE uid=? ORDER BY id DESC LIMIT 200').all(u.id).map(r=>({kind:r.kind,data:JSON.parse(r.data),created:r.created})),enroll:db.prepare('SELECT cid FROM enroll WHERE uid=?').all(u.id).map(r=>r.cid),apps:db.prepare('SELECT oid,status,created FROM apps WHERE uid=?').all(u.id)}},
 'POST register':async(req,res,b)=>{limit('auth'+req.ip,20,9e5);const name=str(b.name,2,60),email=str(b.email,5,120).toLowerCase(),pw=str(b.password,8,200),domain=['voc','tech','both'].includes(b.domain)?b.domain:'both';if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email))throw new HE(400,'invalid');
  const salt=crypto.randomBytes(16).toString('hex');let id;try{id=db.prepare('INSERT INTO users(name,email,hash,salt,domain,created) VALUES(?,?,?,?,?,?)').run(name,email,hashPw(pw,salt),salt,domain,Date.now()).lastInsertRowid}catch{throw new HE(409,'exists')}login(res,id);return{user:{id:Number(id),name,email,domain,role:'user'}}},
