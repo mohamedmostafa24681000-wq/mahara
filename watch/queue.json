@@ -1,40 +1,6 @@
 {
- "items": [
-  {
-   "key": "nti-summer:row",
-   "src": "nti-summer",
-   "url": "https://www.nti.sci.eg/summertraining/",
-   "title": "Summer Internships Program",
-   "track": "prog",
-   "org": [
-    "المعهد القومي للاتصالات",
-    "NTI"
-   ],
-   "foundAt": "2026-12-09",
-   "why": "the page uses apply-style wording but never says the intake is open; needs a human look"
-  },
-  {
-   "key": "efe-job-placement:row",
-   "src": "efe-job-placement",
-   "url": "https://www.efeegypt.org/programs/job-placement-training-program",
-   "title": "Job Placement Training Program",
-   "track": "soft",
-   "org": [
-    "مؤسسة التعليم من أجل التوظيف",
-    "EFE Egypt"
-   ],
-   "foundAt": "2026-12-09",
-   "why": "the page uses apply-style wording but never says the intake is open; needs a human look"
-  },
-  {
-   "key": "vodafone-discover:row",
-   "src": "vodafone-discover",
-   "url": "https://web.vodafone.com.eg/en/vodafone-discover-for-graduates",
-   "title": "Discover Graduate Program",
-   "track": "biz",
-   "org": [
-    "فودافون مصر",
-    "Vodafone Egypt"
+ "items": []
+}    "Vodafone Egypt"
    ],
    "foundAt": "2026-12-09",
    "why": "the page uses apply-style wording but never says the intake is open; needs a human look"
