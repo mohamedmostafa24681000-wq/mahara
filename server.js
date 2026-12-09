@@ -34,6 +34,8 @@ CREATE TABLE IF NOT EXISTS leaders(track TEXT PRIMARY KEY,uid INTEGER,created IN
 db.exec(`CREATE INDEX IF NOT EXISTS chvotes_sub ON chvotes(sub);
 CREATE INDEX IF NOT EXISTS notifs_uid_seen ON notifs(uid,seen,id);`);
 const load=f=>JSON.parse(fs.readFileSync(path.join(__dirname,f),'utf8'));
+const ASSETV=f=>{try{return crypto.createHash('sha1').update(fs.readFileSync(path.join(__dirname,f))).digest('hex').slice(0,10)}catch{return '0000000000'}};
+const CSSH=ASSETV('style.css'),APPH=ASSETV('app.js');
 function ensureCourses(){try{const have=new Set(db.prepare("SELECT json_extract(data,'$.u') u FROM items WHERE type='course'").all().map(r=>r.u));let n=0;
  for(const c of load('courses.json'))if(!have.has(c.u)){addItem('course',{...c,ai:c.t==='english'?'speak':undefined});n++}
  if(n)console.log('[seed] added',n,'courses')}catch(e){console.error('[seed]',String(e.message).slice(0,120))}}
@@ -330,11 +332,13 @@ const SRV=http.createServer(async(req,res)=>{try{
   if(ms>1500)console.warn('[slow]',key,ms+'ms');
   if(dk)DED.set(dk,{t:Date.now(),body:JSON.stringify(out)});
   return send(res,200,JSON.stringify(out),{'Content-Type':'application/json','Cache-Control':'no-store',...(res.getHeader('Set-Cookie')?{'Set-Cookie':res.getHeader('Set-Cookie')}:{})})}
+ const vm=/^\/(style\.[0-9a-f]{10}\.css|app\.[0-9a-f]{10}\.js)$/.exec(url.pathname);
+ if(vm){const n=vm[1].charAt(0)==='s'?'style.css':'app.js';return send(res,200,fs.readFileSync(path.join(__dirname,n)),{'Content-Type':n==='style.css'?'text/css; charset=utf-8':'text/javascript; charset=utf-8','Cache-Control':'public, max-age=31536000, immutable'})}
  if(ICONS[url.pathname]){let b=ICONC.get(url.pathname);if(!b){b=ICONS[url.pathname]();ICONC.set(url.pathname,b)}const imm=url.pathname.indexOf('/icons/')===0;return send(res,200,b,{'Content-Type':'image/png','Cache-Control':imm?'public, max-age=31536000, immutable':'public, max-age=86400'})}
  if(req.method!=='GET'&&req.method!=='HEAD')return send(res,405,'');
  let f=decodeURIComponent(url.pathname);if(f==='/')f='/index.html';const full=path.resolve(__dirname,'.'+f);
  if(path.dirname(full)!==__dirname||!MIME[path.extname(full)]||(path.extname(full)==='.js'&&!['app.js','sw.js'].includes(path.basename(full)))||!fs.existsSync(full))return send(res,404,'Not found',{'Content-Type':'text/plain'});
- if(path.extname(full)==='.html'){let b=HTMLC.get(full);if(!b){const t=fs.readFileSync(full,'utf8');b=Buffer.from(t.replace('</head>',HTMLHEAD+'</head>').replace('href="apple-touch-icon.png"','href="/icons/mark-180-v2.png"').replace('content="#0A0714"','content="#08080B"')) ;HTMLC.set(full,b)}return send(res,200,b,{'Content-Type':MIME['.html'],'Cache-Control':'no-cache'})}
+ if(path.extname(full)==='.html'){let b=HTMLC.get(full);if(!b){const t=fs.readFileSync(full,'utf8');b=Buffer.from(t.replace('href="style.css"','href="/style.'+CSSH+'.css"').replace('src="app.js"','src="/app.'+APPH+'.js"').replace('</head>',HTMLHEAD+'</head>').replace('href="apple-touch-icon.png"','href="/icons/mark-180-v2.png"').replace('content="#0A0714"','content="#08080B"')) ;HTMLC.set(full,b)}return send(res,200,b,{'Content-Type':MIME['.html'],'Cache-Control':'no-cache'})}
  send(res,200,fs.readFileSync(full),{'Content-Type':MIME[path.extname(full)],'Cache-Control':'no-cache'});
 }catch(e){const s=e instanceof HE?e.s:500;if(s===500)console.error(e);const h={'Content-Type':'application/json'};const sc=res.getHeader&&res.getHeader('Set-Cookie');send(res,s,JSON.stringify({error:e instanceof HE?e.message:'server'}),h)}});
 SRV.requestTimeout=30000;SRV.headersTimeout=20000;SRV.keepAliveTimeout=65000;
