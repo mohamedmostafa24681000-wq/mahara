@@ -405,5 +405,82 @@
   "l": "en",
   "lv": "b",
   "note": ""
+ },
+ {
+  "t": "mech",
+  "p": "Onshape",
+  "n": "Onshape Learning Center",
+  "u": "https://learn.onshape.com/",
+  "f": 1,
+  "pc": 0,
+  "l": "en",
+  "lv": "b",
+  "note": ""
+ },
+ {
+  "t": "mech",
+  "p": "Tinkercad",
+  "n": "Learn Tinkercad (CAD basics)",
+  "u": "https://www.tinkercad.com/learn",
+  "f": 1,
+  "pc": 0,
+  "l": "en",
+  "lv": "b",
+  "note": ""
+ },
+ {
+  "t": "mech",
+  "p": "PLC Academy",
+  "n": "Free PLC Training",
+  "u": "https://www.plcacademy.com/",
+  "f": 1,
+  "pc": 0,
+  "l": "en",
+  "lv": "b",
+  "note": ""
+ },
+ {
+  "t": "mech",
+  "p": "plcs.net",
+  "n": "Your Personal PLC Tutor",
+  "u": "https://www.plcs.net/",
+  "f": 1,
+  "pc": 0,
+  "l": "en",
+  "lv": "b",
+  "note": ""
+ },
+ {
+  "t": "mech",
+  "p": "RealPars",
+  "n": "Industrial Automation Training",
+  "u": "https://www.realpars.com/",
+  "f": 1,
+  "pc": 0,
+  "l": "en",
+  "lv": "b",
+  "note": ""
+ },
+ {
+  "t": "mech",
+  "p": "All About Circuits",
+  "n": "Textbook for Electrical Engineering & Electronics",
+  "u": "https://www.allaboutcircuits.com/textbook/",
+  "f": 1,
+  "pc": 0,
+  "l": "en",
+  "lv": "b",
+  "note": ""
+ },
+ {
+  "t": "mech",
+  "p": "Arduino",
+  "n": "Arduino Learn (sensors and actuators)",
+  "u": "https://docs.arduino.cc/learn/",
+  "f": 1,
+  "pc": 0,
+  "l": "en",
+  "lv": "b",
+  "note": ""
  }
 ]
