@@ -7,6 +7,7 @@ const DBF=E.DB_FILE||path.join(__dirname,'mehara.db');
 const BK=require('./backup.js');let backupOk=true;
 if(BK.enabled()){try{require('node:child_process').execFileSync(process.execPath,[path.join(__dirname,'backup.js'),'restore'],{stdio:'inherit',timeout:60000})}catch{backupOk=false;console.error('[backup] restore failed, saving disabled so the old snapshot is not overwritten')}}
 const db=new DatabaseSync(DBF);
+try{db.exec('PRAGMA journal_mode=WAL;PRAGMA synchronous=NORMAL;PRAGMA busy_timeout=5000;PRAGMA foreign_keys=OFF;')}catch(e){console.error('[db] pragma',String(e.message).slice(0,120))}
 db.exec(`CREATE TABLE IF NOT EXISTS users(id INTEGER PRIMARY KEY,name TEXT,email TEXT UNIQUE,hash TEXT,salt TEXT,domain TEXT DEFAULT 'both',created INTEGER);
 CREATE TABLE IF NOT EXISTS sessions(th TEXT PRIMARY KEY,uid INTEGER,exp INTEGER);
 CREATE TABLE IF NOT EXISTS results(id INTEGER PRIMARY KEY,uid INTEGER,kind TEXT,data TEXT,created INTEGER);
@@ -30,6 +31,8 @@ CREATE TABLE IF NOT EXISTS chvotes(cid INTEGER,voter INTEGER,sub INTEGER,created
 db.exec(`CREATE TABLE IF NOT EXISTS notifs(id INTEGER PRIMARY KEY AUTOINCREMENT,uid INTEGER,kind TEXT,ref TEXT,actor INTEGER,created INTEGER,seen INTEGER DEFAULT 0);
 CREATE INDEX IF NOT EXISTS notifs_uid ON notifs(uid,seen);
 CREATE TABLE IF NOT EXISTS leaders(track TEXT PRIMARY KEY,uid INTEGER,created INTEGER);`);
+db.exec(`CREATE INDEX IF NOT EXISTS chvotes_sub ON chvotes(sub);
+CREATE INDEX IF NOT EXISTS notifs_uid_seen ON notifs(uid,seen,id);`);
 const load=f=>JSON.parse(fs.readFileSync(path.join(__dirname,f),'utf8'));
 const items=type=>db.prepare('SELECT id,data FROM items WHERE type=? ORDER BY id').all(type).map(r=>({id:r.id,...JSON.parse(r.data)}));
 const addItem=(type,d)=>Number(db.prepare('INSERT INTO items(type,data) VALUES(?,?)').run(type,JSON.stringify(d)).lastInsertRowid);
@@ -93,6 +96,7 @@ function parseQs(txt){const m=/\[[\s\S]*\]/.exec(txt.replace(/```json|```/g,''))
 // ---------- routes ----------
 const R={
 'GET catalog':async()=>({companies:items('company'),courses:items('course'),opps:items('opp'),ai:!!provider()}),
+'GET health':async()=>({ok:1,ts:Date.now(),db:db.prepare('SELECT 1 x').get().x}),
 'GET me':async(req)=>{const u=need(req);u.unread=db.prepare('SELECT count(*) c FROM notifs WHERE uid=? AND seen=0').get(u.id).c;return{user:u,results:db.prepare('SELECT kind,data,created FROM results WHERE uid=? ORDER BY id DESC LIMIT 200').all(u.id).map(r=>({kind:r.kind,data:JSON.parse(r.data),created:r.created})),enroll:db.prepare('SELECT cid FROM enroll WHERE uid=?').all(u.id).map(r=>r.cid),apps:db.prepare('SELECT oid,status,created FROM apps WHERE uid=?').all(u.id)}},
 'POST register':async(req,res,b)=>{limit('auth'+req.ip,20,9e5);const name=str(b.name,2,60),email=str(b.email,5,120).toLowerCase(),pw=str(b.password,8,200),domain=['voc','tech','both'].includes(b.domain)?b.domain:'both';if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email))throw new HE(400,'invalid');
  const salt=crypto.randomBytes(16).toString('hex');let id;try{id=db.prepare('INSERT INTO users(name,email,hash,salt,domain,created) VALUES(?,?,?,?,?,?)').run(name,email,hashPw(pw,salt),salt,domain,Date.now()).lastInsertRowid}catch{throw new HE(409,'exists')}login(res,id);return{user:{id:Number(id),name,email,domain,role:'user'}}},
@@ -245,20 +249,39 @@ Object.assign(R,{
  db.prepare('DELETE FROM replies WHERE pid=?').run(id);db.prepare('DELETE FROM plikes WHERE pid=?').run(id);db.prepare('DELETE FROM posts WHERE id=?').run(id);
  return{ok:1}}
 });
+// ---------- duplicate-submit guard + timing ----------
+const DED=new Map(),DEDT=8000;
+const DEDROUTES=new Set(['POST community/post','POST community/reply','POST challenge/submit','POST challenge/vote','POST community/join']);
+setInterval(()=>{const now=Date.now();for(const[k,v]of DED)if(now-v.t>DEDT)DED.delete(k)},60000).unref();
 // ---------- server ----------
 const MIME={'.html':'text/html; charset=utf-8','.css':'text/css; charset=utf-8','.js':'text/javascript; charset=utf-8'};
 const SEC={'X-Content-Type-Options':'nosniff','X-Frame-Options':'DENY','Referrer-Policy':'same-origin','Content-Security-Policy':"default-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; script-src 'self' 'unsafe-inline'; connect-src 'self'; frame-ancestors 'none'"};
 const send=(res,s,body,h={})=>{res.writeHead(s,{...SEC,...h});res.end(body)};
-http.createServer(async(req,res)=>{try{
+const SRV=http.createServer(async(req,res)=>{try{
  req.ip=E.TRUST_PROXY?String(req.headers['x-forwarded-for']||'').split(',')[0].trim()||req.socket.remoteAddress:req.socket.remoteAddress;
  const url=new URL(req.url,'http://x');
  if(url.pathname.startsWith('/api/')){const key=`${req.method} ${url.pathname.slice(5)}`,fn=R[key];if(!fn)return send(res,404,'{"error":"notfound"}',{'Content-Type':'application/json'});
-  let b={};if(req.method!=='GET'){if(!/application\/json/.test(req.headers['content-type']||''))throw new HE(415,'invalid');let raw='';for await(const c of req){raw+=c;if(raw.length>4e6)throw new HE(413,'invalid')}try{b=raw?JSON.parse(raw):{}}catch{throw new HE(400,'invalid')}if(!b||typeof b!=='object')throw new HE(400,'invalid')}
-  const out=await fn(req,res,b);return send(res,200,JSON.stringify(out),{'Content-Type':'application/json','Cache-Control':'no-store',...(res.getHeader('Set-Cookie')?{'Set-Cookie':res.getHeader('Set-Cookie')}:{})})}
+  let b={},raw='';if(req.method!=='GET'){
+   if(!/application\/json/.test(req.headers['content-type']||''))throw new HE(415,'invalid');
+   const cap=url.pathname==='/api/photo'?2.6e6:256e3,cl=+req.headers['content-length']||0;
+   if(cl>cap)throw new HE(413,'invalid');
+   for await(const c of req){raw+=c;if(raw.length>cap)throw new HE(413,'invalid')}
+   try{b=raw?JSON.parse(raw):{}}catch{throw new HE(400,'invalid')}
+   if(!b||typeof b!=='object')throw new HE(400,'invalid')}
+  let dk=null;
+  if(req.method==='POST'&&DEDROUTES.has(key)){dk=(req.headers.cookie||'')+'|'+key+'|'+crypto.createHash('sha1').update(raw).digest('hex');const hit=DED.get(dk);if(hit&&Date.now()-hit.t<DEDT)return send(res,200,hit.body,{'Content-Type':'application/json','Cache-Control':'no-store'})}
+  const t0=Date.now(),out=await fn(req,res,b),ms=Date.now()-t0;
+  if(ms>1500)console.warn('[slow]',key,ms+'ms');
+  if(dk)DED.set(dk,{t:Date.now(),body:JSON.stringify(out)});
+  return send(res,200,JSON.stringify(out),{'Content-Type':'application/json','Cache-Control':'no-store',...(res.getHeader('Set-Cookie')?{'Set-Cookie':res.getHeader('Set-Cookie')}:{})})}
  if(req.method!=='GET'&&req.method!=='HEAD')return send(res,405,'');
  let f=decodeURIComponent(url.pathname);if(f==='/')f='/index.html';const full=path.resolve(__dirname,'.'+f);
  if(path.dirname(full)!==__dirname||!MIME[path.extname(full)]||(path.extname(full)==='.js'&&path.basename(full)!=='app.js')||!fs.existsSync(full))return send(res,404,'Not found',{'Content-Type':'text/plain'});
  send(res,200,fs.readFileSync(full),{'Content-Type':MIME[path.extname(full)],'Cache-Control':'no-cache'});
-}catch(e){const s=e instanceof HE?e.s:500;if(s===500)console.error(e);const h={'Content-Type':'application/json'};const sc=res.getHeader&&res.getHeader('Set-Cookie');send(res,s,JSON.stringify({error:e instanceof HE?e.message:'server'}),h)}}).listen(PORT,()=>console.log(`Mehara on http://localhost:${PORT}  AI: ${provider()||'OFF (set ANTHROPIC_API_KEY or GEMINI_API_KEY)'}`));
+}catch(e){const s=e instanceof HE?e.s:500;if(s===500)console.error(e);const h={'Content-Type':'application/json'};const sc=res.getHeader&&res.getHeader('Set-Cookie');send(res,s,JSON.stringify({error:e instanceof HE?e.message:'server'}),h)}});
+SRV.requestTimeout=30000;SRV.headersTimeout=20000;SRV.keepAliveTimeout=65000;
+SRV.on('clientError',(e,sock)=>{try{sock.destroy()}catch{}});
+process.on('unhandledRejection',e=>console.error('[unhandled]',String(e&&e.stack||e).slice(0,300)));
+SRV.listen(PORT,()=>console.log(`Mehara on http://localhost:${PORT}  AI: ${provider()||'OFF (set ANTHROPIC_API_KEY or GEMINI_API_KEY)'}`));
 const BKR=backupOk?BK.start(db,DBF):{flush:async()=>{}};
 for(const sg of['SIGTERM','SIGINT'])process.on(sg,()=>{BKR.flush().finally(()=>process.exit(0))});
