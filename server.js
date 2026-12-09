@@ -276,8 +276,40 @@ const DED=new Map(),DEDT=8000;
 const DEDROUTES=new Set(['POST community/post','POST community/reply','POST challenge/submit','POST challenge/vote','POST community/join']);
 setInterval(()=>{const now=Date.now();for(const[k,v]of DED)if(now-v.t>DEDT)DED.delete(k)},60000).unref();
 // ---------- server ----------
-const MIME={'.html':'text/html; charset=utf-8','.css':'text/css; charset=utf-8','.js':'text/javascript; charset=utf-8'};
+const MIME={'.html':'text/html; charset=utf-8','.css':'text/css; charset=utf-8','.js':'text/javascript; charset=utf-8','.webmanifest':'application/manifest+json; charset=utf-8','.png':'image/png','.json':'application/json; charset=utf-8'};
 const SEC={'X-Content-Type-Options':'nosniff','X-Frame-Options':'DENY','Referrer-Policy':'same-origin','Content-Security-Policy':"default-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; script-src 'self' 'unsafe-inline'; connect-src 'self'; frame-ancestors 'none'"};
+
+// ---------- generated PWA icons (no binary assets in the repo) ----------
+const zlib=require('node:zlib');
+const CRC=(()=>{const t=new Int32Array(256);for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xedb88320^(c>>>1):c>>>1;t[n]=c}return t})();
+function crc32(b){let c=~0;for(let i=0;i<b.length;i++)c=CRC[(c^b[i])&0xff]^(c>>>8);return (~c)>>>0}
+function chunk(type,data){const len=Buffer.alloc(4);len.writeUInt32BE(data.length);const t=Buffer.from(type,'latin1');const crc=Buffer.alloc(4);crc.writeUInt32BE(crc32(Buffer.concat([t,data])));return Buffer.concat([len,t,data,crc])}
+function pngIcon(size,pad){
+ const W=size,H=size,px=Buffer.alloc(W*H*3,0);
+ const bg=[11,12,16],ac=[143,180,232];
+ const put=(x,y,c)=>{if(x<0||y<0||x>=W||y>=H)return;const i=(y*W+x)*3;px[i]=c[0];px[i+1]=c[1];px[i+2]=c[2]};
+ const u=(v)=>v*size/32;
+ for(let y=0;y<H;y++)for(let x=0;x<W;x++){ // rounded square background
+  const r=u(6),m=u(0.6);
+  let inside=true;
+  if(x<r+m&&y<r+m){inside=((x-r-m)**2+(y-r-m)**2)<=r*r}
+  else if(x>W-r-m&&y<r+m){inside=((x-(W-r-m))**2+(y-r-m)**2)<=r*r}
+  else if(x<r+m&&y>H-r-m){inside=((x-r-m)**2+(y-(H-r-m))**2)<=r*r}
+  else if(x>W-r-m&&y>H-r-m){inside=((x-(W-r-m))**2+(y-(H-r-m))**2)<=r*r}
+  if(inside)put(x,y,bg);
+ }
+ const k=pad?0.78:1, off=size*(1-k)/2, sc=(v)=>off+v*size/32*k;
+ const bar=(x0,x1,y0,y1)=>{for(let y=Math.round(sc(y0));y<Math.round(sc(y1));y++)for(let x=Math.round(sc(x0));x<Math.round(sc(x1));x++)put(x,y,ac)};
+ const diag=(x0,y0,x1,y1,w)=>{const n=Math.max(Math.abs(x1-x0),Math.abs(y1-y0))*4;for(let i=0;i<=n;i++){const t=i/n,cx=x0+(x1-x0)*t,cy=y0+(y1-y0)*t;for(let dy=-w/2;dy<=w/2;dy+=0.5)for(let dx=-w/2;dx<=w/2;dx+=0.5)if(dx*dx+dy*dy<=(w/2)*(w/2))put(Math.round(sc(cx+dx)),Math.round(sc(cy+dy)),ac)}};
+ bar(8,11.2,7,25); bar(20.8,24,7,25); diag(9.6,7.6,16,18.4,3.1); diag(22.4,7.6,16,18.4,3.1);
+ const raw=Buffer.alloc((W*3+1)*H);
+ for(let y=0;y<H;y++){raw[y*(W*3+1)]=0;px.copy(raw,y*(W*3+1)+1,y*W*3,(y+1)*W*3)}
+ const ihdr=Buffer.alloc(13);ihdr.writeUInt32BE(W,0);ihdr.writeUInt32BE(H,4);ihdr[8]=8;ihdr[9]=2;
+ return Buffer.concat([Buffer.from([137,80,78,71,13,10,26,10]),chunk('IHDR',ihdr),chunk('IDAT',zlib.deflateSync(raw,{level:9})),chunk('IEND',Buffer.alloc(0))]);
+}
+const ICONS={'/icon-192.png':()=>pngIcon(192,false),'/icon-512.png':()=>pngIcon(512,false),'/icon-maskable-512.png':()=>pngIcon(512,true)};
+const ICONC=new Map(),HTMLC=new Map();
+const HTMLHEAD='<link rel="manifest" href="manifest.webmanifest"><link rel="theme-color" content="#0B0C10">';
 const send=(res,s,body,h={})=>{res.writeHead(s,{...SEC,...h});res.end(body)};
 const SRV=http.createServer(async(req,res)=>{try{
  req.ip=E.TRUST_PROXY?String(req.headers['x-forwarded-for']||'').split(',')[0].trim()||req.socket.remoteAddress:req.socket.remoteAddress;
@@ -296,9 +328,11 @@ const SRV=http.createServer(async(req,res)=>{try{
   if(ms>1500)console.warn('[slow]',key,ms+'ms');
   if(dk)DED.set(dk,{t:Date.now(),body:JSON.stringify(out)});
   return send(res,200,JSON.stringify(out),{'Content-Type':'application/json','Cache-Control':'no-store',...(res.getHeader('Set-Cookie')?{'Set-Cookie':res.getHeader('Set-Cookie')}:{})})}
+ if(ICONS[url.pathname]){let b=ICONC.get(url.pathname);if(!b){b=ICONS[url.pathname]();ICONC.set(url.pathname,b)}return send(res,200,b,{'Content-Type':'image/png','Cache-Control':'public, max-age=86400'})}
  if(req.method!=='GET'&&req.method!=='HEAD')return send(res,405,'');
  let f=decodeURIComponent(url.pathname);if(f==='/')f='/index.html';const full=path.resolve(__dirname,'.'+f);
- if(path.dirname(full)!==__dirname||!MIME[path.extname(full)]||(path.extname(full)==='.js'&&path.basename(full)!=='app.js')||!fs.existsSync(full))return send(res,404,'Not found',{'Content-Type':'text/plain'});
+ if(path.dirname(full)!==__dirname||!MIME[path.extname(full)]||(path.extname(full)==='.js'&&!['app.js','sw.js'].includes(path.basename(full)))||!fs.existsSync(full))return send(res,404,'Not found',{'Content-Type':'text/plain'});
+ if(path.extname(full)==='.html'){let b=HTMLC.get(full);if(!b){const t=fs.readFileSync(full,'utf8');b=Buffer.from(t.replace('</head>',HTMLHEAD+'</head>')) ;HTMLC.set(full,b)}return send(res,200,b,{'Content-Type':MIME['.html'],'Cache-Control':'no-cache'})}
  send(res,200,fs.readFileSync(full),{'Content-Type':MIME[path.extname(full)],'Cache-Control':'no-cache'});
 }catch(e){const s=e instanceof HE?e.s:500;if(s===500)console.error(e);const h={'Content-Type':'application/json'};const sc=res.getHeader&&res.getHeader('Set-Cookie');send(res,s,JSON.stringify({error:e instanceof HE?e.message:'server'}),h)}});
 SRV.requestTimeout=30000;SRV.headersTimeout=20000;SRV.keepAliveTimeout=65000;
