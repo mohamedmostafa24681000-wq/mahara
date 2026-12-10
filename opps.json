@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updated": "2026-12-09T21:14:37.680Z",
+ "updated": "2026-12-10T04:13:03.134Z",
  "rows": [
   {
    "id": "itida-summer",
@@ -89,7 +89,7 @@
    "sv": 5,
    "src": "mcit-summer-ict",
    "firstSeen": null,
-   "verifiedAt": "2026-12-09",
+   "verifiedAt": "2026-12-10",
    "archived": 0
   },
   {
@@ -132,7 +132,7 @@
    "sv": 5,
    "src": "nti-summer",
    "firstSeen": null,
-   "verifiedAt": "2026-12-09",
+   "verifiedAt": "2026-12-10",
    "archived": 0
   },
   {
@@ -218,7 +218,7 @@
    "sv": 5,
    "src": "amideast-internships",
    "firstSeen": null,
-   "verifiedAt": "2026-12-09",
+   "verifiedAt": "2026-12-10",
    "archived": 0
   },
   {
@@ -261,7 +261,7 @@
    "sv": 5,
    "src": "efe-job-placement",
    "firstSeen": null,
-   "verifiedAt": "2026-12-09",
+   "verifiedAt": "2026-12-10",
    "archived": 0
   },
   {
@@ -308,7 +308,7 @@
    "sv": 5,
    "src": "vodafone-discover",
    "firstSeen": null,
-   "verifiedAt": "2026-12-09",
+   "verifiedAt": "2026-12-10",
    "archived": 0
   },
   {
@@ -441,7 +441,7 @@
    "sv": 5,
    "src": "schneider-internships",
    "firstSeen": null,
-   "verifiedAt": "2026-12-09",
+   "verifiedAt": "2026-12-10",
    "archived": 0
   },
   {
@@ -484,7 +484,7 @@
    "sv": 5,
    "src": "microsoft-university",
    "firstSeen": null,
-   "verifiedAt": "2026-12-09",
+   "verifiedAt": "2026-12-10",
    "archived": 0
   },
   {
@@ -531,7 +531,7 @@
    "sv": 5,
    "src": "outreachy",
    "firstSeen": null,
-   "verifiedAt": "2026-12-09",
+   "verifiedAt": "2026-12-10",
    "archived": 0
   },
   {
@@ -578,7 +578,7 @@
    "sv": 5,
    "src": "mlh-fellowship",
    "firstSeen": null,
-   "verifiedAt": "2026-12-09",
+   "verifiedAt": "2026-12-10",
    "archived": 0
   },
   {
@@ -625,7 +625,7 @@
    "sv": 5,
    "src": "forage-simulations",
    "firstSeen": null,
-   "verifiedAt": "2026-12-09",
+   "verifiedAt": "2026-12-10",
    "archived": 0
   },
   {
@@ -672,8 +672,14 @@
    "sv": 5,
    "src": "gsoc",
    "firstSeen": null,
-   "verifiedAt": "2026-12-09",
+   "verifiedAt": "2026-12-10",
    "archived": 0
   }
- ]
+ ],
+ "lastCheck": {
+  "at": "2026-12-10T04:13:03.134Z",
+  "sourcesChecked": 18,
+  "sourcesReachable": 17,
+  "runId": "48470212595"
+ }
 }
