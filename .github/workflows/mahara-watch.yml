@@ -1,0 +1,70 @@
+name: mahara-watch
+on:
+  schedule:
+    # off the hour on purpose: GitHub queues scheduled runs and delays them most at :00
+    - cron: '17 5 * * *'     # 05:17 UTC = 07:17 Cairo, first daily attempt
+    - cron: '47 6 * * *'     # 06:47 UTC = 08:47 Cairo, second attempt if the first was delayed or dropped
+    - cron: '23 6 * * 6'     # Saturday heartbeat, separate trigger so one schedule dying is not silence
+  workflow_dispatch:
+permissions:
+  contents: write
+  issues: write
+concurrency:
+  group: mahara-watch
+  cancel-in-progress: false
+jobs:
+  watch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - name: check the official sources
+        id: watch
+        run: node watch/watch.mjs
+      - name: commit opps.json when something changed
+        run: |
+          git config user.name "mahara-watch"
+          git config user.email "watch@mahara.local"
+          git add opps.json watch/state.json watch/queue.json
+          if git diff --cached --quiet; then
+            echo "nothing changed"
+          else
+            git commit -m "watch: update opportunities $(date -u +%F)"
+            git push
+          fi
+      - name: tell the site to reload
+        if: always()
+        continue-on-error: true
+        run: |
+          curl -fsS -m 60 -X POST -H "x-refresh-secret: ${{ secrets.REFRESH_SECRET }}" \
+            https://mahara-gyu1.onrender.com/api/refresh || echo "site did not answer (free instance may be asleep; it pulls opps.json at boot)"
+      - name: alarms
+        if: always()
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -e
+          LAST=$(git log -1 --format=%ct -- opps.json || echo 0)
+          AGE=$(( ( $(date +%s) - LAST ) / 86400 ))
+          echo "last opps.json commit: ${AGE} day(s) ago"
+          if [ "$AGE" -ge 2 ]; then
+            TITLE="watcher: no opportunity update for ${AGE} days"
+            if ! gh issue list --state open --search "$TITLE in:title" --json title -q '.[].title' | grep -q "$TITLE"; then
+              gh issue create --title "$TITLE" --body "The daily watcher has not committed opps.json since $(date -u -d @$LAST). Either the workflow is failing or every run finds nothing to change. Check the Actions tab: https://github.com/${{ github.repository }}/actions/workflows/mahara-watch.yml"
+            fi
+          fi
+          node -e '
+            const s=require("./watch/state.json");
+            const bad=Object.entries(s.sources||{}).filter(([,v])=>(v.misses||0)>=7).map(([k])=>k);
+            if(bad.length) console.log("UNREACHABLE "+bad.join(","));
+          ' > /tmp/bad.txt
+          BAD=$(sed -n 's/^UNREACHABLE //p' /tmp/bad.txt)
+          if [ -n "$BAD" ]; then
+            TITLE="watcher: source unreachable for a week"
+            if ! gh issue list --state open --search "$TITLE in:title" --json title -q '.[].title' | grep -q "$TITLE"; then
+              gh issue create --title "$TITLE" --body "These sources have failed 7 or more daily checks in a row: $BAD. Their rows keep their last verified state and nothing is published from them until they answer again."
+            fi
+          fi
