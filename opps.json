@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updated": "2026-12-10T04:13:03.134Z",
+ "updated": "2026-12-10T23:37:29.252Z",
  "rows": [
   {
    "id": "itida-summer",
@@ -681,9 +681,9 @@
   }
  ],
  "lastCheck": {
-  "at": "2026-12-10T04:13:03.134Z",
-  "sourcesChecked": 18,
-  "sourcesReachable": 17,
-  "runId": "48470212595"
+  "at": "2026-12-10T23:37:29.252Z",
+  "sourcesChecked": 17,
+  "sourcesReachable": 16,
+  "runId": "48674015239"
  }
 }
