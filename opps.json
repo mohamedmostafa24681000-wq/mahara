@@ -1,0 +1,689 @@
+{
+ "v": 1,
+ "updated": "2026-12-10T04:13:03.134Z",
+ "rows": [
+  {
+   "id": "itida-summer",
+   "org": [
+    "ITIDA – هيئة تنمية صناعة تكنولوجيا المعلومات",
+    "ITIDA"
+   ],
+   "t": "prog",
+   "title": [
+    "التدريب الصيفي للطلاب",
+    "Student Summer Training"
+   ],
+   "u": "https://itida.gov.eg/English/Programs/StudentSummerTraining/pages/default.aspx",
+   "loc": [
+    "مصر",
+    "Egypt"
+   ],
+   "paid": [
+    "غير مذكور",
+    "Not stated"
+   ],
+   "dur": [
+    "برنامج صيفي: 90 ساعة فني + 30 ساعة مهارات",
+    "Summer: 90h technical + 30h soft skills"
+   ],
+   "rolling": 0,
+   "cid": 0,
+   "desc": [
+    "برنامج تدريب صيفي من ITIDA لطلاب الجامعات على أحدث التقنيات، بمسارين: مهارات فنية 90 ساعة ومهارات شخصية 30 ساعة.",
+    "ITIDA summer training for university students on current technologies: a 90-hour technical track and a 30-hour soft-skills track."
+   ],
+   "req": [
+    "طالب جامعي",
+    "University student"
+   ],
+   "open": 0,
+   "dl": null,
+   "state": "follow",
+   "note": [
+    "صفحة البرنامج تقول إن تسجيل برامج NTI مغلق حاليًا.",
+    "The programme page says NTI programme registration is currently closed."
+   ],
+   "sv": 5,
+   "src": "itida-summer",
+   "firstSeen": null,
+   "verifiedAt": null,
+   "archived": 0
+  },
+  {
+   "id": "mcit-summer-ict",
+   "org": [
+    "وزارة الاتصالات وتكنولوجيا المعلومات (MCIT)",
+    "MCIT"
+   ],
+   "t": "prog",
+   "title": [
+    "دعم التدريب الصيفي في شركات الاتصالات",
+    "Summer Internship Support in ICT companies"
+   ],
+   "u": "https://mcit.gov.eg/en/Human_Capacity/ITIDA/Summer_Internships",
+   "loc": [
+    "مصر",
+    "Egypt"
+   ],
+   "paid": [
+    "غير مذكور",
+    "Not stated"
+   ],
+   "dur": [
+    "إجازة الصيف",
+    "Summer vacation"
+   ],
+   "rolling": 0,
+   "cid": 0,
+   "desc": [
+    "دعم من الوزارة لطلاب السنة الثانية والثالثة للتدريب الصيفي داخل شركات تكنولوجيا المعلومات المصرية.",
+    "Ministry support for second- and third-year students to intern at Egyptian ICT companies."
+   ],
+   "req": [
+    "طالب في السنة الثانية أو الثالثة",
+    "Second- or third-year student"
+   ],
+   "open": 0,
+   "dl": null,
+   "state": "follow",
+   "sv": 5,
+   "src": "mcit-summer-ict",
+   "firstSeen": null,
+   "verifiedAt": "2026-12-10",
+   "archived": 0,
+   "note": [
+    "التسجيل يفتح في بداية الصيف ويُعلن عبر ITIDA وNTI، وصفحة الوزارة تعريفية فقط",
+    "Registration opens in early summer and is announced through ITIDA and NTI; the ministry page is descriptive only"
+   ]
+  },
+  {
+   "id": "nti-summer",
+   "org": [
+    "المعهد القومي للاتصالات (NTI)",
+    "NTI"
+   ],
+   "t": "prog",
+   "title": [
+    "التدريب الصيفي",
+    "Summer Internships Program"
+   ],
+   "u": "https://www.nti.sci.eg/summertraining/",
+   "loc": [
+    "مصر",
+    "Egypt"
+   ],
+   "paid": [
+    "غير مذكور",
+    "Not stated"
+   ],
+   "dur": [
+    "برنامج صيفي",
+    "Summer program"
+   ],
+   "rolling": 0,
+   "cid": 0,
+   "desc": [
+    "برنامج تدريب صيفي من المعهد القومي للاتصالات لطلاب الجامعات المصرية في مرحلة ما قبل التخرج.",
+    "NTI summer training for Egyptian university students in the pre-graduation stage."
+   ],
+   "req": [
+    "طالب في مرحلة ما قبل التخرج",
+    "Pre-graduation student"
+   ],
+   "open": 0,
+   "dl": null,
+   "state": "follow",
+   "sv": 5,
+   "src": "nti-summer",
+   "firstSeen": null,
+   "verifiedAt": "2026-12-10",
+   "archived": 0
+  },
+  {
+   "id": "tiec-ambassador",
+   "org": [
+    "مركز الإبداع التكنولوجي وريادة الأعمال (TIEC)",
+    "TIEC"
+   ],
+   "t": "biz",
+   "title": [
+    "سفير الابتكار TIEC-IA",
+    "TIEC Innovation Ambassador"
+   ],
+   "u": "https://tiec.gov.eg/English/Programs/TIEC-IA/Pages/default.aspx",
+   "loc": [
+    "مصر",
+    "Egypt"
+   ],
+   "paid": [
+    "غير مذكور",
+    "Not stated"
+   ],
+   "dur": [
+    "برنامج مجتمعي مستمر",
+    "Ongoing community program"
+   ],
+   "rolling": 0,
+   "cid": 0,
+   "desc": [
+    "برنامج من TIEC لنشر ثقافة الابتكار وريادة الأعمال بين طلاب الجامعات والخريجين المصريين.",
+    "TIEC program spreading innovation and entrepreneurship among Egyptian university students and graduates."
+   ],
+   "req": [
+    "طالب جامعي أو خريج",
+    "University student or graduate"
+   ],
+   "open": 0,
+   "dl": null,
+   "state": "follow",
+   "sv": 5,
+   "src": "tiec-ambassador",
+   "firstSeen": null,
+   "verifiedAt": null,
+   "archived": 0
+  },
+  {
+   "id": "amideast-internships",
+   "org": [
+    "AMIDEAST مصر",
+    "AMIDEAST Egypt"
+   ],
+   "t": "biz",
+   "title": [
+    "فرص تدريب في مصر وأمريكا",
+    "Internships in Egypt and the U.S."
+   ],
+   "u": "https://www.amideast.org/egypt/develop-a-skill/internship",
+   "loc": [
+    "الجيزة – الدقي، مصر",
+    "Giza – Dokki, Egypt"
+   ],
+   "paid": [
+    "غير مذكور",
+    "Not stated"
+   ],
+   "dur": [
+    "حسب البرنامج",
+    "Varies by program"
+   ],
+   "rolling": 0,
+   "cid": 14,
+   "desc": [
+    "صفحة التدريب الرسمية لمنظمة AMIDEAST في مصر، وتشمل تدريبًا داخل مصر أو في الولايات المتحدة. التقديم عبر التواصل مع المكتب.",
+    "AMIDEAST Egypt's official internship page, covering internships in Egypt or the U.S. Apply by contacting the office."
+   ],
+   "req": [
+    "حسب البرنامج",
+    "Varies by program"
+   ],
+   "open": 0,
+   "dl": null,
+   "state": "follow",
+   "sv": 5,
+   "src": "amideast-internships",
+   "firstSeen": null,
+   "verifiedAt": "2026-12-10",
+   "archived": 0
+  },
+  {
+   "id": "efe-job-placement",
+   "org": [
+    "EFE-Egypt",
+    "EFE-Egypt"
+   ],
+   "t": "soft",
+   "title": [
+    "برنامج التدريب والتوظيف JPTP",
+    "Job Placement Training Program"
+   ],
+   "u": "https://www.efeegypt.org/programs/job-placement-training-program",
+   "loc": [
+    "مصر",
+    "Egypt"
+   ],
+   "paid": [
+    "غير مذكور",
+    "Not stated"
+   ],
+   "dur": [
+    "160 ساعة تدريب خلال 3-6 أسابيع",
+    "160 training hours over 3-6 weeks"
+   ],
+   "rolling": 0,
+   "cid": 0,
+   "desc": [
+    "برنامج من EFE-Egypt لخريجي الجامعات: 160 ساعة تدريب على المهارات المهنية والتقنية بهدف التوظيف.",
+    "EFE-Egypt program for university graduates: 160 hours of professional and technical training aimed at employment."
+   ],
+   "req": [
+    "خريج جامعي",
+    "University graduate"
+   ],
+   "open": 0,
+   "dl": null,
+   "state": "follow",
+   "sv": 5,
+   "src": "efe-job-placement",
+   "firstSeen": null,
+   "verifiedAt": "2026-12-10",
+   "archived": 0
+  },
+  {
+   "id": "vodafone-discover",
+   "org": [
+    "Vodafone Egypt",
+    "Vodafone Egypt"
+   ],
+   "t": "biz",
+   "title": [
+    "برنامج Discover للخريجين",
+    "Discover Graduate Program"
+   ],
+   "u": "https://web.vodafone.com.eg/en/vodafone-discover-for-graduates",
+   "loc": [
+    "مصر",
+    "Egypt"
+   ],
+   "paid": [
+    "غير مذكور",
+    "Not stated"
+   ],
+   "dur": [
+    "برنامج تطوير مع تدوير وظيفي",
+    "Accelerated development with job rotation"
+   ],
+   "rolling": 0,
+   "cid": 0,
+   "desc": [
+    "برنامج عالمي من فودافون للخريجين الجدد، بتدوير وظيفي وتطوير سريع للمسار المهني.",
+    "Vodafone's global accelerated development program for fresh graduates, with job rotation."
+   ],
+   "req": [
+    "خريج جديد",
+    "Fresh graduate"
+   ],
+   "open": 0,
+   "dl": null,
+   "state": "follow",
+   "note": [
+    "إعلان Discover 2027 على بوابة Vodafone ظاهر كـ«تم شغل الوظيفة».",
+    "The Discover 2027 requisition on Vodafone's careers site shows as filled."
+   ],
+   "sv": 5,
+   "src": "vodafone-discover",
+   "firstSeen": null,
+   "verifiedAt": "2026-12-10",
+   "archived": 0
+  },
+  {
+   "id": "itworx-fasttrack",
+   "org": [
+    "ITWorx",
+    "ITWorx"
+   ],
+   "t": "prog",
+   "title": [
+    "برنامج التدريب وFast Track وCoded Summer",
+    "Internship, Fast Track and Coded Summer"
+   ],
+   "u": "https://www.itworx.com/career/",
+   "loc": [
+    "مصر",
+    "Egypt"
+   ],
+   "paid": [
+    "غير مذكور",
+    "Not stated"
+   ],
+   "dur": [
+    "حسب البرنامج",
+    "Varies by program"
+   ],
+   "rolling": 0,
+   "cid": 1,
+   "desc": [
+    "ITWorx تقدم ثلاثة مسارات: برنامج تدريب، وFast Track للخريجين الجدد، وCoded Summer لطلاب السنة الثالثة والرابعة.",
+    "ITWorx runs three tracks: an internship program, Fast Track for recent graduates, and Coded Summer for third- and fourth-year CS students."
+   ],
+   "req": [
+    "طالب أو خريج جديد",
+    "Student or recent graduate"
+   ],
+   "open": 0,
+   "dl": null,
+   "state": "follow",
+   "sv": 5,
+   "src": "itworx-fasttrack",
+   "firstSeen": null,
+   "verifiedAt": null,
+   "archived": 0
+  },
+  {
+   "id": "valeo-git",
+   "org": [
+    "Valeo",
+    "Valeo"
+   ],
+   "t": "mech",
+   "title": [
+    "برنامج الخريجين GIT – برمجيات مدمجة",
+    "Graduate In Training (GIT) – Embedded Software"
+   ],
+   "u": "https://valeo.wd3.myworkdayjobs.com/en-US/valeo_jobs/job/Job-Posting-Title-Graduate-In-Training-Program--GIT----Embedded-Software_REQ2026080868",
+   "loc": [
+    "القاهرة، مصر",
+    "Cairo, Egypt"
+   ],
+   "paid": [
+    "غير مذكور",
+    "Not stated"
+   ],
+   "dur": [
+    "برنامج تدريب للخريجين",
+    "Graduate training program"
+   ],
+   "rolling": 0,
+   "cid": 8,
+   "desc": [
+    "وظيفة تدريب للخريجين في فريق البحث والتطوير بفاليو القاهرة، منشورة على بوابة التوظيف الرسمية (نُشرت 7 سبتمبر 2026).",
+    "Graduate internship in Valeo Cairo's R&D team, on the official careers portal (published 7 Sep 2026)."
+   ],
+   "req": [
+    "خريج هندسة أو ما يعادلها",
+    "Engineering graduate or equivalent"
+   ],
+   "open": 0,
+   "dl": null,
+   "state": "follow",
+   "note": [
+    "الوظيفة منشورة على بوابة Valeo (نُشرت 2026-09-07)، ولم أتحقق من فتح التقديم عليها.",
+    "A requisition is live on Valeo's careers site (published 2026-09-07); its intake is not verified."
+   ],
+   "sv": 5,
+   "src": "valeo-git",
+   "firstSeen": null,
+   "verifiedAt": null,
+   "archived": 0
+  },
+  {
+   "id": "schneider-internships",
+   "org": [
+    "Schneider Electric مصر",
+    "Schneider Electric Egypt"
+   ],
+   "t": "mech",
+   "title": [
+    "تدريب 3 و6 و12 شهر وبرامج الخريجين",
+    "3-, 6- and 12-month internships and graduate jobs"
+   ],
+   "u": "https://www.se.com/eg/en/about-us/careers/overview/",
+   "loc": [
+    "مصر",
+    "Egypt"
+   ],
+   "paid": [
+    "غير مذكور",
+    "Not stated"
+   ],
+   "dur": [
+    "3 أو 6 أو 12 شهر",
+    "3, 6 or 12 months"
+   ],
+   "rolling": 0,
+   "cid": 0,
+   "desc": [
+    "صفحة الوظائف الرسمية لشنايدر إلكتريك في مصر، وتذكر تدريبات من 3 و6 و12 شهر وبرامج الخريجين.",
+    "Schneider Electric Egypt's official careers page, listing 3-, 6- and 12-month internships, apprenticeships and graduate jobs."
+   ],
+   "req": [
+    "طالب أو خريج",
+    "Student or graduate"
+   ],
+   "open": 0,
+   "dl": null,
+   "state": "follow",
+   "sv": 5,
+   "src": "schneider-internships",
+   "firstSeen": null,
+   "verifiedAt": "2026-12-10",
+   "archived": 0
+  },
+  {
+   "id": "microsoft-university",
+   "org": [
+    "Microsoft",
+    "Microsoft"
+   ],
+   "t": "prog",
+   "title": [
+    "التدريب الجامعي العالمي",
+    "Global University Internships"
+   ],
+   "u": "https://careers.microsoft.com/v2/global/en/universityinternship",
+   "loc": [
+    "عالمي – حسب المكتب",
+    "Global – by office"
+   ],
+   "paid": [
+    "غير مذكور",
+    "Not stated"
+   ],
+   "dur": [
+    "حسب البرنامج",
+    "Varies by program"
+   ],
+   "rolling": 0,
+   "cid": 0,
+   "desc": [
+    "صفحة التدريب الجامعي الرسمية في مايكروسوفت، وتشمل برامج تدريب لطلاب الجامعات في مكاتب الشركة المختلفة.",
+    "Microsoft's official university internship page, covering internships across its offices."
+   ],
+   "req": [
+    "طالب جامعي",
+    "University student"
+   ],
+   "open": 0,
+   "dl": null,
+   "state": "follow",
+   "sv": 5,
+   "src": "microsoft-university",
+   "firstSeen": null,
+   "verifiedAt": "2026-12-10",
+   "archived": 0
+  },
+  {
+   "id": "outreachy",
+   "org": [
+    "Outreachy",
+    "Outreachy"
+   ],
+   "t": "prog",
+   "title": [
+    "تدريب مدفوع في المصادر المفتوحة",
+    "Paid open-source internships"
+   ],
+   "u": "https://www.outreachy.org/",
+   "loc": [
+    "عن بعد",
+    "Remote"
+   ],
+   "paid": [
+    "مدفوع – 7,000 دولار إجمالي المنحة",
+    "Paid – $7,000 USD total stipend"
+   ],
+   "dur": [
+    "حسب الدورة",
+    "Per cohort"
+   ],
+   "rolling": 0,
+   "cid": 0,
+   "desc": [
+    "تدريب مدفوع في مشاريع مفتوحة المصدر، عن بعد، لمن يواجه نقص تمثيل أو تحيزًا في مجال التقنية.",
+    "Paid remote internships in open source for anyone facing underrepresentation, systemic bias or discrimination in tech."
+   ],
+   "req": [
+    "لا يشترط مؤهل سابق",
+    "No prior degree required"
+   ],
+   "open": 0,
+   "dl": null,
+   "state": "follow",
+   "note": [
+    "صفحة التقديم تقول إن التقديم مغلق حاليًا.",
+    "The application page says applications are currently closed."
+   ],
+   "sv": 5,
+   "src": "outreachy",
+   "firstSeen": null,
+   "verifiedAt": "2026-12-10",
+   "archived": 0
+  },
+  {
+   "id": "mlh-fellowship",
+   "org": [
+    "Major League Hacking",
+    "Major League Hacking"
+   ],
+   "t": "prog",
+   "title": [
+    "MLH Fellowship",
+    "MLH Fellowship"
+   ],
+   "u": "https://fellowship.mlh.io/",
+   "loc": [
+    "عن بعد",
+    "Remote"
+   ],
+   "paid": [
+    "مكافأة تعليمية",
+    "Educational stipend"
+   ],
+   "dur": [
+    "12 أسبوع",
+    "12 weeks"
+   ],
+   "rolling": 1,
+   "cid": 0,
+   "desc": [
+    "بديل للتدريب، عن بعد، 12 أسبوعًا، بمكافأة، للعمل على مشاريع مفتوحة المصدر مع مرشدين.",
+    "A fully remote, 12-week internship alternative with a stipend, working on open-source projects with mentors."
+   ],
+   "req": [
+    "طالب أو خريج",
+    "Student or graduate"
+   ],
+   "open": 1,
+   "dl": null,
+   "state": "open",
+   "when": [
+    "مفتوح للدفعات القادمة، بدون تاريخ إغلاق معلن",
+    "Open for upcoming start dates; no published close date"
+   ],
+   "sv": 5,
+   "src": "mlh-fellowship",
+   "firstSeen": null,
+   "verifiedAt": "2026-12-10",
+   "archived": 0
+  },
+  {
+   "id": "forage-simulations",
+   "org": [
+    "Forage",
+    "Forage"
+   ],
+   "t": "soft",
+   "title": [
+    "محاكاة عمل افتراضية مجانية",
+    "Free virtual job simulations"
+   ],
+   "u": "https://www.theforage.com/",
+   "loc": [
+    "عن بعد",
+    "Remote"
+   ],
+   "paid": [
+    "مجاني",
+    "Free"
+   ],
+   "dur": [
+    "قصيرة – حسب المحاكاة",
+    "Short – varies by simulation"
+   ],
+   "rolling": 0,
+   "cid": 0,
+   "desc": [
+    "مئات من محاكاة العمل الافتراضية المجانية من شركات عالمية، لتجربة مهام الوظيفة قبل التقديم.",
+    "Hundreds of free virtual job simulations designed by global employers."
+   ],
+   "req": [
+    "مفتوح للجميع",
+    "Open to anyone"
+   ],
+   "open": 0,
+   "dl": null,
+   "state": "sim",
+   "note": [
+    "محاكاة عمل افتراضية، مش تدريب حقيقي بتقديم.",
+    "Virtual work simulations, not a real internship with an application."
+   ],
+   "sv": 5,
+   "src": "forage-simulations",
+   "firstSeen": null,
+   "verifiedAt": "2026-12-10",
+   "archived": 0
+  },
+  {
+   "id": "gsoc",
+   "org": [
+    "Google",
+    "Google"
+   ],
+   "t": "prog",
+   "title": [
+    "Google Summer of Code",
+    "Google Summer of Code"
+   ],
+   "u": "https://summerofcode.withgoogle.com/",
+   "loc": [
+    "عن بعد",
+    "Remote"
+   ],
+   "paid": [
+    "مكافأة (حسب البرنامج)",
+    "Stipend (per program)"
+   ],
+   "dur": [
+    "12 أسبوع أو أكثر",
+    "12+ weeks"
+   ],
+   "rolling": 0,
+   "open": 0,
+   "cid": 0,
+   "desc": [
+    "برنامج عالمي أونلاين لإدخال مساهمين جدد إلى تطوير المصادر المفتوحة. دورة 2026 انتهت، والصفحة الرسمية لمتابعة الدورة القادمة.",
+    "Global online program bringing new contributors into open source. The 2026 round has closed; the official page is the place to watch for the next one."
+   ],
+   "req": [
+    "طالب أو مبتدئ في المصادر المفتوحة",
+    "Student or new open-source contributor"
+   ],
+   "dl": null,
+   "state": "upcoming",
+   "when": [
+    "المقترحات مفتوحة 15–30 مارس 2027",
+    "Proposals open 15–30 March 2027"
+   ],
+   "sv": 5,
+   "src": "gsoc",
+   "firstSeen": null,
+   "verifiedAt": "2026-12-10",
+   "archived": 0
+  }
+ ],
+ "lastCheck": {
+  "at": "2026-12-10T04:13:03.134Z",
+  "sourcesChecked": 18,
+  "sourcesReachable": 17,
+  "runId": "48470212595"
+ }
+}
