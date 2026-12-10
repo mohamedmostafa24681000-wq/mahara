@@ -1,0 +1,106 @@
+# How the opportunities catalog keeps itself current
+
+Notes for whoever touches this next. Every claim here was learned the hard way.
+
+## 1. The site refreshes the catalog, not GitHub
+
+GitHub Actions scheduled workflows **never fire in this repo**. Proven with a throwaway
+probe workflow on a ten-minute cron: zero runs across two due slots, and the repo has
+never had a single run with `event=schedule` — while the workflow file is valid, the
+workflow is `active`, `main` is the default branch, the repo is not archived, and Actions
+reports operational. Manual `workflow_dispatch` works fine, so the file is not the problem.
+
+What actually refreshes the data:
+
+- `server.js` runs `watch/watch.mjs` **in-process** when the last completed check is older
+  than `HEAL_MS` (6 hours), and 20 seconds after boot if that is already true.
+- `/api/health` → `opps` block: `lastCheck`, `checkAgeSec`, `rows`, `sourcesChecked`,
+  `sourcesReachable`, `runId` (`site-selfcheck` when the site ran it), `alarm`
+  (`ok` | `check_stale` | `catalog_empty`).
+- `alarm: check_stale` means no completed check in 26 hours. Content age never alarms.
+
+Do not describe the page as "updating on a schedule from GitHub". It updates itself.
+
+## 2. Durable state lives in the database, and the backup has a WAL trap
+
+`opps.json` in the image is only a starting point. After every sweep the server saves the
+applied catalog and the watcher state into a `kv` table (`opps_catalog`, `watch_state`),
+and on boot `restoreDurable()` writes them back to disk **only when the database copy is
+newer than the file in the image**. The database is what the private backup carries.
+
+The trap: SQLite runs in **WAL mode**. Writes land in `mehara.db-wal`; the main file's
+size and modification time do not move. `backup.js` decides whether to save by comparing
+a signature — it must watch **both** `mehara.db` and `mehara.db-wal`. When it watched only
+the main file, snapshots silently stopped covering new writes while still logging
+`[backup] saved`. The snapshot content was never the problem: `VACUUM INTO` does capture
+WAL content. Only the trigger was.
+
+If you ever simplify that signature back to the main file alone, the backup becomes
+theatre again.
+
+## 3. The hourly pull merges, never overwrites
+
+`pullOpps()` fetches `opps.json` from GitHub every hour (and 90 s after boot). If the file's
+`lastCheck` is **older** than what the site holds, it may add rows and touch nothing else:
+no overwrite, no archive, and it does **not** copy the file's `lastCheck` over the newer
+one. Copying it was a real bug — it faked staleness, dropped freshness from 12:17 to 04:13,
+and triggered a sweep nobody asked for. If the file is newer or equal, it applies normally
+with prune and saves the catalog.
+
+## 4. Editing files on GitHub through the web editor: delete, then create
+
+The per-file editor **appends**. Select-all-then-paste leaves the old content in place,
+which once produced a doubled `server.js`. The reliable route:
+
+1. Open `/<repo>/delete/main/<path>`, commit the deletion.
+2. Open `/new/main?filename=<path>`, paste the whole local file into the empty box, commit.
+3. Verify the committed bytes against the local file by sha256 (contents API, decode base64)
+   **before** deploying. Length is not enough; Arabic text makes byte size and character
+   count differ.
+
+## 5. Hashed assets, service workers and phones
+
+- `style.css` and `app.js` are served under hashed names (`ASSETV` sha1 prefix), and
+  `sw.js` caches them.
+- **Bump the cache name in `sw.js`** (`mh-vN-YYYYMMDD`) on any deploy that changes
+  `app.js` or `style.css`, or returning phones keep the old bundle.
+- The install prompt is a strip in the page flow — first child of `main`, under the header —
+  never a fixed overlay. It must not cover a card, a badge or a count. Dismissing it leaves
+  a one-line link that reopens it.
+
+## 6. Deploying
+
+Auto-deploy is **off**. Push, then Render → Manual Deploy → Deploy latest commit. "Live" on
+the dashboard is not evidence that the committed code runs: check the deploy's commit sha
+and then the live behaviour. Deploys start a fresh container, so the disk copy of
+`opps.json` resets to the image; the database restore is what keeps the site's own checks.
+
+## 7. Being a polite crawler
+
+The watcher fetches one source at a time with a 1.2 s gap, sends
+`MaharaBot/1.0 (+https://mahara-gyu1.onrender.com)`, and backs a source off until midnight
+UTC on `429` or `403`. The run line in the log names every backed-off source:
+
+```
+[opps] selfcheck log { "checked": 17, "ok": 16, "unreachable": 1, "skippedBackoff": 1,
+  "backedOff": [ "valeo-git (http 429, backed off until ...Z)" ], "changed": [...],
+  "opened": [], "closed": [], "queued": 0 }
+```
+
+## 8. Known facts worth not re-learning
+
+- `mcit.gov.eg` and `itida.gov.eg` refuse Node clients (`ECONNRESET` from both `fetch` and
+  the `https` module) while `curl` and a browser read them fine. The `mcit` source was
+  dropped for that reason; its row stays with a note that registration is announced
+  through ITIDA and NTI.
+- Valeo's Workday answers `429` regularly and is backed off daily. That is expected.
+- Rows carry `state` (`open` / `follow`) and `verifiedAt`. A row we cannot verify keeps its
+  last verified date and is never queued as a question.
+
+## 9. Proving it still works
+
+- Health: `curl -s https://mahara-gyu1.onrender.com/api/health | jq .opps`
+- A sweep: wait for `lastCheck` to move, or restart the service after the 6 h mark.
+- Durability: put a fixture source in a temp copy, let the sweep publish a row, then restart
+  against the same database with the old `opps.json` restored and confirm the row survives.
+  Never put a fixture in the public catalog.
