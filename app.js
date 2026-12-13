@@ -429,7 +429,64 @@ const foot=()=>`<footer><div class="w mh-mobile-directory"><h2>${T(['باقي أ
 const chips=(arr,cur,fn)=>`<div class="row">${arr.map(k=>`<button class="chip ${cur===k?'on':''}" type="button" onclick="${fn}('${k}')">${T(U[k])}</button>`).join('')}</div>`;
 const recCard=r=>`<div class="card"><div class="row" style="justify-content:space-between"><h3>${T(TR[r.t])}</h3><span class="badge free">${num(r.pc)}% ${T(U.match)}</span></div><div class="bar"><i style="width:${r.pc}%"></i></div>${r.why&&r.why.length?`<div class="mut"><b>${T(U.because)}</b> ${r.why.map(T).join(' • ')}</div>`:''}<div class="mut"><b>${T(U.jobs)}:</b> ${T(INFO[r.t].j)}</div><div class="mut"><b>${T(U.skills)}:</b> ${INFO[r.t].k}</div><div class="row mt"><a class="btn" href="internships.html?t=${r.t}">${T(U.int)}</a><a class="btn" href="courses.html?t=${r.t}">${T(U.crs)}</a></div></div>`;
 function R(){document.documentElement.lang=L?'en':'ar';document.documentElement.dir=L?'ltr':'rtl';document.documentElement.dataset.theme=TH;mhApplyAccent(mhAccentNow());document.title=L?'Mehara':'مِهارة';let b='';if(P==='journey')b=jrPage();
-if(P==='index'){const s=n=>`<div class="card"><div class="mh-step-head"><div class="n">${navI([null,'account','advisor','leaderboard','internships'][n])}</div><span class="mh-step-index">${num(n)}</span></div><h3>${T(U['s'+n])}</h3><div class="mut">${T(U['s'+n+'d'])}</div></div>`;const kw=['React','Python','Flutter','Docker','SQL','PLC','CNC','Linux','Git','AWS','EV','OSHA'];
+function mhStepArt(n){
+ const svg=(inner)=>`<svg viewBox="0 0 320 180" role="img" aria-hidden="true" preserveAspectRatio="xMidYMid meet">${inner}</svg>`;
+ const L='fill="none" stroke="var(--ln)" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round"';
+ const P='fill="none" stroke="var(--pri)" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round"';
+ const SF='fill="var(--sf2)"';
+ const AC='fill="var(--pri)"';
+ if(n===1) return svg(`
+  <circle cx="248" cy="46" r="26" ${AC} fill-opacity=".10"/>
+  <circle cx="66" cy="140" r="18" ${AC} fill-opacity=".08"/>
+  <rect x="62" y="30" width="196" height="120" rx="14" ${SF} ${L}/>
+  <path d="M62 52h196" ${L}/>
+  <circle cx="76" cy="41" r="3" ${AC} fill-opacity=".55"/><circle cx="88" cy="41" r="3" ${AC} fill-opacity=".35"/><circle cx="100" cy="41" r="3" ${AC} fill-opacity=".2"/>
+  <circle cx="104" cy="86" r="17" ${AC} fill-opacity=".16"/>
+  <circle cx="104" cy="81" r="6" ${P}/>
+  <path d="M92 97c2.6-6 7-8.6 12-8.6S113.4 91 116 97" ${P}/>
+  <rect x="134" y="70" width="96" height="13" rx="6.5" ${AC} fill-opacity=".22"/>
+  <rect x="134" y="92" width="72" height="13" rx="6.5" ${SF} ${L}/>
+  <rect x="134" y="116" width="58" height="20" rx="10" ${AC} fill-opacity=".9"/>
+  <circle cx="238" cy="126" r="17" ${AC} fill-opacity=".9"/>
+  <path d="M230.5 126.5l5 5 10-10.5" fill="none" stroke="var(--bg)" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>`);
+ if(n===2) return svg(`
+  <rect x="54" y="24" width="212" height="132" rx="14" ${SF} ${L}/>
+  <rect x="74" y="44" width="128" height="12" rx="6" ${AC} fill-opacity=".24"/>
+  <rect x="74" y="66" width="172" height="22" rx="11" ${SF} ${L}/>
+  <rect x="74" y="96" width="172" height="22" rx="11" ${AC} fill-opacity=".16"/>
+  <rect x="74" y="96" width="172" height="22" rx="11" ${P}/>
+  <circle cx="88" cy="107" r="7" ${AC}/>
+  <path d="M84.6 107.2l2.6 2.6 5.2-5.6" fill="none" stroke="var(--bg)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+  <rect x="100" y="103" width="86" height="8" rx="4" ${AC} fill-opacity=".45"/>
+  <rect x="74" y="126" width="172" height="22" rx="11" ${SF} ${L}/>
+  <circle cx="88" cy="137" r="7" ${L}/>
+  <circle cx="242" cy="52" r="16" ${AC} fill-opacity=".12"/>
+  <path d="M242 44v16M234 52h16" ${P} stroke-width="1.5"/>`);
+ if(n===3) return svg(`
+  <rect x="46" y="56" width="76" height="88" rx="12" ${SF} ${L} transform="rotate(-6 84 100)"/>
+  <rect x="120" y="42" width="84" height="102" rx="12" ${SF} ${L}/>
+  <rect x="196" y="30" width="88" height="116" rx="12" ${AC} fill-opacity=".12"/>
+  <rect x="196" y="30" width="88" height="116" rx="12" ${P}/>
+  <path d="M240 46l5.4 11 12 1.7-8.7 8.5 2 12-10.7-5.7-10.7 5.7 2-12-8.7-8.5 12-1.7z" ${AC} fill-opacity=".95"/>
+  <rect x="210" y="92" width="60" height="8" rx="4" ${AC} fill-opacity=".45"/>
+  <rect x="210" y="108" width="44" height="8" rx="4" ${AC} fill-opacity=".28"/>
+  <rect x="210" y="124" width="52" height="8" rx="4" ${AC} fill-opacity=".2"/>
+  <rect x="134" y="60" width="56" height="8" rx="4" ${AC} fill-opacity=".22"/>
+  <rect x="134" y="76" width="40" height="8" rx="4" ${AC} fill-opacity=".16"/>
+  <rect x="60" y="74" width="48" height="8" rx="4" ${AC} fill-opacity=".18"/>
+  <rect x="60" y="90" width="34" height="8" rx="4" ${AC} fill-opacity=".12"/>`);
+ return svg(`
+  <path d="M34 142c40 0 52-52 92-52s52 40 92 40 44-40 68-64" fill="none" stroke="var(--pri)" stroke-width="2.4" stroke-linecap="round" stroke-dasharray="1 9" opacity=".75"/>
+  <circle cx="34" cy="142" r="9" ${AC} fill-opacity=".9"/>
+  <circle cx="126" cy="90" r="9" ${AC} fill-opacity=".55"/>
+  <circle cx="218" cy="130" r="9" ${AC} fill-opacity=".35"/>
+  <path d="M278 24v46" ${P} stroke-width="2.2"/>
+  <path d="M278 26h32l-7.5 9.5 7.5 9.5h-32z" ${AC} fill-opacity=".9"/>
+  <rect x="24" y="150" width="60" height="8" rx="4" ${AC} fill-opacity=".16"/>
+  <rect x="96" y="150" width="44" height="8" rx="4" ${AC} fill-opacity=".12"/>
+  <rect x="152" y="150" width="46" height="8" rx="4" ${AC} fill-opacity=".09"/>`);
+}
+if(P==='index'){const s=n=>`<div class="card mh-step-card"><div class="mh-step-art">${mhStepArt(n)}</div><div class="mh-step-head"><div class="n">${navI([null,'account','advisor','leaderboard','internships'][n])}</div><span class="mh-step-index">${num(n)}</span></div><h3>${T(U['s'+n])}</h3><div class="mut">${T(U['s'+n+'d'])}</div></div>`;const kw=['React','Python','Flutter','Docker','SQL','PLC','CNC','Linux','Git','AWS','EV','OSHA'];
  const stat=(n,l)=>`<div class="card stat"><b class="big" data-c="${n}">${num(n)}</b><div class="mut">${T(l)}</div></div>`;
  b=`<section class="hero2"><div class="mh-hero-bg" aria-hidden="true"><img src="cover-hero.webp" alt="" width="1600" height="640" fetchpriority="high" decoding="async"></div><div class="w"><span class="tag">${T(U.tag)}</span><h1 class="h2t">${T(U.h1a)}<em>${T(U.h1b)}</em></h1><p class="lead2">${T(U.hlead)}</p><div class="cta2"><a class="btn pri" href="${ME?'advisor.html':'auth.html?mode=reg'}">${T(U.go1)}</a><a class="btn ghost" href="courses.html">${T(U.crs)}</a></div><div class="statbar"><div><b data-c="${CAT.courses.length}">${num(CAT.courses.length)}</b><span>${T(U.crs)}</span></div><div><b data-c="${Object.keys(TR).length}">${num(Object.keys(TR).length)}</b><span>${T(U.st_t)}</span></div><div><b data-c="${CAT.courses.filter(c=>c.t==='soft').length}">${num(CAT.courses.filter(c=>c.t==='soft').length)}</b><span>${T(TR.soft)}</span></div></div></div></section><section><div class="w mh-problem"><div class="mh-problem-head"><h2>${T(U.prob)}</h2><p class="mut">${T(U.src)}</p><div class="mh-problem-note"><span class="mh-problem-note-icon">${navI('palette')}</span><div><b>${T(['إزاي مِهارة بتحل ده','How Mahara answers it'])}</b><p class="mut">${T(['مسار واضح، فرص محدّثة، والمهارات اللي الشركات بتطلبها — في مكان واحد.','A clear path, live openings and the skills employers ask for, in one place.'])}</p></div></div></div><div class="mh-problem-cards"><div class="card"><span class="mh-problem-icon">${navI('community')}</span><h3>${T(U.p1)}</h3><div class="mut">${T(U.p1d)}</div></div><div class="card"><span class="mh-problem-icon">${navI('journey')}</span><h3>${T(U.p2)}</h3><div class="mut">${T(U.p2d)}</div></div></div></div></section><section><div class="w"><h2 style="margin-bottom:20px">${T(U.how)}</h2><div class="g">${[1,2,3,4].map(s).join('')}</div></div></section><section><div class="w"><h2 style="margin-bottom:20px">${T(U.track)}</h2><div class="g">${Object.keys(TR).map((k,j)=>`<a class="card tk" href="internships.html?t=${k}"><div class="ban">${mhIllustration(k,'journey')}</div><h3>${T(TR[k])}</h3><div class="mut">${T((INFO[k]||{}).j||'')}</div></a>`).join('')}</div></div></section><section><div class="w"><div class="card cta"><h2>${T(U.cta_h)}</h2><p class="mut">${T(U.cta_p)}</p><a class="btn pri" href="${ME?'advisor.html':'auth.html?mode=reg'}">${T(U.go1)}</a></div></div></section>`}
 if(P==='auth'){const reg=fm.mode==='reg'||new URLSearchParams(location.search).get('mode')==='reg'&&!fm.touched;if(reg)fm.mode='reg';
@@ -898,7 +955,7 @@ function ill(k){
  else if(k==='biz')s=`<rect x="142" y="38" width="76" height="112" rx="6" ${G} ${D}/><rect x="218" y="78" width="54" height="72" rx="6" ${G}/><path d="M158 58h14M190 58h14M158 80h14M190 80h14M158 102h14M190 102h14M232 98h14M232 118h14" ${G}/><path d="M168 150v-18h24v18" ${G}/><rect x="296" y="108" width="62" height="42" rx="8" ${G} ${D}/><path d="M314 108v-8a6 6 0 0 1 6-6h12a6 6 0 0 1 6 6v8M296 126h62" ${G}/><path d="M86 150H372" ${G}/>`;
  else s=`<path d="${gearPath(168,92,56,44,10)}" ${G} ${D}/><circle cx="168" cy="92" r="17" ${G}/><path d="${gearPath(250,126,34,26,8)}" ${G}/><circle cx="250" cy="126" r="9" ${F}/><path d="M296 60h40l12 12h24M296 90h26l12 12M300 124h60" ${G} opacity=".75"/><circle cx="360" cy="72" r="4" ${F}/><circle cx="334" cy="102" r="4" ${F}/><circle cx="360" cy="124" r="4" ${F}/>`;
  let dots='';for(let i=0;i<9;i++)for(let j=0;j<4;j++)dots+=`<circle cx="${20+i*44}" cy="${24+j*44}" r="1.2" style="fill:var(--a2)" opacity=".25"/>`;
- return `<svg class="ill" viewBox="0 0 400 180" preserveAspectRatio="xMidYMid slice" role="img" aria-hidden="true"><rect width="400" height="180" fill="url(#gb)"/><rect width="400" height="180" fill="url(#gl)"/>${dots}${s}</svg>`}
+ return `<svg class="ill" viewBox="0 0 400 180" preserveAspectRatio="xMidYMid meet" role="img" aria-hidden="true"><rect width="400" height="180" fill="url(#gb)"/><rect width="400" height="180" fill="url(#gl)"/>${dots}${s}</svg>`}
 function heroArt(){
  const steps=[0,1,2,3,4].map(i=>`<rect x="${70+i*62}" y="${330-i*46}" width="56" height="${60+i*46}" rx="6" fill="url(#gg)" fill-opacity="${.16+i*.13}" stroke="url(#gg)" stroke-width="1.6"/>`).join('');
  return `<svg class="hart" viewBox="0 0 480 440" role="img" aria-hidden="true"><circle cx="300" cy="150" r="150" fill="url(#gl)"/><circle cx="300" cy="150" r="118" fill="none" stroke="url(#gg)" stroke-width="1" opacity=".5"/><circle cx="300" cy="150" r="86" fill="none" stroke="url(#gg)" stroke-width="1" stroke-dasharray="3 7" opacity=".6"/>${steps}<path d="M98 316l62-46 62-46 62-46 62-46" fill="none" stroke="url(#gg)" stroke-width="2" stroke-dasharray="2 8" stroke-linecap="round"/><path d="M366 124V70l36 14-36 14" fill="url(#gg)" stroke="url(#gg)" stroke-width="2" stroke-linejoin="round"/><path d="M366 124v34" stroke="url(#gg)" stroke-width="3" stroke-linecap="round"/><path d="M240 42l7 16 17 2-13 11 4 17-15-9-15 9 4-17-13-11 17-2z" fill="url(#gg)" opacity=".9"/><g class="fl2"><rect x="396" y="214" width="70" height="70" rx="16" style="fill:var(--sf)" stroke="url(#gg)" stroke-width="1.6"/><path d="${gearPath(431,249,20,15,8)}" fill="none" stroke="url(#gg)" stroke-width="2"/><circle cx="431" cy="249" r="6" fill="url(#gg)"/></g></svg>`}
@@ -911,7 +968,10 @@ function tickWord(){const tw=document.getElementById('tw');if(!tw)return;const w
 // It never covers a card, a badge or a count, and dismissing it leaves a one-line link that reopens it.
 let DIP=null,PWAOBS=null;
 function pwaAnchor(){
- // a stable place: the top of the page's main content, just under the header
+ // the hero carries it as a floating pill in its own top padding, so nothing shifts;
+ // every other page gets a slim bar at the top of its content
+ const hero=document.querySelector('#app main .hero2');
+ if(hero)return{host:hero,first:true};
  const m=document.querySelector('#app main')||document.querySelector('#app header');
  if(m)return{host:m,first:true};
  const a=document.getElementById('app');
@@ -923,6 +983,7 @@ function pwaStrip(){
  if(!d){d=document.createElement('div');d.id='pwab';d.className='pwastrip';
   d.innerHTML=`<span class="pwt">${esc(T(U.pwa_txt))}</span><button class="pri pwb" onclick="pwaInstall()">${esc(T(U.pwa_install))}</button><button class="ic pwx" onclick="pwaHide()" aria-label="×">✕</button>`}
  if(d.parentElement!==at.host||d.previousElementSibling!==null)at.host.insertBefore(d,at.host.firstChild);
+ if(at.host.classList&&at.host.classList.contains('hero2'))at.host.classList.add('has-pwa');
  return true;
 }
 function pwaLink(){
@@ -936,20 +997,22 @@ function pwaLink(){
 }
 function pwaSync(){
  if(!DIP)return;
+ if(pwaInstalled())return;
  let hidden=false;try{hidden=!!localStorage.getItem('mh_pwa_x')}catch(e){}
- let ok;
- if(hidden){const s=document.getElementById('pwab');if(s)s.remove();ok=pwaLink()}
- else{const l=document.getElementById('pwal');if(l)l.remove();ok=pwaStrip()}
+ const old=document.getElementById('pwal');if(old)old.remove();
+ if(hidden){const s=document.getElementById('pwab');if(s)s.remove();return}
+ const ok=pwaStrip();
  // the page renders after the prompt event, so keep trying until the title exists
  if(!ok&&PWATRIES<40){PWATRIES++;setTimeout(pwaSync,500)}
 }
+function pwaInstalled(){try{if(window.matchMedia('(display-mode: standalone)').matches)return true;if(navigator.standalone)return true}catch(e){}return false}
 function pwaWatch(){if(PWAOBS)return;const app=document.getElementById('app');if(!app)return;
  PWAOBS=new MutationObserver(()=>{if(!DIP)return;setTimeout(()=>{const hidden=!!localStorage.getItem('mh_pwa_x');
-  if(hidden?(!document.getElementById('pwal')||document.getElementById('pwab')):(!document.getElementById('pwab'))){PWATRIES=0;pwaSync()}},0)});
+  if(hidden?!!document.getElementById('pwab'):!document.getElementById('pwab')){PWATRIES=0;pwaSync()}},0)});
  PWAOBS.observe(app,{childList:true,subtree:false})}
 async function pwaInstall(){try{localStorage.setItem('mh_pwa_x','1')}catch(e){};const s=document.getElementById('pwab');if(!DIP){if(s)s.remove();return}
  try{DIP.prompt();await DIP.userChoice}catch(e){}DIP=null;if(s)s.remove();const l=document.getElementById('pwal');if(l)l.remove()}
-function pwaHide(){try{localStorage.setItem('mh_pwa_x','1')}catch(e){};const s=document.getElementById('pwab');if(s)s.remove();pwaLink()}
-window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();DIP=e;pwaSync();pwaWatch()});
+function pwaHide(){try{localStorage.setItem('mh_pwa_x','1')}catch(e){};const s=document.getElementById('pwab');if(s)s.remove();const l=document.getElementById('pwal');if(l)l.remove();document.querySelectorAll('.hero2.has-pwa').forEach(h=>h.classList.remove('has-pwa'))}
+window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();if(pwaInstalled())return;DIP=e;pwaSync();pwaWatch()});
 window.addEventListener('appinstalled',()=>{try{localStorage.setItem('mh_pwa_x','1')}catch(e){};const s=document.getElementById('pwab');if(s)s.remove();const l=document.getElementById('pwal');if(l)l.remove();DIP=null});
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
