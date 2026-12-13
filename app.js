@@ -282,6 +282,21 @@ function toast(t){const e=document.createElement('div');e.className='toast';e.te
 @media(max-width:725px){.mh-voice{inset-inline:10px;width:auto;max-height:calc(100dvh - var(--mh-bottom-bar) - 90px)}}
 @media(min-width:726px) and (max-width:850px){.mh-nav .mh-nav-primary a[href="community.html"]{display:none}}
 @media(max-width:355px){.mh-nav .mh-nav-tools .ic,.mh-nav .mh-nav-tools .mh-nav-account{width:38px;min-width:38px}}
+#as #as-launcher{display:grid;place-items:center}
+#as #as-launcher svg{width:25px;height:25px}
+#as #pn .ph .row{flex:none}
+#as #pn .ph .ic{width:38px;height:38px}
+#as #pn .ph .ic[aria-pressed=true]{color:var(--mut)}
+#as #pn .pi{align-items:center;gap:6px}
+#as #pn .pi textarea{min-width:0;flex:1;min-height:50px;max-height:120px;resize:vertical;line-height:1.4}
+#as #pn .pi button{width:44px;min-width:44px;min-height:44px}
+#as #pn .pi .pri svg{transform:scaleX(-1)}
+[dir=ltr] #as #pn .pi .pri svg{transform:none}
+#as #pn .as-chat-meta{padding-inline:10px}
+#as #pn .as-chat-meta [hidden]{display:none}
+#as-voice-status{margin:4px 0 8px;padding:7px 9px;border:1px solid var(--ln);border-radius:9px;color:var(--mut);font-size:.8rem;line-height:1.4}
+#as-voice-status[data-mode=listening],#as-voice-status[data-mode=speaking]{color:var(--pri);border-color:var(--pri);background:color-mix(in srgb,var(--pri) 10%,var(--sf));}
+#as #pn .as-go{margin-bottom:8px;padding:4px 9px;font-size:.79rem}
 `;document.head.append(style);
 })();
 const NAV_LAYOUT='studio'; // desktop: studio | dock | atlas
@@ -305,7 +320,7 @@ const NAV_ICONS={
  sun:'M12 16a4 4 0 1 0 0-8 4 4 0 0 0 0 8Zm0-14v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5',
  moon:'M20.5 15.2A8.5 8.5 0 0 1 8.8 3.5a9 9 0 1 0 11.7 11.7Z',
  menu:'M4 6h16M4 12h16M4 18h16', grid:'M4 4h6v6H4zm10 0h6v6h-6zM4 14h6v6H4zm10 0h6v6h-6z',
- dots:'M5 12h.01m7 0h.01m7 0h.01', close:'m6 6 12 12M18 6 6 18', mic:'M9 6a3 3 0 0 1 6 0v6a3 3 0 0 1-6 0V6Zm-3 5v1a6 6 0 0 0 12 0v-1m-6 7v3m-3 0h6', wave:'M3 8v8m4-12v16m5-18v20m5-16v12m4-9v6'};
+ dots:'M5 12h.01m7 0h.01m7 0h.01', close:'m6 6 12 12M18 6 6 18', chat:'M4 5h16v12h-9l-5 4v-4H4V5Zm4 5h8m-8 3h5',send:'m3 3 18 9-18 9 4-9-4-9Zm4 9h14',speaker:'M4 9h4l5-4v14l-5-4H4V9Zm12 0a4 4 0 0 1 0 6m2-8a7 7 0 0 1 0 10',muted:'M4 9h4l5-4v14l-5-4H4V9Zm12 0 5 6m0-6-5 6', mic:'M9 6a3 3 0 0 1 6 0v6a3 3 0 0 1-6 0V6Zm-3 5v1a6 6 0 0 0 12 0v-1m-6 7v3m-3 0h6', wave:'M3 8v8m4-12v16m5-18v20m5-16v12m4-9v6'};
 const navI=(id)=>`<svg class="mh-nav-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${id==='dots'?3:1.7}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="${NAV_ICONS[id]}"/></svg>`;
 const navTab=(id,cl='')=>{
  const label=T(U[nav.find(n=>n[0]===id)[1]]),count=id==='community'&&ME&&ME.unread>0?num(ME.unread):'';
@@ -713,7 +728,7 @@ function mhVoiceRun(){
  const m=MH_VOICE;mhVoiceStop(true);m.said='';m.logout=false;
  const Rec=window.SpeechRecognition||window.webkitSpeechRecognition;
  if(!Rec){m.state='error';m.status=voiceMessage('المتصفح ده مش بيدعم الأوامر الصوتية. جرّب Chrome على أندرويد أو استخدم الأزرار العادية.','Voice commands are not supported here. Try Chrome on Android, or use the normal buttons.');mhVoicePaint();return;}
- if(AR){AR.onresult=null;try{AR.abort()}catch{}}if(SY)SY.cancel();
+ asStopMic();asStopSpeech();
  try{
   const r=new Rec();m.rec=r;r.lang='ar-EG';r.continuous=false;r.interimResults=false;r.maxAlternatives=1;
   m.state='starting';m.status=voiceMessage('في انتظار إذن المايك…','Waiting for microphone permission…');mhVoicePaint();
@@ -745,21 +760,61 @@ window.addEventListener('pagehide',()=>mhVoiceStop(true));
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&MH_VOICE.rec)mhVoiceClose();});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&document.getElementById('mh-voice')?.hidden===false){e.preventDefault();mhVoiceClose(true);}});
 
-// assistant
-const SR=typeof window!=='undefined'&&(window.SpeechRecognition||window.webkitSpeechRecognition),SY=typeof speechSynthesis!=='undefined'?speechSynthesis:null,PG=['index','advisor','internships','companies','courses','community','exam','interview','tutor','account','legal'];
-let AM=[],AO=false,AB=false,AV=S('mh_av')??1,AR=null;
+// Existing AI assistant: voice is optional, and recognized words stay in the draft until sent.
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition,SY=window.speechSynthesis,PG=['index','advisor','internships','companies','courses','community','exam','interview','tutor','account','legal'];
+let AM=[],AO=false,AB=false,AV=S('mh_av')??1,AR=null,ASV=0,ASU=null,ASG='',ASM=null,ASD='',AST=0,ASMicTimer=0,ASVoicePending=null;
 try{AM=JSON.parse(sessionStorage.getItem('mh_am'))||[];AO=sessionStorage.getItem('mh_ao')==='1'}catch(e){}
 const asSave=()=>{try{sessionStorage.setItem('mh_am',JSON.stringify(AM.slice(-30)));sessionStorage.setItem('mh_ao',AO?'1':'0')}catch(e){}};
-function asst(){let w=document.getElementById('as');if(!w){w=document.createElement('div');w.id='as';document.body.appendChild(w);w.innerHTML=`<button class="fab" onclick="asToggle()" aria-label="assistant">🎙</button><div class="card pn" id="pn"><div class="ph"><span id="pt"></span><span class="row"><button class="ic" id="sp" onclick="AV=1-AV;S('mh_av',AV);if(!AV&&SY)SY.cancel();asst()"></button><button class="ic" onclick="asToggle()">✕</button></span></div><div class="pm" id="pm"></div><div class="pi"><input id="pi" onkeydown="if(event.key==='Enter')asSend()"><button class="mic ic" id="mc" onclick="asMic()">🎤</button><button class="pri ic" onclick="asSend()">➤</button></div></div>`}
- const g=id=>document.getElementById(id);g('pn').classList.toggle('open',AO);g('pt').textContent=T(U.as_t);g('pi').placeholder=T(U.as_ph);g('sp').textContent=AV?'🔊':'🔇';g('mc').style.display=SR?'':'none';
- g('pm').innerHTML=(AM.length?'':`<div class="mut">${T(U.as_hi)}</div>`)+AM.map(m=>`<div class="msg ${m.role==='assistant'?'ai':'me'}"><div dir="auto">${md(m.content)}</div></div>`).join('')+(AB?`<div class="msg ai"><div class="dots2"><i></i><i></i><i></i></div></div>`:'');g('pm').scrollTop=g('pm').scrollHeight}
-function asToggle(){AO=!AO;asSave();asst();if(AO){const i=document.getElementById('pi');if(i&&i.focus)i.focus()}}
-function speak(t){if(!SY||!AV)return;SY.cancel();const u=new SpeechSynthesisUtterance(t.replace(/[*_#`]/g,''));u.lang=L?'en-US':'ar-EG';const v=SY.getVoices().find(v=>v.lang.startsWith(L?'en':'ar'));if(v)u.voice=v;SY.speak(u)}
-async function asSend(t){const el=document.getElementById('pi');t=(t||el.value||'').trim();if(!t||AB)return;el.value='';AM.push({role:'user',content:t});AB=true;if(SY)SY.cancel();asst();
- try{const j=await api('assistant','POST',{messages:AM.slice(-12),page:P,lang:L?'en':'ar'}),m=/\[\[GO:([a-z]+)\]\]/.exec(j.text),txt=j.text.replace(/\[\[GO:[a-z]+\]\]/g,'').trim();AM.push({role:'assistant',content:txt});AB=false;asSave();asst();speak(txt);
-  if(m&&PG.includes(m[1])&&m[1]!==P)setTimeout(()=>{asSave();location.href=m[1]+'.html'},AV?1800:600)}
+function asStatus(ar,en,mode='info'){ASM=[ar,en];ASD=mode;const e=document.getElementById('as-voice-status');if(e){e.hidden=false;e.textContent=T(ASM);e.dataset.mode=mode;}}
+function asVoicePaint(){const g=id=>document.getElementById(id),mc=g('mc'),sp=g('sp'),st=g('as-voice-status');if(!mc||!sp||!st)return;
+ mc.classList.toggle('on',!!AR);mc.setAttribute('aria-pressed',String(!!AR));mc.setAttribute('aria-label',T(AR?['وقف التسجيل','Stop listening']:['اتكلم بدل الكتابة','Speak instead of typing']));mc.disabled=AB;
+ sp.setAttribute('aria-label',T(AV?['اكتم الرد الصوتي','Mute spoken replies']:['شغّل الرد الصوتي','Enable spoken replies']));sp.setAttribute('aria-pressed',String(!AV));sp.title=sp.getAttribute('aria-label');sp.innerHTML=navI(AV?'speaker':'muted');
+ st.hidden=!ASM;if(ASM){st.textContent=T(ASM);st.dataset.mode=ASD;}
+}
+function asst(){let w=document.getElementById('as');if(!w){w=document.createElement('div');w.id='as';document.body.appendChild(w);w.innerHTML=`<button class="fab" id="as-launcher" onclick="asToggle()" aria-controls="pn">${navI('chat')}</button><div class="card pn" id="pn" role="region" aria-labelledby="pt"><div class="ph"><span id="pt"></span><span class="row"><button class="ic" id="sp" type="button" onclick="asToggleMute()"></button><button class="ic" id="as-close" type="button" onclick="asToggle()">${navI('close')}</button></span></div><div class="pm" id="pm" aria-live="polite"></div><div class="as-chat-meta"><p id="as-voice-status" role="status" hidden></p><a class="btn as-go" id="as-go" hidden></a></div><form class="pi" onsubmit="event.preventDefault();asSend()"><textarea id="pi" rows="2" maxlength="2000" dir="auto" oninput="asDraftEdit()" onkeydown="if(event.key==='Enter'&&!event.shiftKey&&!event.isComposing){event.preventDefault();asSend()}"></textarea><button class="mic ic" id="mc" type="button" onclick="asMic()">${navI('mic')}</button><button class="pri ic" id="as-send" type="submit">${navI('send')}</button></form></div>`;}
+ const g=id=>document.getElementById(id);g('pn').classList.toggle('open',AO);g('pt').textContent=T(U.as_t);g('pi').placeholder=T(U.as_ph);g('pi').setAttribute('aria-label',T(['سؤالك للمساعد','Your question for the assistant']));g('as-launcher').setAttribute('aria-label',T(['افتح المساعد الذكي','Open smart assistant']));g('as-launcher').setAttribute('aria-expanded',String(AO));g('as-close').setAttribute('aria-label',T(['اقفل المساعد','Close assistant']));g('as-send').setAttribute('aria-label',T(['ابعت السؤال','Send question']));g('as-send').disabled=AB;
+ const go=g('as-go');go.hidden=!ASG;if(ASG){go.href=ASG+'.html';go.textContent=T(['افتح الصفحة المقترحة','Open the suggested page']);}
+ g('pm').innerHTML=(AM.length?'':`<div class="mut">${T(['اكتب سؤالك أو دوس على المايك. راجع الكلام قبل ما تبعته.','Type a question or tap the mic. Review what it heard before sending.'])}</div>`)+AM.map(m=>`<div class="msg ${m.role==='assistant'?'ai':'me'}"><div dir="auto">${md(m.content)}</div></div>`).join('')+(AB?`<div class="msg ai"><div class="dots2"><i></i><i></i><i></i></div></div>`:'');g('pm').scrollTop=g('pm').scrollHeight;asVoicePaint();}
+function asStopSpeech(){clearTimeout(AST);AST=0;ASVoicePending=null;if(ASU){ASU.onstart=ASU.onend=ASU.onerror=null;ASU=null;}if(SY)SY.cancel();if(ASD==='speaking'||ASD==='preparing'){ASM=null;ASD='';asVoicePaint();}}
+function asStopMic(){clearTimeout(ASMicTimer);ASMicTimer=0;const r=AR;AR=null;if(r){r.onstart=r.onend=r.onerror=r.onresult=null;try{r.abort()}catch{}}asVoicePaint();}
+function asToggle(){AO=!AO;if(!AO){asStopMic();asStopSpeech();if(ASD==='listening'||ASD==='starting'){ASM=null;ASD='';}}asSave();asst();if(AO){mhVoiceClose();document.getElementById('pi')?.focus()}else document.getElementById('as-launcher')?.focus();}
+function asToggleMute(){AV=AV?0:1;S('mh_av',AV);if(!AV){asStopSpeech();asStatus('الرد الصوتي مكتوم. النص لسه ظاهر.','Spoken replies muted. Text is still visible.');}else asStatus('الرد الصوتي شغّال لو فيه صوت مناسب على الجهاز.','Spoken replies are on when a matching device voice is available.');asVoicePaint();}
+function asDraftEdit(){if(ASU||ASVoicePending)asStopSpeech();}
+function asVoiceSelect(lang){const voices=SY?.getVoices()||[];return voices.find(v=>v.lang.toLowerCase()===lang.toLowerCase())||voices.find(v=>v.lang.toLowerCase().startsWith(lang.slice(0,2)+'-')||v.lang.toLowerCase()===lang.slice(0,2));}
+function asSpeak(text,lang){
+ if(!AV||!AO||document.hidden||!text)return;
+ if(!SY||!window.SpeechSynthesisUtterance){asStatus('المتصفح مش بيدعم قراءة الرد. الرد مكتوب تحت.','This browser cannot read out replies. The answer is shown as text.');return;}
+ asStopSpeech();
+ const words=text.replace(/\[([^\]]+)\]\([^)]+\)/g,'$1').replace(/https?:\/\/\S+/g,'').replace(/[*_#`]/g,'').trim();if(!words)return;
+ const start=()=>{
+  const voice=asVoiceSelect(lang);if(!voice)return false;
+  clearTimeout(AST);AST=0;ASVoicePending=null;
+  const u=new SpeechSynthesisUtterance(words);u.voice=voice;u.lang=voice.lang;ASU=u;
+  u.onstart=()=>{if(ASU===u)asStatus('بقرأ الرد دلوقتي…','Reading the reply aloud…','speaking');};
+  u.onend=()=>{if(ASU===u){ASU=null;asStatus('الرد مكتوب فوق وتقدر ترجع له.','The reply is still available above.');}};
+  u.onerror=()=>{if(ASU===u){ASU=null;asStatus('قراءة الرد ما اشتغلتش. تقدر تقراه فوق.','Could not read the reply aloud. You can still read it above.');}};
+  asStatus('بجهّز الرد الصوتي…','Preparing spoken reply…','preparing');try{SY.speak(u);}catch{u.onerror?.();}return true;
+ };
+ if(start())return;
+ const noVoice=()=>asStatus(lang.startsWith('ar')?'مفيش صوت عربي متاح على الجهاز. الرد مكتوب فوق.':'مفيش صوت إنجليزي متاح على الجهاز. الرد مكتوب فوق.',lang.startsWith('ar')?'There is no Arabic voice available on this device. The reply is shown above.':'There is no English voice available on this device. The reply is shown above.');
+ if(SY.getVoices().length){noVoice();return;}
+ ASVoicePending=()=>{if(AV&&AO&&!document.hidden)start();};AST=setTimeout(()=>{ASVoicePending=null;AST=0;noVoice();},1300);
+}
+SY?.addEventListener('voiceschanged',()=>ASVoicePending?.());
+async function asSend(){const el=document.getElementById('pi');const t=el.value.trim();if(!t||AB)return;const voiceLang=L?'en-US':'ar-EG';const seq=++ASV;asStopSpeech();asStopMic();ASM=null;ASD='';ASG='';el.value='';AM.push({role:'user',content:t});AB=true;asst();
+ try{const j=await api('assistant','POST',{messages:AM.slice(-12),page:P,lang:L?'en':'ar'}),m=/\[\[GO:([a-z]+)\]\]/.exec(j.text),txt=j.text.replace(/\[\[GO:[a-z]+\]\]/g,'').trim();AM.push({role:'assistant',content:txt});AB=false;ASG=m&&PG.includes(m[1])&&m[1]!==P?m[1]:'';asSave();asst();if(seq===ASV)asSpeak(txt,voiceLang);}
  catch(e){AM.push({role:'assistant',content:T(U['e_'+e.message])||T(U.e_server)});AB=false;asSave();asst()}}
-function asMic(){mhVoiceClose();if(!SR)return;if(AR){AR.stop();return}const b=document.getElementById('mc');AR=new SR();AR.lang=L?'en-US':'ar-EG';AR.interimResults=false;AR.onstart=()=>b.classList.add('on');AR.onend=()=>{b.classList.remove('on');AR=null};AR.onerror=()=>toast(T(U.mic_err));AR.onresult=e=>asSend(e.results[0][0].transcript);if(SY)SY.cancel();AR.start()}
+function asMic(){mhVoiceClose();if(AB)return;if(AR){try{AR.stop()}catch{asStopMic();}return;}if(!SR){asStatus('المتصفح ده مش بيدعم تسجيل السؤال. تقدر تكتبه عادي.','This browser does not support speech input. You can still type.');return;}
+ asStopSpeech();if(SY)SY.getVoices();
+ try{const r=new SR();AR=r;r.lang=L?'en-US':'ar-EG';r.interimResults=false;r.continuous=false;r.maxAlternatives=1;
+  r.onstart=()=>{if(AR===r)asStatus('بسمعك… الصوت ممكن يتعالج على الإنترنت من المتصفح.','Listening… Your browser may process audio online.','listening');};
+  r.onend=()=>{if(AR===r){asStopMic();if(ASD==='listening'||ASD==='starting')asStatus('مسمعتش سؤال واضح. جرّب تاني أو اكتب سؤالك.','I didn’t catch a question. Try again or type it.');}};
+  r.onerror=e=>{if(AR!==r)return;asStopMic();if(/not-allowed|service-not-allowed/.test(e.error))asStatus('اسمح للمايك من إعدادات الموقع، أو اكتب سؤالك.','Allow the microphone in site settings, or type your question.');else asStatus('تسجيل الصوت ما اشتغلش. جرّب تاني أو اكتب سؤالك.','Speech input failed. Try again or type your question.');};
+  r.onresult=e=>{if(AR!==r)return;const t=e.results?.[e.resultIndex||0]?.[0]?.transcript?.trim();if(!t)return;const el=document.getElementById('pi');el.value=(el.value.trim()?el.value.trim()+' '+t:t).slice(0,2000);asStopMic();asStatus('راجع الكلام وعدّله لو حابب، وبعدين دوس إرسال.','Review or edit the transcript, then tap Send.');el.focus();el.setSelectionRange(el.value.length,el.value.length);};
+  asStatus('في انتظار إذن المايك…','Waiting for microphone permission…','starting');asVoicePaint();r.start();ASMicTimer=setTimeout(()=>{if(AR===r){asStopMic();asStatus('وقت الاستماع خلص. جرّب تاني أو اكتب سؤالك.','Listening timed out. Try again or type your question.');}},22000);
+ }catch{asStopMic();asStatus('المايك ماشتغلش. جرّب تاني أو اكتب سؤالك.','The microphone did not start. Try again or type your question.');}}
+window.addEventListener('pagehide',()=>{++ASV;asStopMic();asStopSpeech()});
+document.addEventListener('visibilitychange',()=>{if(document.hidden){++ASV;asStopMic();asStopSpeech();if(ASD==='listening'||ASD==='starting'){ASM=null;ASD='';asVoicePaint();}}});
 
 let IO,twI,tI=0;
 function fx(){IO&&IO.disconnect();IO=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');const c=e.target.querySelector('[data-c]');if(c)cnt(c);IO.unobserve(e.target)}}),{threshold:.12});
