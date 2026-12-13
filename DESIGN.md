@@ -60,14 +60,14 @@ Faces: body = IBM Plex Sans Arabic 400/600. Display = Amiri 400 for Arabic, Play
 | hover / press | 150–200ms | ease |
 | entrance (`.rv`) | 450ms, 50ms stagger, max 4 steps | cubic-bezier(.2,.8,.2,1) |
 | panel / palette open | 250ms | ease-out |
-| ambient (hero drift, glow) | 9–22s | ease-in-out alternate |
+| ambient (hero glow) | 9–22s | ease-in-out alternate |
 
 Everything above collapses under `prefers-reduced-motion: reduce`: no entrance offset, no ambient animation, no transition longer than a state change.
 
 ## 6. Imagery
 
 - Every cover: WebP, 16/10, `object-fit: cover`, `object-position: center 52%`, bottom-up overlay `linear-gradient(0deg, bg 78%, bg 24%, transparent 74%)`, icon chip 26px at the inline-start bottom corner, `loading="lazy" decoding="async"` except the hero.
-- Hero art: 16/6.2 panel, radius 22, accent hairline, fades into `--bg` so it hands over to the next section.
+- Hero art: a full-bleed background layer behind the hero copy, never a framed panel or a picture card. The art sits in `.mh-hero-bg` (absolute, inset 0), `object-fit: cover`, `object-position: center 50%` on desktop and `center 38%` under 760px so the crop stays sensible on a phone. A two-stop scrim over it (a radial of `--bg` from 26% to 100% plus a vertical `--bg` wash) keeps every line of the copy readable at any accent, and the art is faded out into `--bg` at the bottom so it hands over to the next section. It carries `fetchpriority="high" decoding="async"` and no lazy attribute, so it never delays first paint but is not deferred either.
 - No image is used twice for two different meanings on the same screen.
 
 ## 7. Brand motif
