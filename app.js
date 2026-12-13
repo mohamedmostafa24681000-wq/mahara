@@ -175,8 +175,66 @@ async function auth(ev){ev.preventDefault();return once('auth',async()=>{const f
 async function out(){await api('logout','POST',{});ME=null;location.href='index.html'}
 async function setDom(d){try{const j=await api('profile','PUT',{domain:d});ME=j.user;R()}catch(e){}}
 function toast(t){const e=document.createElement('div');e.className='toast';e.textContent=t;document.body.appendChild(e);setTimeout(()=>e.remove(),2200)}
-const nav=[['index','home'],['advisor','adv'],['internships','int'],['companies','cmp'],['courses','crs'],['journey','jrn'],['community','com'],['leaderboard','top'],['challenge','chl'],['exam','exm'],['interview','itv'],['tutor','tut'],['account','acc']];
-const head=()=>svgDefs()+`<header><div class="w hd"><a class="logo" href="index.html"><img class="lm" src="logo-icon.svg" alt="" width="34" height="34"><span class="${L?'wl':'wa'}">${L?'mahara':'مِهارة'}</span></a><nav id="nv">${nav.map(n=>`<a href="${n[0]}.html" class="${n[0]===P?'on':''}">${T(U[n[1]])}${n[0]==='community'&&ME&&ME.unread>0?` <b class="nb">${num(ME.unread)}</b>`:''}</a>`).join('')}${ME&&ME.role==='admin'?`<a href="admin.html" class="${P==='admin'?'on':''}">${T(U.adm)}</a>`:''}${ME?'':`<a href="auth.html" class="${P==='auth'?'on':''}">${T(U.login)}</a>`}</nav><div class="tools"><button class="ic" onclick="L=1-L;S('mh_l',L);R()">${L?'ع':'EN'}</button><button class="ic" onclick="TT(event)">${TH==='dark'?'☀':'☾'}</button><button class="ic bg2" aria-label="menu" onclick="document.getElementById('nv').classList.toggle('open')"><svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="M2.5 4.5h11M2.5 8h11M2.5 11.5h11"/></svg></button></div></div></header>`;
+const NAV_LAYOUT='studio'; // studio | dock | atlas
+const nav=[['index','home'],['journey','jrn'],['courses','crs'],['internships','int'],['community','com'],['advisor','adv'],['companies','cmp'],['exam','exm'],['interview','itv'],['tutor','tut'],['leaderboard','top'],['challenge','chl'],['account','acc'],['admin','adm'],['auth','login']];
+const NAV_ICONS={
+ index:'M3 10.5 12 3l9 7.5M5 9v11h14V9M10 20v-6h4v6',
+ journey:'M6 8v1a3 3 0 0 0 3 3h6a3 3 0 0 1 3 3v1M6 8a2 2 0 1 0 0-4 2 2 0 0 0 0 4Zm12 12a2 2 0 1 0 0-4 2 2 0 0 0 0 4Z',
+ courses:'M12 6a6 6 0 0 0-4-2H3v14h5a6 6 0 0 1 4 2m0-14a6 6 0 0 1 4-2h5v14h-5a6 6 0 0 0-4 2V6',
+ internships:'M3 8h18v12H3zM8 8V5h8v3M3 13h18m-11 0v2h4v-2',
+ community:'M7 10a3 3 0 1 0 0-6 3 3 0 0 0 0 6Zm-5 9v-2a4 4 0 0 1 4-4h2a4 4 0 0 1 4 4v2m4-15a3 3 0 0 1 0 6m2 3a4 4 0 0 1 4 4v2',
+ advisor:'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18Zm3.5-12.5-2 5-5 2 2-5 5-2Z',
+ companies:'M3 21h18M5 21V4h9v17m0-12h5v12M8 8h3m-3 4h3m-3 4h3',
+ exam:'M8 5H5v16h14V5h-3M8 3h8v4H8zM8 13l2 2 5-5',
+ interview:'M4 5h16v12h-9l-5 4v-4H4V5Zm4 5h8m-8 3h5',
+ tutor:'M12 2v4m-2-4h4M5 7h14v13H5zM2 11v5m20-5v5M9 12h.01m6-.01h.01M9 16h6',
+ leaderboard:'M8 4h8v6a4 4 0 0 1-8 0V4Zm0 2H4v2a4 4 0 0 0 4 4m8-6h4v2a4 4 0 0 1-4 4m-4 2v5m-4 1h8',
+ challenge:'m13 2-8 12h6l-1 8 9-12h-6l1-8Z',
+ account:'M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8Zm-7 8v-1a4 4 0 0 1 4-4h6a4 4 0 0 1 4 4v1',
+ admin:'m12 3 8 3v5c0 5-4 8-8 10-4-2-8-5-8-10V6l8-3Zm-3 9 2 2 4-4',
+ auth:'M13 4h6v16h-6M3 12h12m-4-4 4 4-4 4',
+ sun:'M12 16a4 4 0 1 0 0-8 4 4 0 0 0 0 8Zm0-14v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5',
+ moon:'M20.5 15.2A8.5 8.5 0 0 1 8.8 3.5a9 9 0 1 0 11.7 11.7Z',
+ menu:'M4 6h16M4 12h16M4 18h16', grid:'M4 4h6v6H4zm10 0h6v6h-6zM4 14h6v6H4zm10 0h6v6h-6z',
+ dots:'M5 12h.01m7 0h.01m7 0h.01', close:'m6 6 12 12M18 6 6 18', wave:'M3 8v8m4-12v16m5-18v20m5-16v12m4-9v6'};
+const navI=(id)=>`<svg class="mh-nav-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${id==='dots'?3:1.7}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="${NAV_ICONS[id]}"/></svg>`;
+const navTab=(id,cl='')=>{
+ const label=T(U[nav.find(n=>n[0]===id)[1]]),count=id==='community'&&ME&&ME.unread>0?num(ME.unread):'';
+ return `<a class="mh-nav-link ${cl}" href="${id}.html"${P===id?' aria-current="page"':''}><span class="mh-nav-glyph">${navI(id)}</span><span class="mh-nav-text">${label}</span>${count?`<b class="nb" aria-label="${T(['ردود جديدة','New replies'])}: ${count}">${count}</b>`:''}</a>`;
+};
+const navGroups=[
+ [['البداية والتعلّم','Getting started & learning'],['index','advisor','journey','courses','tutor']],
+ [['فرص وشغل','Career & opportunities'],['internships','companies','interview','exam']],
+ [['المجتمع','Community'],['community','challenge','leaderboard']],
+ [['الحساب','Account'],['account','auth','admin']]
+];
+const navVisible=id=>id==='admin'?ME&&ME.role==='admin':id==='auth'?!ME:true;
+function navSet(open,restore=false){
+ const menu=document.getElementById('nv'), trigger=document.getElementById('mh-nav-switch');
+ if(!menu||!trigger)return;
+ menu.hidden=!open;trigger.setAttribute('aria-expanded',String(open));
+ trigger.setAttribute('aria-label',open?T(['اقفل القائمة','Close navigation']):T(['افتح القائمة','Open navigation']));
+ if(restore)trigger.focus();
+}
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&document.getElementById('nv')?.hidden===false){e.preventDefault();navSet(false,true);}});
+document.addEventListener('click',e=>{if(!e.target.closest('.mh-nav')&&document.getElementById('nv')?.hidden===false)navSet(false);});
+const head=()=>{
+ const primary=['index','journey','courses','internships','community'], activeInMenu=!primary.includes(P)&&P!==(ME?'account':'auth')&&P!=='legal';
+ return svgDefs()+`<header class="mh-nav" data-nav-layout="${NAV_LAYOUT}"><div class="w hd">
+ <a class="logo" href="index.html"><img class="lm" src="logo-icon.svg" alt="" width="34" height="34"><span class="${L?'wl':'wa'}">${L?'mahara':'مِهارة'}</span></a>
+ <nav class="mh-nav-primary" aria-label="${T(['روابط أساسية','Main navigation'])}">${primary.map(id=>navTab(id,id==='journey'||id==='internships'?'mh-nav-secondary':'')).join('')}</nav>
+ <div class="tools mh-nav-tools">
+ <button id="mh-nav-switch" class="mh-nav-switch" type="button" aria-label="${T(['افتح القائمة','Open navigation'])}" aria-expanded="false" aria-controls="nv" onclick="navSet(this.getAttribute('aria-expanded')!=='true')"${activeInMenu?' data-current="true"':''}>
+ <span class="mh-nav-open-icon">${navI(NAV_LAYOUT==='atlas'?'grid':'menu')}</span><span class="mh-nav-close-icon">${navI('close')}</span><span>${T(NAV_LAYOUT==='atlas'?['أقسام المنصة','Explore Mahara']:['القائمة','Menu'])}</span>${ME&&ME.unread>0?`<span class="mh-nav-dot" aria-hidden="true"></span>`:''}</button>
+ <button class="ic mh-nav-lang" type="button" aria-label="${T(['Switch to English','التبديل للعربية'])}" onclick="L=1-L;S('mh_l',L);R();document.querySelector('.mh-nav-lang')?.focus()">${L?'ع':'EN'}</button>
+ <button class="ic mh-nav-theme" type="button" aria-label="${TH==='dark'?T(['الوضع الفاتح','Light theme']):T(['الوضع الداكن','Dark theme'])}" onclick="TT(event)">${navI(TH==='dark'?'sun':'moon')}</button>
+ ${navTab(ME?'account':'auth','mh-nav-account')}
+ </div>
+ <nav id="nv" class="mh-nav-panel" aria-label="${T(['كل أقسام مهارة','All Mahara sections'])}" hidden>
+ <div class="mh-nav-panel-heading"><span class="mh-nav-panel-mark">${navI('grid')}</span><strong>${T(['أقسام مِهارة','Explore Mahara'])}</strong></div>
+ <div class="mh-nav-groups">${navGroups.map(([g,ids])=>`<div class="mh-nav-group"><div class="mh-nav-kicker">${T(g)}</div><div class="mh-nav-group-links">${ids.filter(navVisible).map(id=>navTab(id)).join('')}</div></div>`).join('')}</div>
+ </nav></div></header>`;
+};
 const foot=()=>`<footer><div class="w ft"><span>${T(U.foot)}</span><a href="legal.html">${T(U.legal)}</a></div></footer>`;
 const chips=(arr,cur,fn)=>`<div class="row">${arr.map(k=>`<button class="chip ${cur===k?'on':''}" type="button" onclick="${fn}('${k}')">${T(U[k])}</button>`).join('')}</div>`;
 const recCard=r=>`<div class="card"><div class="row" style="justify-content:space-between"><h3>${T(TR[r.t])}</h3><span class="badge free">${num(r.pc)}% ${T(U.match)}</span></div><div class="bar"><i style="width:${r.pc}%"></i></div>${r.why&&r.why.length?`<div class="mut"><b>${T(U.because)}</b> ${r.why.map(T).join(' • ')}</div>`:''}<div class="mut"><b>${T(U.jobs)}:</b> ${T(INFO[r.t].j)}</div><div class="mut"><b>${T(U.skills)}:</b> ${INFO[r.t].k}</div><div class="row mt"><a class="btn" href="internships.html?t=${r.t}">${T(U.int)}</a><a class="btn" href="courses.html?t=${r.t}">${T(U.crs)}</a></div></div>`;
