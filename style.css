@@ -604,3 +604,5 @@ main>.pwastrip{margin:12px auto 0}
 .mh-content .mh-step-art{position:relative;aspect-ratio:16/9;margin:0 -1px 14px;border-radius:13px 13px 0 0;overflow:hidden;border-bottom:1px solid var(--ln);background:radial-gradient(130% 110% at 18% 0%,color-mix(in srgb,var(--pri) 18%,transparent) 0%,transparent 68%),color-mix(in srgb,var(--pri) 7%,var(--sf2))}
 .mh-content .mh-step-art svg{width:100%;height:100%;display:block}
 @media(max-width:760px){.mh-content .mh-step-art{aspect-ratio:16/8.4}}
+
+@media(max-width:760px){.mh-content .hero2.has-pwa{padding-block-start:66px}}
