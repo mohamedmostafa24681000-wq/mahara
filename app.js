@@ -262,6 +262,26 @@ function toast(t){const e=document.createElement('div');e.className='toast';e.te
  .mh-mobile-directory a:hover,.mh-mobile-directory a:focus-visible,.mh-mobile-directory a[aria-current=page]{color:var(--pri)}
  body>.toast{bottom:calc(var(--mh-bottom-bar) + 16px)}
 }
+.mh-nav .mh-voice-trigger[aria-expanded=true]{background:var(--mn-tint);color:var(--mn-accent);border-color:var(--mn-edge)}
+.mh-voice[hidden],.mh-voice [hidden]{display:none!important}
+.mh-voice{position:absolute;z-index:2;top:calc(100% + 9px);inset-inline-end:20px;width:min(410px,calc(100vw - 20px));max-height:calc(100dvh - 95px);overflow:auto;overscroll-behavior:contain;padding:17px;border-radius:17px;border:1px solid var(--mn-edge);color:var(--ink);background:linear-gradient(155deg,var(--mn-surface),var(--sf) 60%);box-shadow:0 18px 65px -22px #0009,var(--sh)}
+.mh-voice-head{display:flex;align-items:center;gap:9px;margin-bottom:11px}
+.mh-voice-head>span{display:grid;place-items:center;width:35px;height:35px;flex:none;border-radius:9px;background:var(--mn-tint);color:var(--mn-accent)}
+.mh-voice-head h2{margin:0;font-family:inherit;font-size:1.08rem;font-weight:700;flex:1}
+.mh-voice-head h2::after{display:none}
+.mh-voice-tip,.mh-voice-privacy{color:var(--mut);font-size:.83rem;line-height:1.55}
+.mh-voice-privacy{margin-top:11px;font-size:.75rem}
+.mh-voice-feedback{margin:11px 0;padding:10px;border-radius:10px;background:var(--sf2);border:1px solid var(--mn-edge);font-size:.9rem;overflow-wrap:anywhere}
+#mh-voice-said{color:var(--mut);font-size:.85rem;margin-top:3px}
+.mh-voice[data-state=listening] .mh-voice-feedback{background:var(--mn-tint);border-color:var(--mn-accent)}
+.mh-voice[data-state=listening] #mh-voice-status::before{content:'';display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--mn-accent);margin-inline-end:7px;box-shadow:0 0 0 4px var(--mn-tint)}
+.mh-voice-actions{display:flex;flex-wrap:wrap;gap:6px}
+.mh-voice-actions :is(a,button){min-height:44px}
+.mh-voice-confirm{color:var(--bad);border-color:var(--bad)}
+@media(min-width:726px) and (max-width:1040px){.mh-nav .mh-nav-primary .mh-nav-secondary{display:none}}
+@media(max-width:725px){.mh-voice{inset-inline:10px;width:auto;max-height:calc(100dvh - var(--mh-bottom-bar) - 90px)}}
+@media(min-width:726px) and (max-width:850px){.mh-nav .mh-nav-primary a[href="community.html"]{display:none}}
+@media(max-width:355px){.mh-nav .mh-nav-tools .ic,.mh-nav .mh-nav-tools .mh-nav-account{width:38px;min-width:38px}}
 `;document.head.append(style);
 })();
 const NAV_LAYOUT='studio'; // desktop: studio | dock | atlas
@@ -285,7 +305,7 @@ const NAV_ICONS={
  sun:'M12 16a4 4 0 1 0 0-8 4 4 0 0 0 0 8Zm0-14v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5',
  moon:'M20.5 15.2A8.5 8.5 0 0 1 8.8 3.5a9 9 0 1 0 11.7 11.7Z',
  menu:'M4 6h16M4 12h16M4 18h16', grid:'M4 4h6v6H4zm10 0h6v6h-6zM4 14h6v6H4zm10 0h6v6h-6z',
- dots:'M5 12h.01m7 0h.01m7 0h.01', close:'m6 6 12 12M18 6 6 18', wave:'M3 8v8m4-12v16m5-18v20m5-16v12m4-9v6'};
+ dots:'M5 12h.01m7 0h.01m7 0h.01', close:'m6 6 12 12M18 6 6 18', mic:'M9 6a3 3 0 0 1 6 0v6a3 3 0 0 1-6 0V6Zm-3 5v1a6 6 0 0 0 12 0v-1m-6 7v3m-3 0h6', wave:'M3 8v8m4-12v16m5-18v20m5-16v12m4-9v6'};
 const navI=(id)=>`<svg class="mh-nav-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${id==='dots'?3:1.7}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="${NAV_ICONS[id]}"/></svg>`;
 const navTab=(id,cl='')=>{
  const label=T(U[nav.find(n=>n[0]===id)[1]]),count=id==='community'&&ME&&ME.unread>0?num(ME.unread):'';
@@ -322,6 +342,7 @@ const head=()=>{
  <div class="tools mh-nav-tools">
  <button id="mh-nav-switch" class="mh-nav-switch" type="button" aria-label="${T(['افتح القائمة','Open navigation'])}" aria-expanded="false" aria-controls="nv" onclick="navSet(this.getAttribute('aria-expanded')!=='true')"${activeInMenu?' data-current="true"':''}>
  <span class="mh-nav-open-icon">${navI(NAV_LAYOUT==='atlas'?'grid':'menu')}</span><span class="mh-nav-close-icon">${navI('close')}</span><span>${T(NAV_LAYOUT==='atlas'?['أقسام المنصة','Explore Mahara']:['القائمة','Menu'])}</span>${ME&&ME.unread>0?`<span class="mh-nav-dot" aria-hidden="true"></span>`:''}</button>
+ ${voiceMic()}
  <button class="ic mh-nav-lang" type="button" aria-label="${T(['Switch to English','التبديل للعربية'])}" onclick="L=1-L;S('mh_l',L);R();document.querySelector('.mh-nav-lang')?.focus()">${L?'ع':'EN'}</button>
  <button class="ic mh-nav-theme" type="button" aria-label="${TH==='dark'?T(['الوضع الفاتح','Light theme']):T(['الوضع الداكن','Dark theme'])}" onclick="TT(event)">${navI(TH==='dark'?'sun':'moon')}</button>
  ${navTab(ME?'account':'auth','mh-nav-account')}
@@ -329,7 +350,7 @@ const head=()=>{
  <nav id="nv" class="mh-nav-panel" aria-label="${T(['كل أقسام مهارة','All Mahara sections'])}" hidden>
  <div class="mh-nav-panel-heading"><span class="mh-nav-panel-mark">${navI('grid')}</span><strong>${T(['أقسام مِهارة','Explore Mahara'])}</strong></div>
  <div class="mh-nav-groups">${navGroups.map(([g,ids])=>`<div class="mh-nav-group"><div class="mh-nav-kicker">${T(g)}</div><div class="mh-nav-group-links">${ids.filter(navVisible).map(id=>navTab(id)).join('')}</div></div>`).join('')}</div>
- </nav></div></header>${navMobile()}`;
+ </nav>${voicePanel()}</div></header>${navMobile()}`;
 };
 const foot=()=>`<footer><div class="w mh-mobile-directory"><h2>${T(['باقي أقسام مهارة','More from Mahara'])}</h2>${['advisor','companies','exam','interview','tutor','leaderboard','challenge','account','admin'].filter(navVisible).map(id=>navTab(id)).join('')}</div><div class="w ft"><span>${T(U.foot)}</span><a href="legal.html">${T(U.legal)}</a></div></footer>`;
 const chips=(arr,cur,fn)=>`<div class="row">${arr.map(k=>`<button class="chip ${cur===k?'on':''}" type="button" onclick="${fn}('${k}')">${T(U[k])}</button>`).join('')}</div>`;
@@ -476,7 +497,7 @@ function jrPage(){if(!JR)return `<section><div class="w"><h1>${T(U.jrn)}</h1><p 
  <div class="row" style="justify-content:space-between;gap:8px;flex-wrap:wrap"><span class="mut" style="flex:1;min-width:0;word-break:break-word">🛠 ${T(U.jr_proj)}: ${esc(T(s.pj.n))}</span>${s.pj.done?`<span class="badge free">✓</span>`:`<a class="btn" href="community.html?t=${t}">${T(U.jr_post)}</a>`}</div></div>`).join('')}
  </div></section>`}
 async function init(){if(location.protocol==='file:'){document.getElementById('app').innerHTML='<div style="max-width:560px;margin:80px auto;padding:24px;font-family:sans-serif;line-height:1.9;text-align:center"><h2>الموقع محتاج السيرفر</h2><p>مينفعش يتفتح من الملف مباشرة. شغّل <b>start.bat</b> (دبل كليك) أو اكتب <b>node server.js</b>، وبعدين افتح <b>http://localhost:3000</b></p></div>';return}await load();if(P==='community'){await cmLoad();if(ME&&ME.unread>0){try{await api('notif/read','POST',{});ME.unread=0}catch(e){}}}
- if(P==='journey')await jrLoad();if(P==='leaderboard')await lbLoad();if(P==='challenge')await chLoad();booting=false;R()}
+ if(P==='journey')await jrLoad();if(P==='leaderboard')await lbLoad();if(P==='challenge')await chLoad();booting=false;R();mhVoiceRestore()}
 
 Object.assign(U,{cmp:['الشركات','Companies'],crs:['الكورسات','Courses'],exm:['الاختبارات','Exams'],itv:['انترفيو','Interview'],tut:['مدرس AI','AI tutor'],
 e_noai:['الـ AI مش متفعل: صاحب الموقع لازم يضيف مفتاح API.','AI is not enabled: the site owner must add an API key.'],e_aifail:['الـ AI مشغول دلوقتي، حاول تاني.','The AI is busy right now, try again.'],
@@ -589,7 +610,7 @@ const inputBox=fn=>`<div class="row"><textarea id="ta" rows="3" placeholder="${T
 const courseCard=(c,why)=>{const on=ENR.includes(c.id);return `<div class="card"><div class="ban sm">${ill(c.t)}</div><div class="row"><span class="badge">${esc(c.p)}</span><span class="badge ${c.f?'free':'paid'}">${c.f?T(U.free):num(c.pc)+' '+T(U.egp)}</span><span class="badge">${T(U['lv_'+c.lv])}</span><span class="badge">${c.l==='en'?'EN':'AR'}</span></div><h3>${esc(T(c.n))}</h3><div class="mut">${T(TR[c.t]||TRC[c.t])}${c.h?' • '+num(c.h)+' '+T(U.hrs):''}${c.note?' • '+esc(c.note):''}</div>${why?`<div class="mut"><b>${why}</b></div>`:''}<div class="row mt">${c.u?`<a class="btn" href="${esc(c.u)}" target="_blank" rel="noopener">${T(U.openc)} ↗</a>`:''}<button class="${on?'':'pri'}" onclick="enr(${c.id})">${T(U[on?'enrolled':'enroll'])}</button>${c.ai?`<a class="btn" href="tutor.html?c=${c.id}">${T(U.startai)}</a>`:''}</div></div>`};
 
 // ===== internships, applications, admin, assistant, legal =====
-let APPS=[],ad={tab:'opp',apps:null,chs:null,week:'',leaders:null,users:[]};st.q='';st.open='all';
+let APPS=[],ad={tab:'opp',apps:null,chs:null,week:'',leaders:null,users:[]};st.q=P==='internships'?(new URLSearchParams(location.search).get('q')||'').slice(0,100):'';st.open='all';
 {const _t=new URLSearchParams(location.search).get('t');if(_t&&TR[_t])st.track=_t}
 const trkLbl=o=>{const k=TR[o.t]||TRC[o.t];return k?T(k):''},TODAY=()=>new Date().toISOString().slice(0,10),stOf=o=>o.state||((o.open!==0&&(!!o.rolling||(!!o.dl&&o.dl>=TODAY())))?'open':'follow'),isOpen=o=>['open','upcoming'].includes(stOf(o)),dlTxt=o=>{const st=stOf(o);return o.when?T(o.when):st==='follow'?T(U.kv_nv):st==='sim'?T(U.kv_sim):T(U['st_'+st])},orgN=o=>o.org?T(o.org):cname(o.cid);
 const cmpo=id=>CAT.companies.find(c=>c.id===id),cname=id=>{const c=cmpo(id);return c?T(c.n):''};
@@ -655,6 +676,75 @@ function adHtml(){const tabs=[['opp',U.int],['company',U.cmp],['course',U.crs],[
  return bar+`<div class="row" style="margin-bottom:12px"><button class="pri" onclick="adEdit('${ad.tab}',0)">+ ${T(U.add)}</button></div><div class="tbl"><table>${list.map(x=>`<tr><td>${esc(T(x.n||x.title))}${ad.tab==='opp'?`<br><span class="mut">${esc(cname(x.cid))} • ${date(x.dl)}</span>`:''}</td><td><span class="badge">${esc(T(TRC[x.t]))}</span></td><td><button onclick="adEdit('${ad.tab}',${x.id})">${T(U.edit)}</button> <button onclick="adDel('${ad.tab}',${x.id})">${T(U.del)}</button></td></tr>`).join('')}</table></div>`}
 // legal
 const LG=[['سياسة الخصوصية','Privacy policy',['بنجمع اسمك وإيميلك وكلمة سرك (متشفرة، مش بنقدر نقراها) ونتايجك وطلبات التقديم وتسجيلات الكورسات، عشان الموقع يشتغل.','نستخدم كوكي جلسة واحد بس لتسجيل دخولك.','لما بتستخدم المساعد أو المدرس أو الانترفيو أو الامتحانات المولّدة، نص كلامك بيتبعت لمزود الذكاء الاصطناعي (Anthropic أو Google) عشان يرد عليك. متكتبش بيانات حساسة.','مش بنبيع بياناتك. تقدر تطلب حذف حسابك وبياناتك من إدارة الموقع في أي وقت.'],['We collect your name, email, password (hashed, we cannot read it), results, applications and course enrollments so the site can work.','We use a single session cookie to keep you logged in.','When you use the assistant, tutor, interview or generated exams, your text is sent to the AI provider (Anthropic or Google) to produce a reply. Do not enter sensitive data.','We do not sell your data. You can ask the site administrators to delete your account and data at any time.']],['شروط الاستخدام','Terms of use',['مِهارة منصة إرشادية: الفرص والشركات والكورسات المعروضة قد تتغير، ولا نضمن قبولك في أي تدريب.','الترشيحات وأسئلة الامتحانات وردود الذكاء الاصطناعي ممكن تغلط، فراجع المعلومات المهمة بنفسك.','نتايج الامتحانات والانترفيو للتدريب الشخصي فقط، وهي مش شهادات معتمدة.','إنت مسؤول عن حسابك وكلمة سرك، ومينفعش تستخدم الموقع بشكل يضر بالآخرين أو بالمنصة.'],['Mehara is a guidance platform: listings, companies and courses may change, and we do not guarantee acceptance to any internship.','Recommendations, exam questions and AI replies can be wrong, so verify important information yourself.','Exam and interview results are for personal practice only and are not certificates.','You are responsible for your account and password, and must not misuse the site or harm others.']]];
+// Voice navigation only runs after the user presses its button. No raw audio is stored here.
+const MH_VOICE={rec:null,timer:0,state:'idle',said:'',status:null,logout:false};
+const voiceMic=()=>`<button class="ic mh-voice-trigger" id="mh-voice-button" type="button" aria-controls="mh-voice" aria-expanded="false" aria-label="${T(['أوامر الموقع بالصوت','Voice navigation'])}" onclick="mhVoiceOpen()">${navI('mic')}</button>`;
+const voicePanel=()=>`<section id="mh-voice" class="mh-voice" aria-labelledby="mh-voice-title" hidden><div class="mh-voice-head"><span>${navI('mic')}</span><h2 id="mh-voice-title">${T(['أوامر الموقع بالصوت','Voice navigation'])}</h2><button class="ic" type="button" aria-label="${T(['اقفل','Close'])}" onclick="mhVoiceClose(true)">${navI('close')}</button></div><p class="mh-voice-tip">${T(['جرّب: «افتح الكورسات»، «ارجع»، أو «دور على تدريب بايثون».','Try in Arabic: «افتح الكورسات», «ارجع», or «دور على تدريب بايثون».'])}</p><div class="mh-voice-feedback" role="status" aria-live="polite"><p id="mh-voice-status"></p><p id="mh-voice-said" dir="auto" hidden></p></div><div class="mh-voice-actions"><button class="mh-voice-retry" type="button" onclick="mhVoiceRun()">${T(['اسمعني تاني','Listen again'])}</button><button class="mh-voice-stop" type="button" onclick="mhVoiceStop()" hidden>${T(['وقف المايك','Stop microphone'])}</button><button class="mh-voice-confirm" type="button" onclick="mhVoiceLogout()" hidden>${T(['أيوه، سجّل خروجي','Yes, log me out'])}</button><a class="mh-voice-community btn" href="community.html" hidden>${T(['افتح المجتمع','Open community'])}</a></div><p class="mh-voice-privacy">${T(['المتصفح ممكن يعالج الصوت على الإنترنت.','Your browser may process audio online.'])}</p></section>`;
+const voiceMessage=(ar,en)=>[ar,en];
+const voiceNorm=s=>s.normalize('NFKC').toLowerCase().replace(/[\u064b-\u065f\u0670\u0640]/g,'').replace(/[إأآٱ]/g,'ا').replace(/ى/g,'ي').replace(/ة/g,'ه').replace(/[^\p{L}\p{N}\s]/gu,' ').replace(/\s+/g,' ').trim();
+const VOICE_DEST=[['index',['الرئيسية','الصفحة الرئيسية','البيت','home']],['courses',['الكورسات','كورسات','الدورات','دورات','courses']],['internships',['الفرص','فرص التدريب','التدريب','التدريبات','فرص','internships']],['community',['المجتمع','مجتمعي','community']],['account',['حسابي','صفحتي','البروفايل','الملف الشخصي','الأكونت','الملف','profile','account']],['journey',['رحلتي','الرحلة','journey']],['companies',['الشركات','companies']],['advisor',['ساعدني أختار','المستشار','advisor']],['exam',['الاختبارات','الامتحانات','exams']],['interview',['الانترفيو','المقابلات','interview']],['tutor',['المدرس','مدرس الذكاء الاصطناعي','tutor']],['leaderboard',['المتصدرون','المتصدرين','leaderboard']],['challenge',['التحدي','التحدي الأسبوعي','challenge']]];
+function voiceParse(s){
+ const raw=s.trim().slice(0,220),norm=voiceNorm(raw);
+ if(/^(سجل خروجي|سجل خروج|تسجيل خروج|خروج من الحساب|اعمل تسجيل خروج|log out|logout)$/.test(norm))return {type:'logout'};
+ if(/^(ارجع|ارجع ورا|رجوع|الصفحه السابقه|ارجع للصفحه السابقه|ارجع للصفحه اللي فاتت|go back|back)$/.test(norm))return {type:'back'};
+ const target=norm.replace(/^(افتح|روح علي|روح ل|روح|وديني علي|وديني ل|وديني|اعرض|وريني|خش علي|خش|ادخل علي|ادخل|open|go to) /,'').replace(/^(صفحه|قسم) /,'');
+ if(/^(الاشعارات|اشعارات|التنبيهات|تنبيهات|notifications)$/.test(target))return {type:'notifs'};
+ const search=raw.match(/^(?:دو[ّر]*ر?\s+(?:علي|على)|[اأ]بحث\s+(?:عن|على)|فت[ّ]?ش\s+(?:عن|على)|search\s+(?:for\s+)?)(.+)$/iu);
+ if(search){const q=search[1].trim().replace(/^(?:فرص(?:ة)? تدريب(?: في)?|تدريب(?: في)?)\s+/u,'').slice(0,100);if(voiceNorm(q))return {type:'search',q};}
+ const found=VOICE_DEST.find(([,aliases])=>aliases.some(a=>voiceNorm(a)===target));
+ return found?{type:'nav',id:found[0]}:{type:'unknown'};
+}
+function mhVoicePaint(){
+ const p=document.getElementById('mh-voice');if(!p)return;
+ const m=MH_VOICE,status=p.querySelector('#mh-voice-status'),said=p.querySelector('#mh-voice-said');
+ p.dataset.state=m.state;status.textContent=m.status?T(m.status):'';said.hidden=!m.said;said.textContent=m.said?T(['سمعت: ','Heard: '])+m.said:'';
+ p.querySelector('.mh-voice-stop').hidden=!m.rec;p.querySelector('.mh-voice-retry').hidden=!!m.rec||m.logout;
+ p.querySelector('.mh-voice-confirm').hidden=!m.logout;p.querySelector('.mh-voice-community').hidden=m.state!=='notifs';
+}
+function mhVoiceShow(){document.getElementById('mh-voice').hidden=false;document.getElementById('mh-voice-button').setAttribute('aria-expanded','true');mhVoicePaint()}
+function mhVoiceOpen(){if(!document.getElementById('mh-voice').hidden){mhVoiceClose(true);return;}navSet(false);if(AO)asToggle();mhVoiceShow();mhVoiceRun()}
+function mhVoiceStop(silent=false){
+ const m=MH_VOICE,r=m.rec;clearTimeout(m.timer);m.rec=null;m.logout=false;
+ if(r){r.onend=r.onresult=r.onerror=r.onstart=null;try{r.abort()}catch{}}
+ if(!silent){m.state='idle';m.status=voiceMessage('وقفت المايك.','Microphone stopped.');mhVoicePaint();}
+}
+function mhVoiceClose(focus=false){mhVoiceStop(true);const p=document.getElementById('mh-voice'),b=document.getElementById('mh-voice-button');if(p)p.hidden=true;if(b){b.setAttribute('aria-expanded','false');if(focus)b.focus();}}
+function mhVoiceRun(){
+ const m=MH_VOICE;mhVoiceStop(true);m.said='';m.logout=false;
+ const Rec=window.SpeechRecognition||window.webkitSpeechRecognition;
+ if(!Rec){m.state='error';m.status=voiceMessage('المتصفح ده مش بيدعم الأوامر الصوتية. جرّب Chrome على أندرويد أو استخدم الأزرار العادية.','Voice commands are not supported here. Try Chrome on Android, or use the normal buttons.');mhVoicePaint();return;}
+ if(AR){AR.onresult=null;try{AR.abort()}catch{}}if(SY)SY.cancel();
+ try{
+  const r=new Rec();m.rec=r;r.lang='ar-EG';r.continuous=false;r.interimResults=false;r.maxAlternatives=1;
+  m.state='starting';m.status=voiceMessage('في انتظار إذن المايك…','Waiting for microphone permission…');mhVoicePaint();
+  r.onstart=()=>{if(m.rec!==r)return;m.state='listening';m.status=voiceMessage('بسمعك دلوقتي…','Listening…');mhVoicePaint();};
+  r.onresult=e=>{if(m.rec!==r)return;const txt=e.results?.[e.resultIndex||0]?.[0]?.transcript||'';mhVoiceStop(true);m.said=txt.trim().slice(0,220);mhVoiceAct(voiceParse(m.said));};
+  r.onerror=e=>{if(m.rec!==r)return;mhVoiceStop(true);m.state='error';m.status=/not-allowed|service-not-allowed/.test(e.error)?voiceMessage('اسمح للمايك من إعدادات الموقع في المتصفح، وبعدين جرّب تاني.','Allow the microphone in your browser’s site settings and try again.'):e.error==='network'?voiceMessage('التعرّف على الصوت محتاج اتصال. اتأكد من الإنترنت وحاول تاني.','Speech recognition needs a connection. Check your internet and try again.'):e.error==='audio-capture'?voiceMessage('مش لاقي مايك شغّال.','No working microphone was found.'):voiceMessage('الصوت ماكانش واضح. جرّب تاني.','I didn’t catch that. Try again.');mhVoicePaint();};
+  r.onend=()=>{if(m.rec!==r)return;mhVoiceStop(true);m.state='idle';m.status=voiceMessage('مسمعتش أمر واضح. جرّب تاني.','I didn’t hear a clear command. Try again.');mhVoicePaint();};
+  r.start();m.timer=setTimeout(()=>{if(m.rec===r){mhVoiceStop(true);m.state='idle';m.status=voiceMessage('وقت الاستماع خلص. جرّب تاني.','Listening timed out. Try again.');mhVoicePaint();}},22000);
+ }catch{mhVoiceStop(true);m.state='error';m.status=voiceMessage('المايك ماشتغلش. راجع إذن المايك وحاول تاني.','The microphone did not start. Check permissions and try again.');mhVoicePaint();}
+}
+function mhVoiceRemember(){try{sessionStorage.setItem('mh_voice_last',JSON.stringify({said:MH_VOICE.said,status:MH_VOICE.status,at:Date.now()}));}catch{}}
+function mhVoiceAct(c){
+ const m=MH_VOICE;m.state='done';
+ if(c.type==='logout'){m.logout=!!ME;m.status=ME?voiceMessage('تأكيد تسجيل الخروج: اضغط الزر لو ده اللي تقصده.','Confirm logout by tapping the button.'):voiceMessage('إنت مش مسجّل دخول دلوقتي.','You are already logged out.');}
+ else if(c.type==='notifs'){m.state='notifs';m.status=ME?voiceMessage(`${num(ME.unread||0)} ردود جديدة في المجتمع. افتح المجتمع عشان تشوفها.`,`${num(ME.unread||0)} new community replies. Open the community to see them.`):voiceMessage('سجّل دخول عشان تعرف لو فيه ردود جديدة.','Sign in to check for new replies.');}
+ else if(c.type==='back'){let previous;try{previous=new URL(document.referrer);}catch{}if(previous?.origin===location.origin&&history.length>1){m.status=voiceMessage('رجعت للصفحة اللي فاتت.','Went back to the previous page.');mhVoiceRemember();history.back();}else m.status=voiceMessage('مفيش صفحة سابقة من مهارة أرجع لها.','There is no previous Mahara page to go back to.');}
+ else if(c.type==='nav'){const label=U[nav.find(n=>n[0]===c.id)[1]];m.status=voiceMessage('فتحت '+label[0]+'.','Opened '+label[1]+'.');if(P!==c.id){mhVoiceRemember();location.assign(c.id+'.html');}}
+ else if(c.type==='search'){m.status=voiceMessage('دورت في فرص التدريب عن «'+c.q+'».','Searched internships for “'+c.q+'”.');mhVoiceRemember();location.assign('internships.html?'+new URLSearchParams({q:c.q}));}
+ else {m.state='error';m.status=voiceMessage('مفهمتش الأمر. جرّب تقول «افتح الكورسات» أو «دور على تدريب بايثون».','Command not recognized. Try «افتح الكورسات» or «دور على تدريب بايثون».');}
+ mhVoicePaint();
+}
+async function mhVoiceLogout(){
+ const m=MH_VOICE;if(!m.logout||!ME)return;m.logout=false;m.status=voiceMessage('بسجّل خروجك…','Logging out…');mhVoicePaint();
+ try{await api('logout','POST',{});ME=null;m.status=voiceMessage('تم تسجيل خروجك.','Logged out.');mhVoiceRemember();location.assign('index.html');}catch{m.state='error';m.status=voiceMessage('تسجيل الخروج ما تمّش. حاول من حسابك.','Logout did not finish. Try from your account.');mhVoicePaint();}
+}
+function mhVoiceRestore(){try{const raw=sessionStorage.getItem('mh_voice_last');sessionStorage.removeItem('mh_voice_last');if(raw){const n=JSON.parse(raw);if(Date.now()-n.at<20000){MH_VOICE.state='done';MH_VOICE.said=n.said;MH_VOICE.status=n.status;mhVoiceShow();}}}catch{}}
+window.addEventListener('pageshow',e=>{if(e.persisted)mhVoiceRestore()});
+window.addEventListener('pagehide',()=>mhVoiceStop(true));
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&MH_VOICE.rec)mhVoiceClose();});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&document.getElementById('mh-voice')?.hidden===false){e.preventDefault();mhVoiceClose(true);}});
+
 // assistant
 const SR=typeof window!=='undefined'&&(window.SpeechRecognition||window.webkitSpeechRecognition),SY=typeof speechSynthesis!=='undefined'?speechSynthesis:null,PG=['index','advisor','internships','companies','courses','community','exam','interview','tutor','account','legal'];
 let AM=[],AO=false,AB=false,AV=S('mh_av')??1,AR=null;
@@ -669,7 +759,7 @@ async function asSend(t){const el=document.getElementById('pi');t=(t||el.value||
  try{const j=await api('assistant','POST',{messages:AM.slice(-12),page:P,lang:L?'en':'ar'}),m=/\[\[GO:([a-z]+)\]\]/.exec(j.text),txt=j.text.replace(/\[\[GO:[a-z]+\]\]/g,'').trim();AM.push({role:'assistant',content:txt});AB=false;asSave();asst();speak(txt);
   if(m&&PG.includes(m[1])&&m[1]!==P)setTimeout(()=>{asSave();location.href=m[1]+'.html'},AV?1800:600)}
  catch(e){AM.push({role:'assistant',content:T(U['e_'+e.message])||T(U.e_server)});AB=false;asSave();asst()}}
-function asMic(){if(!SR)return;if(AR){AR.stop();return}const b=document.getElementById('mc');AR=new SR();AR.lang=L?'en-US':'ar-EG';AR.interimResults=false;AR.onstart=()=>b.classList.add('on');AR.onend=()=>{b.classList.remove('on');AR=null};AR.onerror=()=>toast(T(U.mic_err));AR.onresult=e=>asSend(e.results[0][0].transcript);if(SY)SY.cancel();AR.start()}
+function asMic(){mhVoiceClose();if(!SR)return;if(AR){AR.stop();return}const b=document.getElementById('mc');AR=new SR();AR.lang=L?'en-US':'ar-EG';AR.interimResults=false;AR.onstart=()=>b.classList.add('on');AR.onend=()=>{b.classList.remove('on');AR=null};AR.onerror=()=>toast(T(U.mic_err));AR.onresult=e=>asSend(e.results[0][0].transcript);if(SY)SY.cancel();AR.start()}
 
 let IO,twI,tI=0;
 function fx(){IO&&IO.disconnect();IO=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');const c=e.target.querySelector('[data-c]');if(c)cnt(c);IO.unobserve(e.target)}}),{threshold:.12});
