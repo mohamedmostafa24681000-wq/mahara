@@ -175,9 +175,163 @@ async function auth(ev){ev.preventDefault();return once('auth',async()=>{const f
 async function out(){await api('logout','POST',{});ME=null;location.href='index.html'}
 async function setDom(d){try{const j=await api('profile','PUT',{domain:d});ME=j.user;R()}catch(e){}}
 function toast(t){const e=document.createElement('div');e.className='toast';e.textContent=t;document.body.appendChild(e);setTimeout(()=>e.remove(),2200)}
-const nav=[['index','home'],['advisor','adv'],['internships','int'],['companies','cmp'],['courses','crs'],['journey','jrn'],['community','com'],['leaderboard','top'],['challenge','chl'],['exam','exm'],['interview','itv'],['tutor','tut'],['account','acc']];
-const head=()=>svgDefs()+`<header><div class="w hd"><a class="logo" href="index.html"><img class="lm" src="logo-icon.svg" alt="" width="34" height="34"><span class="${L?'wl':'wa'}">${L?'mahara':'مِهارة'}</span></a><nav id="nv">${nav.map(n=>`<a href="${n[0]}.html" class="${n[0]===P?'on':''}">${T(U[n[1]])}${n[0]==='community'&&ME&&ME.unread>0?` <b class="nb">${num(ME.unread)}</b>`:''}</a>`).join('')}${ME&&ME.role==='admin'?`<a href="admin.html" class="${P==='admin'?'on':''}">${T(U.adm)}</a>`:''}${ME?'':`<a href="auth.html" class="${P==='auth'?'on':''}">${T(U.login)}</a>`}</nav><div class="tools"><button class="ic" onclick="L=1-L;S('mh_l',L);R()">${L?'ع':'EN'}</button><button class="ic" onclick="TT(event)">${TH==='dark'?'☀':'☾'}</button><button class="ic bg2" aria-label="menu" onclick="document.getElementById('nv').classList.toggle('open')"><svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="M2.5 4.5h11M2.5 8h11M2.5 11.5h11"/></svg></button></div></div></header>`;
-const foot=()=>`<footer><div class="w ft"><span>${T(U.foot)}</span><a href="legal.html">${T(U.legal)}</a></div></footer>`;
+// Keep the navbar's styles and markup in this versioned bundle so a single atomic release supplies both.
+(function initMaharaNavStyles(){
+ const viewport=document.querySelector('meta[name=viewport]');
+ if(viewport&&!viewport.content.includes('viewport-fit'))viewport.content+=',viewport-fit=cover';
+ const style=document.createElement('style');style.id='mh-navbar-styles';style.textContent=`
+/* Mahara navigation: kept out of page-content selectors. */
+.mh-nav{--mn-accent:var(--pri);--mn-edge:color-mix(in srgb,var(--mn-accent) 18%,var(--ln));--mn-tint:color-mix(in srgb,var(--mn-accent) 12%,var(--sf));--mn-surface:color-mix(in srgb,var(--sf) 96%,var(--mn-accent));background:color-mix(in srgb,var(--bg) 91%,transparent);border-color:var(--mn-edge)}
+.mh-nav .hd{gap:18px;position:relative}
+.mh-nav .logo{flex:none;white-space:nowrap}
+.mh-nav .logo img.lm{width:36px;height:36px}
+.mh-nav .mh-nav-icon{display:block;flex:none}
+.mh-nav .mh-nav-glyph,.mh-nav-open-icon,.mh-nav-close-icon{display:inline-grid;place-items:center;flex:none}
+.mh-nav .mh-nav-primary{display:flex;align-items:center;gap:3px;justify-content:center;margin:0;flex:1;flex-flow:row nowrap;position:static;background:none;padding:0;box-shadow:none;border:0}
+.mh-nav .mh-nav-link,.mh-nav .mh-nav-switch{color:var(--mut);line-height:1.2;min-height:42px;font-size:.88rem;display:inline-flex;align-items:center;gap:7px;white-space:nowrap;border:1px solid transparent;border-radius:10px;padding:7px 9px;font-weight:600;position:relative;text-decoration:none;transition:background .18s,color .18s,border-color .18s}
+.mh-nav .mh-nav-link:hover,.mh-nav .mh-nav-switch:hover{color:var(--ink);background:var(--sf2)}
+.mh-nav .mh-nav-link[aria-current=page],.mh-nav .mh-nav-switch[aria-expanded=true],.mh-nav .mh-nav-switch[data-current=true]{color:var(--mn-accent);background:var(--mn-tint);border-color:var(--mn-edge)}
+.mh-nav :is(a,button):focus-visible{outline:2px solid var(--mn-accent);outline-offset:2px}
+.mh-nav .mh-nav-tools{display:flex;align-items:center;gap:6px;margin-inline-start:auto;flex:none}
+.mh-nav .mh-nav-tools .ic,.mh-nav .mh-nav-switch{min-height:42px;box-shadow:none;transform:none;border-radius:10px;border-color:var(--mn-edge);background:var(--sf);color:var(--ink)}
+.mh-nav .mh-nav-tools .ic:hover{background:var(--mn-tint);color:var(--mn-accent);border-color:var(--mn-edge)}
+.mh-nav .mh-nav-tools .ic{width:42px;font:700 .76rem system-ui,sans-serif}
+.mh-nav .mh-nav-account{background:var(--mn-tint);border-color:var(--mn-edge);color:var(--mn-accent);min-width:42px;justify-content:center}
+.mh-nav .mh-nav-switch .mh-nav-close-icon,.mh-nav .mh-nav-switch[aria-expanded=true] .mh-nav-open-icon{display:none}
+.mh-nav .mh-nav-switch[aria-expanded=true] .mh-nav-close-icon{display:inline-grid}
+.mh-nav .mh-nav-dot{position:absolute;inset-inline-end:5px;top:5px;width:7px;height:7px;border-radius:50%;background:var(--bad)}
+.mh-nav #nv[hidden]{display:none}
+.mh-nav #nv{display:block;position:absolute;z-index:1;top:calc(100% + 8px);inset-inline:20px;margin:0;padding:17px 20px 20px;max-height:calc(100dvh - 88px);overflow:auto;overscroll-behavior:contain;border:1px solid var(--mn-edge);border-radius:17px;color:var(--ink);background:linear-gradient(155deg,var(--mn-surface),var(--sf) 60%);box-shadow:0 18px 65px -22px #0009,var(--sh)}
+.mh-nav-panel-heading{display:flex;align-items:center;gap:9px;padding:0 0 13px;margin-bottom:12px;border-bottom:1px solid var(--ln);font-size:1.03rem}
+.mh-nav-panel-mark{display:grid;place-items:center;border-radius:8px;width:32px;height:32px;color:var(--mn-accent);background:var(--mn-tint)}
+.mh-nav-groups{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
+.mh-nav-group{min-width:0}
+.mh-nav-kicker{font-weight:700;font-size:.78rem;color:var(--mn-accent);padding:0 8px 5px}
+.mh-nav-group-links{display:grid;gap:2px}
+.mh-nav-group-links .mh-nav-link{white-space:normal}
+.mh-nav .nb{flex:none;font-size:.68rem;line-height:17px}
+/* B: a flat icon dock, with an edge-aligned drawer. */
+.mh-nav[data-nav-layout=dock] .mh-nav-primary .mh-nav-link{flex-direction:column;gap:3px;font-size:.72rem;padding:4px 9px;min-width:55px;border-radius:9px}
+.mh-nav[data-nav-layout=dock] .mh-nav-primary .mh-nav-link[aria-current=page]{box-shadow:inset 0 -2px var(--mn-accent)}
+.mh-nav[data-nav-layout=dock] .mh-nav-primary .nb{position:absolute;inset-inline-end:3px;top:3px}
+.mh-nav[data-nav-layout=dock] #nv{inset-inline-start:auto;width:min(405px,calc(100vw - 28px));max-height:calc(100dvh - 86px)}
+.mh-nav[data-nav-layout=dock] .mh-nav-groups{grid-template-columns:1fr;gap:12px}
+.mh-nav[data-nav-layout=dock] .mh-nav-group-links{grid-template-columns:repeat(2,minmax(0,1fr))}
+/* C: a single launcher and a visual, card-based directory. */
+.mh-nav[data-nav-layout=atlas] .mh-nav-primary{display:none}
+.mh-nav[data-nav-layout=atlas] .mh-nav-switch{background:linear-gradient(130deg,var(--mn-tint),var(--sf));color:var(--mn-accent);padding:8px 14px}
+.mh-nav[data-nav-layout=atlas] .mh-nav-groups{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.mh-nav[data-nav-layout=atlas] .mh-nav-group{padding:12px;border-radius:13px;background:color-mix(in srgb,var(--sf2) 77%,transparent);border:1px solid var(--ln)}
+.mh-nav[data-nav-layout=atlas] .mh-nav-group-links{display:flex;flex-wrap:wrap;gap:5px}
+.mh-nav[data-nav-layout=atlas] .mh-nav-group-links .mh-nav-link{background:var(--sf);border-color:var(--ln);min-height:38px}
+.mh-nav[data-nav-layout=atlas] .mh-nav-group-links .mh-nav-link:hover,.mh-nav[data-nav-layout=atlas] .mh-nav-group-links .mh-nav-link[aria-current=page]{background:var(--mn-tint);border-color:var(--mn-edge)}
+@media(max-width:1120px){.mh-nav .mh-nav-tools .mh-nav-account .mh-nav-text{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}.mh-nav .hd{gap:10px}}
+@media(max-width:960px){.mh-nav .mh-nav-primary .mh-nav-secondary{display:none}}
+@media(max-width:725px){
+ .mh-nav .mh-nav-primary,.mh-nav[data-nav-layout=dock] .mh-nav-primary{display:none}
+ .mh-nav .hd{padding-inline:14px;gap:8px}
+ .mh-nav .mh-nav-tools{gap:5px}
+ .mh-nav #nv{inset-inline:10px;padding:12px}
+ .mh-nav-groups{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+ .mh-nav .mh-nav-group-links .mh-nav-link{font-size:.85rem;padding:7px;min-height:44px}
+ .mh-nav[data-nav-layout=dock] #nv{inset-inline-end:10px}
+ .mh-nav[data-nav-layout=atlas] .mh-nav-groups{grid-template-columns:1fr}
+}
+@media(max-width:410px){.mh-nav .mh-nav-switch:not([aria-expanded=true])>span:nth-child(3),.mh-nav .mh-nav-switch[aria-expanded=true]>span:nth-child(3){display:none}.mh-nav .mh-nav-switch,.mh-nav[data-nav-layout=atlas] .mh-nav-switch{width:42px;padding:0;justify-content:center}}
+@media(max-width:345px){.mh-nav .hd{padding-inline:10px}.mh-nav .logo{gap:6px}.mh-nav .logo .wl{font-size:1.1rem}.mh-nav .logo img.lm{width:32px;height:32px}}
+
+/* The mobile bar is separate from the sticky header so fixed anchoring survives its blur. */
+.mh-nav-bottom,.mh-mobile-directory{display:none}
+@media(max-width:725px){
+ :root{--mh-safe-bottom:env(safe-area-inset-bottom,0px);--mh-bottom-bar:calc(60px + var(--mh-safe-bottom))}
+ body{padding-block-end:var(--mh-bottom-bar)}
+ html{scroll-padding-block-end:calc(var(--mh-bottom-bar) + 10px)}
+ .mh-nav .mh-nav-switch,.mh-nav #nv{display:none}
+ .mh-nav-bottom{position:fixed;z-index:25;inset:auto 0 0;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:2px;margin:0;padding:4px 5px calc(4px + var(--mh-safe-bottom));background:color-mix(in srgb,var(--bg) 95%,var(--sf));border:0;border-block-start:1px solid color-mix(in srgb,var(--pri) 21%,var(--ln));box-shadow:0 -10px 24px -21px #000a}
+ .mh-nav-bottom a{display:grid;justify-items:center;align-content:center;gap:2px;min-height:51px;padding:3px 1px;border-radius:10px;color:var(--mut);line-height:1.2;font-size:.73rem;font-weight:600;white-space:nowrap}
+ .mh-nav-bottom a:hover,.mh-nav-bottom a[aria-current=page]{color:var(--pri);background:color-mix(in srgb,var(--pri) 12%,var(--sf));box-shadow:none;border-radius:10px}
+ .mh-nav-bottom a:focus-visible{outline:2px solid var(--pri);outline-offset:-2px}
+ .mh-nav-mobile-glyph{display:grid;place-items:center;min-height:23px;min-width:30px;position:relative}
+ .mh-nav-mobile-glyph .nb{position:absolute;inset-inline-end:-8px;top:-2px;font-size:.62rem;line-height:15px}
+ #as .fab{bottom:calc(var(--mh-bottom-bar) + 14px)}
+ #as .pn{bottom:calc(var(--mh-bottom-bar) + 79px);height:min(540px,calc(100dvh - var(--mh-bottom-bar) - 100px))}
+ .mh-mobile-directory{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 12px;padding-block:12px 16px}
+ .mh-mobile-directory h2{grid-column:1/-1;font-family:inherit;font-size:1rem;margin:0 0 4px}
+ .mh-mobile-directory h2::after{display:none}
+ .mh-mobile-directory a{display:flex;align-items:center;gap:7px;min-height:44px;font-size:.85rem;color:var(--mut)}
+ .mh-mobile-directory a:hover,.mh-mobile-directory a:focus-visible,.mh-mobile-directory a[aria-current=page]{color:var(--pri)}
+ body>.toast{bottom:calc(var(--mh-bottom-bar) + 16px)}
+}
+`;document.head.append(style);
+})();
+const NAV_LAYOUT='studio'; // desktop: studio | dock | atlas
+const nav=[['index','home'],['journey','jrn'],['courses','crs'],['internships','int'],['community','com'],['advisor','adv'],['companies','cmp'],['exam','exm'],['interview','itv'],['tutor','tut'],['leaderboard','top'],['challenge','chl'],['account','acc'],['admin','adm'],['auth','login']];
+const NAV_ICONS={
+ index:'M3 10.5 12 3l9 7.5M5 9v11h14V9M10 20v-6h4v6',
+ journey:'M6 8v1a3 3 0 0 0 3 3h6a3 3 0 0 1 3 3v1M6 8a2 2 0 1 0 0-4 2 2 0 0 0 0 4Zm12 12a2 2 0 1 0 0-4 2 2 0 0 0 0 4Z',
+ courses:'M12 6a6 6 0 0 0-4-2H3v14h5a6 6 0 0 1 4 2m0-14a6 6 0 0 1 4-2h5v14h-5a6 6 0 0 0-4 2V6',
+ internships:'M3 8h18v12H3zM8 8V5h8v3M3 13h18m-11 0v2h4v-2',
+ community:'M7 10a3 3 0 1 0 0-6 3 3 0 0 0 0 6Zm-5 9v-2a4 4 0 0 1 4-4h2a4 4 0 0 1 4 4v2m4-15a3 3 0 0 1 0 6m2 3a4 4 0 0 1 4 4v2',
+ advisor:'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18Zm3.5-12.5-2 5-5 2 2-5 5-2Z',
+ companies:'M3 21h18M5 21V4h9v17m0-12h5v12M8 8h3m-3 4h3m-3 4h3',
+ exam:'M8 5H5v16h14V5h-3M8 3h8v4H8zM8 13l2 2 5-5',
+ interview:'M4 5h16v12h-9l-5 4v-4H4V5Zm4 5h8m-8 3h5',
+ tutor:'M12 2v4m-2-4h4M5 7h14v13H5zM2 11v5m20-5v5M9 12h.01m6-.01h.01M9 16h6',
+ leaderboard:'M8 4h8v6a4 4 0 0 1-8 0V4Zm0 2H4v2a4 4 0 0 0 4 4m8-6h4v2a4 4 0 0 1-4 4m-4 2v5m-4 1h8',
+ challenge:'m13 2-8 12h6l-1 8 9-12h-6l1-8Z',
+ account:'M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8Zm-7 8v-1a4 4 0 0 1 4-4h6a4 4 0 0 1 4 4v1',
+ admin:'m12 3 8 3v5c0 5-4 8-8 10-4-2-8-5-8-10V6l8-3Zm-3 9 2 2 4-4',
+ auth:'M13 4h6v16h-6M3 12h12m-4-4 4 4-4 4',
+ sun:'M12 16a4 4 0 1 0 0-8 4 4 0 0 0 0 8Zm0-14v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5',
+ moon:'M20.5 15.2A8.5 8.5 0 0 1 8.8 3.5a9 9 0 1 0 11.7 11.7Z',
+ menu:'M4 6h16M4 12h16M4 18h16', grid:'M4 4h6v6H4zm10 0h6v6h-6zM4 14h6v6H4zm10 0h6v6h-6z',
+ dots:'M5 12h.01m7 0h.01m7 0h.01', close:'m6 6 12 12M18 6 6 18', wave:'M3 8v8m4-12v16m5-18v20m5-16v12m4-9v6'};
+const navI=(id)=>`<svg class="mh-nav-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${id==='dots'?3:1.7}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="${NAV_ICONS[id]}"/></svg>`;
+const navTab=(id,cl='')=>{
+ const label=T(U[nav.find(n=>n[0]===id)[1]]),count=id==='community'&&ME&&ME.unread>0?num(ME.unread):'';
+ return `<a class="mh-nav-link ${cl}" href="${id}.html"${P===id?' aria-current="page"':''}><span class="mh-nav-glyph">${navI(id)}</span><span class="mh-nav-text">${label}</span>${count?`<b class="nb" aria-label="${T(['ردود جديدة','New replies'])}: ${count}">${count}</b>`:''}</a>`;
+};
+const navGroups=[
+ [['البداية والتعلّم','Getting started & learning'],['index','advisor','journey','courses','tutor']],
+ [['فرص وشغل','Career & opportunities'],['internships','companies','interview','exam']],
+ [['المجتمع','Community'],['community','challenge','leaderboard']],
+ [['الحساب','Account'],['account','auth','admin']]
+];
+const navVisible=id=>id==='admin'?ME&&ME.role==='admin':id==='auth'?!ME:true;
+function navSet(open,restore=false){
+ const menu=document.getElementById('nv'), trigger=document.getElementById('mh-nav-switch');
+ if(!menu||!trigger)return;
+ menu.hidden=!open;trigger.setAttribute('aria-expanded',String(open));
+ trigger.setAttribute('aria-label',open?T(['اقفل القائمة','Close navigation']):T(['افتح القائمة','Open navigation']));
+ if(restore)trigger.focus();
+}
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&document.getElementById('nv')?.hidden===false){e.preventDefault();navSet(false,true);}});
+document.addEventListener('click',e=>{if(!e.target.closest('.mh-nav')&&document.getElementById('nv')?.hidden===false)navSet(false);});
+const navMobile=()=>{
+ const tabs=[['index',['الرئيسية','Home']],['journey',['رحلتي','Journey']],['courses',['الكورسات','Courses']],['internships',['التدريب','Training']],['community',['المجتمع','Community']]];
+ return `<nav class="mh-nav-bottom" aria-label="${T(['التنقل الرئيسي','Main navigation'])}">${tabs.map(([id,label])=>{
+  const count=id==='community'&&ME&&ME.unread>0?num(ME.unread):'';
+  return `<a href="${id}.html"${P===id?' aria-current="page"':''}><span class="mh-nav-mobile-glyph">${navI(id)}${count?`<b class="nb" aria-label="${T(U.notif)}: ${count}">${count}</b>`:''}</span><span>${T(label)}</span></a>`;
+ }).join('')}</nav>`;
+};
+const head=()=>{
+ const primary=['index','journey','courses','internships','community'], activeInMenu=!primary.includes(P)&&P!==(ME?'account':'auth')&&P!=='legal';
+ return svgDefs()+`<header class="mh-nav" data-nav-layout="${NAV_LAYOUT}"><div class="w hd">
+ <a class="logo" href="index.html"><img class="lm" src="logo-icon.svg" alt="" width="34" height="34"><span class="${L?'wl':'wa'}">${L?'mahara':'مِهارة'}</span></a>
+ <nav class="mh-nav-primary" aria-label="${T(['روابط أساسية','Main navigation'])}">${primary.map(id=>navTab(id,id==='journey'||id==='internships'?'mh-nav-secondary':'')).join('')}</nav>
+ <div class="tools mh-nav-tools">
+ <button id="mh-nav-switch" class="mh-nav-switch" type="button" aria-label="${T(['افتح القائمة','Open navigation'])}" aria-expanded="false" aria-controls="nv" onclick="navSet(this.getAttribute('aria-expanded')!=='true')"${activeInMenu?' data-current="true"':''}>
+ <span class="mh-nav-open-icon">${navI(NAV_LAYOUT==='atlas'?'grid':'menu')}</span><span class="mh-nav-close-icon">${navI('close')}</span><span>${T(NAV_LAYOUT==='atlas'?['أقسام المنصة','Explore Mahara']:['القائمة','Menu'])}</span>${ME&&ME.unread>0?`<span class="mh-nav-dot" aria-hidden="true"></span>`:''}</button>
+ <button class="ic mh-nav-lang" type="button" aria-label="${T(['Switch to English','التبديل للعربية'])}" onclick="L=1-L;S('mh_l',L);R();document.querySelector('.mh-nav-lang')?.focus()">${L?'ع':'EN'}</button>
+ <button class="ic mh-nav-theme" type="button" aria-label="${TH==='dark'?T(['الوضع الفاتح','Light theme']):T(['الوضع الداكن','Dark theme'])}" onclick="TT(event)">${navI(TH==='dark'?'sun':'moon')}</button>
+ ${navTab(ME?'account':'auth','mh-nav-account')}
+ </div>
+ <nav id="nv" class="mh-nav-panel" aria-label="${T(['كل أقسام مهارة','All Mahara sections'])}" hidden>
+ <div class="mh-nav-panel-heading"><span class="mh-nav-panel-mark">${navI('grid')}</span><strong>${T(['أقسام مِهارة','Explore Mahara'])}</strong></div>
+ <div class="mh-nav-groups">${navGroups.map(([g,ids])=>`<div class="mh-nav-group"><div class="mh-nav-kicker">${T(g)}</div><div class="mh-nav-group-links">${ids.filter(navVisible).map(id=>navTab(id)).join('')}</div></div>`).join('')}</div>
+ </nav></div></header>${navMobile()}`;
+};
+const foot=()=>`<footer><div class="w mh-mobile-directory"><h2>${T(['باقي أقسام مهارة','More from Mahara'])}</h2>${['advisor','companies','exam','interview','tutor','leaderboard','challenge','account','admin'].filter(navVisible).map(id=>navTab(id)).join('')}</div><div class="w ft"><span>${T(U.foot)}</span><a href="legal.html">${T(U.legal)}</a></div></footer>`;
 const chips=(arr,cur,fn)=>`<div class="row">${arr.map(k=>`<button class="chip ${cur===k?'on':''}" type="button" onclick="${fn}('${k}')">${T(U[k])}</button>`).join('')}</div>`;
 const recCard=r=>`<div class="card"><div class="row" style="justify-content:space-between"><h3>${T(TR[r.t])}</h3><span class="badge free">${num(r.pc)}% ${T(U.match)}</span></div><div class="bar"><i style="width:${r.pc}%"></i></div>${r.why&&r.why.length?`<div class="mut"><b>${T(U.because)}</b> ${r.why.map(T).join(' • ')}</div>`:''}<div class="mut"><b>${T(U.jobs)}:</b> ${T(INFO[r.t].j)}</div><div class="mut"><b>${T(U.skills)}:</b> ${INFO[r.t].k}</div><div class="row mt"><a class="btn" href="internships.html?t=${r.t}">${T(U.int)}</a><a class="btn" href="courses.html?t=${r.t}">${T(U.crs)}</a></div></div>`;
 function R(){document.documentElement.lang=L?'en':'ar';document.documentElement.dir=L?'ltr':'rtl';document.documentElement.dataset.theme=TH;document.title=L?'Mehara':'مِهارة';let b='';if(P==='journey')b=jrPage();
