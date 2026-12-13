@@ -1,57 +1,57 @@
 {
  "sources": {
   "nti-summer": {
-   "lastSeenAt": "2026-12-13T20:00:04.543Z",
-   "lastOkAt": "2026-12-13T20:00:04.543Z",
+   "lastSeenAt": "2026-12-13T22:21:24.920Z",
+   "lastOkAt": "2026-12-13T22:21:24.920Z",
    "misses": 0,
    "lastError": null,
    "hash": "9b91031858e6"
   },
   "amideast-internships": {
-   "lastSeenAt": "2026-12-13T20:00:06.361Z",
-   "lastOkAt": "2026-12-13T20:00:06.361Z",
+   "lastSeenAt": "2026-12-13T22:21:27.275Z",
+   "lastOkAt": "2026-12-13T22:21:27.275Z",
    "misses": 0,
    "lastError": null,
    "hash": "c3b679252d25"
   },
   "efe-job-placement": {
-   "lastSeenAt": "2026-12-13T20:00:07.828Z",
-   "lastOkAt": "2026-12-13T20:00:07.828Z",
+   "lastSeenAt": "2026-12-13T22:21:28.704Z",
+   "lastOkAt": "2026-12-13T22:21:28.704Z",
    "misses": 0,
    "lastError": null,
    "hash": "9c8415d2b7d8"
   },
   "vodafone-discover": {
-   "lastSeenAt": "2026-12-13T20:00:10.297Z",
-   "lastOkAt": "2026-12-13T20:00:10.297Z",
+   "lastSeenAt": "2026-12-13T22:21:31.182Z",
+   "lastOkAt": "2026-12-13T22:21:31.182Z",
    "misses": 0,
    "lastError": null,
    "hash": "55b20432cff5"
   },
   "outreachy": {
-   "lastSeenAt": "2026-12-13T20:00:11.998Z",
-   "lastOkAt": "2026-12-13T20:00:11.998Z",
+   "lastSeenAt": "2026-12-13T22:21:32.882Z",
+   "lastOkAt": "2026-12-13T22:21:32.882Z",
    "misses": 0,
    "lastError": null,
    "hash": "30d821a2e772"
   },
   "mlh-fellowship": {
-   "lastSeenAt": "2026-12-13T20:00:13.526Z",
-   "lastOkAt": "2026-12-13T20:00:13.526Z",
+   "lastSeenAt": "2026-12-13T22:21:34.459Z",
+   "lastOkAt": "2026-12-13T22:21:34.459Z",
    "misses": 0,
    "lastError": null,
    "hash": "93603651cad1"
   },
   "forage-simulations": {
-   "lastSeenAt": "2026-12-13T20:00:14.953Z",
-   "lastOkAt": "2026-12-13T20:00:14.953Z",
+   "lastSeenAt": "2026-12-13T22:21:35.811Z",
+   "lastOkAt": "2026-12-13T22:21:35.811Z",
    "misses": 0,
    "lastError": null,
    "hash": "fb8dc78cd20b"
   },
   "gsoc": {
-   "lastSeenAt": "2026-12-13T20:00:16.239Z",
-   "lastOkAt": "2026-12-13T20:00:16.239Z",
+   "lastSeenAt": "2026-12-13T22:21:37.085Z",
+   "lastOkAt": "2026-12-13T22:21:37.085Z",
    "misses": 0,
    "lastError": null,
    "hash": "90b0f9f31fde"
@@ -74,63 +74,85 @@
    "backoffStatus": 429
   },
   "schneider-internships": {
-   "lastSeenAt": "2026-12-13T20:00:20.039Z",
-   "lastOkAt": "2026-12-13T20:00:20.039Z",
+   "lastSeenAt": "2026-12-13T22:21:38.456Z",
+   "lastOkAt": "2026-12-13T22:21:38.456Z",
    "misses": 0,
    "lastError": null,
-   "hash": "103648a56e27"
+   "hash": "4e417c6f93dd"
   },
   "microsoft-university": {
-   "lastSeenAt": "2026-12-13T20:00:22.005Z",
-   "lastOkAt": "2026-12-13T20:00:22.005Z",
+   "lastSeenAt": "2026-12-13T22:21:40.934Z",
+   "lastOkAt": "2026-12-13T22:21:40.934Z",
    "misses": 0,
    "lastError": null,
-   "hash": "7c133c96236b"
+   "hash": "b1b0ac425143"
   },
   "orange-careers": {
-   "lastSeenAt": "2026-12-13T20:00:24.149Z",
-   "lastOkAt": "2026-12-13T20:00:24.149Z",
+   "lastSeenAt": "2026-12-13T22:21:42.887Z",
+   "lastOkAt": "2026-12-13T22:21:42.887Z",
    "misses": 0,
    "lastError": null,
-   "hash": "171cf37d0cac"
+   "hash": "4a6f7f5d2f51"
   },
   "pg-careers": {
-   "lastSeenAt": "2026-12-13T20:00:25.969Z",
-   "lastOkAt": "2026-12-13T20:00:25.969Z",
+   "lastSeenAt": "2026-12-13T22:21:44.662Z",
+   "lastOkAt": "2026-12-13T22:21:44.662Z",
    "misses": 0,
    "lastError": null,
-   "hash": "d564cd40f844"
+   "hash": "b37569e20c69"
   },
   "synopsys-careers": {
-   "lastSeenAt": "2026-12-13T20:00:27.769Z",
-   "lastOkAt": "2026-12-13T20:00:27.769Z",
+   "lastSeenAt": "2026-12-13T22:21:46.219Z",
+   "lastOkAt": "2026-12-13T22:21:46.219Z",
    "misses": 0,
    "lastError": null,
-   "hash": "3253e93d956f"
+   "hash": "78137f8224b1"
   },
   "siemens-jobs": {
-   "lastSeenAt": "2026-12-13T20:00:32.565Z",
-   "lastOkAt": "2026-12-13T20:00:32.565Z",
+   "lastSeenAt": "2026-12-13T22:21:50.726Z",
+   "lastOkAt": "2026-12-13T22:21:50.726Z",
    "misses": 0,
    "lastError": null,
    "hash": "9ec178dfc404"
   },
   "amazon-egypt": {
-   "lastSeenAt": "2026-12-13T20:00:34.913Z",
-   "lastOkAt": "2026-12-13T20:00:34.913Z",
+   "lastSeenAt": "2026-12-13T22:21:52.494Z",
+   "lastOkAt": "2026-12-13T22:21:52.494Z",
    "misses": 0,
    "lastError": null,
    "hash": "304fa648c0e1"
   },
   "luciq-careers": {
-   "lastSeenAt": "2026-12-13T20:00:36.362Z",
-   "lastOkAt": "2026-12-13T20:00:36.362Z",
+   "lastSeenAt": "2026-12-13T22:21:53.809Z",
+   "lastOkAt": "2026-12-13T22:21:53.809Z",
    "misses": 0,
    "lastError": null,
    "hash": "1e1921d8c7eb"
   }
  },
  "runs": [
+  {
+   "at": "2026-12-13T22:21:53.809Z",
+   "checked": 17,
+   "ok": 16,
+   "unreachable": 0,
+   "changed": [
+    "schneider-internships",
+    "microsoft-university",
+    "orange-careers",
+    "pg-careers",
+    "synopsys-careers"
+   ],
+   "opened": [],
+   "closed": [],
+   "candidates": 1,
+   "queued": 0,
+   "skippedBackoff": 1,
+   "backedOff": [
+    "valeo-git (backed off until 2026-12-13T23:59:59Z, last 429)"
+   ],
+   "errors": []
+  },
   {
    "at": "2026-12-13T20:00:36.362Z",
    "checked": 17,
@@ -340,12 +362,13 @@
  ],
  "lastRunAt": null,
  "lastRun": {
-  "at": "2026-12-13T20:00:36.362Z",
+  "at": "2026-12-13T22:21:53.809Z",
   "checked": 17,
   "ok": 16,
-  "unreachable": 1,
+  "unreachable": 0,
   "changed": [
    "schneider-internships",
+   "microsoft-university",
    "orange-careers",
    "pg-careers",
    "synopsys-careers"
@@ -354,13 +377,11 @@
   "closed": [],
   "candidates": 1,
   "queued": 0,
-  "skippedBackoff": 0,
+  "skippedBackoff": 1,
   "backedOff": [
-   "valeo-git (http 429, backed off until 2026-12-13T23:59:59Z)"
+   "valeo-git (backed off until 2026-12-13T23:59:59Z, last 429)"
   ],
-  "errors": [
-   "valeo-git: http 429 -> backed off for the rest of the day"
-  ]
+  "errors": []
  },
- "lastGoodRunAt": "2026-12-13T20:00:36.362Z"
+ "lastGoodRunAt": "2026-12-13T22:21:53.809Z"
 }
