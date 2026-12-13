@@ -19,6 +19,7 @@ CREATE TABLE IF NOT EXISTS apps(uid INTEGER,oid INTEGER,status TEXT DEFAULT 'app
 try{db.exec("ALTER TABLE users ADD COLUMN role TEXT DEFAULT 'user'")}catch{}
 try{db.exec("ALTER TABLE users ADD COLUMN track TEXT")}catch{}
 try{db.exec("ALTER TABLE users ADD COLUMN photo TEXT")}catch{}
+if(!db.prepare('PRAGMA table_info(users)').all().some(c=>c.name==='accent'))db.exec('ALTER TABLE users ADD COLUMN accent TEXT');
 db.exec(`CREATE TABLE IF NOT EXISTS posts(id INTEGER PRIMARY KEY AUTOINCREMENT,uid INTEGER,track TEXT,title TEXT,body TEXT,created INTEGER,pin INTEGER DEFAULT 0);
 CREATE TABLE IF NOT EXISTS replies(id INTEGER PRIMARY KEY AUTOINCREMENT,pid INTEGER,uid INTEGER,body TEXT,created INTEGER);
 CREATE TABLE IF NOT EXISTS plikes(pid INTEGER,uid INTEGER,PRIMARY KEY(pid,uid));
@@ -169,7 +170,7 @@ const hits=new Map();
 function limit(key,max,ms){const n=Date.now(),a=(hits.get(key)||[]).filter(x=>n-x<ms);if(a.length>=max)throw new HE(429,'rate');a.push(n);hits.set(key,a)}
 setInterval(()=>{const n=Date.now();for(const[k,a]of hits){if(!a.some(x=>n-x<9e5))hits.delete(k)}db.prepare('DELETE FROM sessions WHERE exp<?').run(n)},6e5).unref();
 const cookie=(req,k)=>{const m=(req.headers.cookie||'').split(/;\s*/).find(x=>x.startsWith(k+'='));return m?m.slice(k.length+1):null};
-function user(req){const t=cookie(req,'sid');if(!t)return null;return db.prepare('SELECT u.id,u.name,u.email,u.domain,u.role,u.track,u.photo FROM sessions s JOIN users u ON u.id=s.uid WHERE s.th=? AND s.exp>?').get(sha(t),Date.now())||null}
+function user(req){const t=cookie(req,'sid');if(!t)return null;return db.prepare('SELECT u.id,u.name,u.email,u.domain,u.role,u.track,u.photo,u.accent FROM sessions s JOIN users u ON u.id=s.uid WHERE s.th=? AND s.exp>?').get(sha(t),Date.now())||null}
 function login(res,uid){const t=crypto.randomBytes(32).toString('hex');db.prepare('INSERT INTO sessions VALUES(?,?,?)').run(sha(t),uid,Date.now()+30*864e5);res.setHeader('Set-Cookie',`sid=${t}; HttpOnly; SameSite=Lax; Path=/; Max-Age=${30*86400}${E.NODE_ENV==='production'?'; Secure':''}`)}
 const str=(v,min,max)=>{if(typeof v!=='string')throw new HE(400,'invalid');v=v.trim();if(v.length<min||v.length>max)throw new HE(400,'invalid');return v};
 const need=(req,adm)=>{const u=user(req);if(!u)throw new HE(401,'auth');if(adm&&u.role!=='admin')throw new HE(403,'auth');return u};
@@ -250,6 +251,8 @@ const R={
  const salt=crypto.randomBytes(16).toString('hex');let id;try{id=db.prepare('INSERT INTO users(name,email,hash,salt,domain,created) VALUES(?,?,?,?,?,?)').run(name,email,hashPw(pw,salt),salt,domain,Date.now()).lastInsertRowid}catch{throw new HE(409,'exists')}login(res,id);return{user:{id:Number(id),name,email,domain,role:'user'}}},
 'POST login':async(req,res,b)=>{limit('log'+req.ip,60,9e5);const email=str(b.email,3,120).toLowerCase();limit('logE'+email,10,9e5);const pw=str(b.password,1,200),u=db.prepare('SELECT * FROM users WHERE email=?').get(email);const ok=u&&crypto.timingSafeEqual(Buffer.from(hashPw(pw,u.salt),'hex'),Buffer.from(u.hash,'hex'));if(!ok)throw new HE(401,'creds');login(res,u.id);return{user:{id:u.id,name:u.name,email:u.email,domain:u.domain,role:u.role}}},
 'POST logout':async(req,res)=>{const t=cookie(req,'sid');if(t)db.prepare('DELETE FROM sessions WHERE th=?').run(sha(t));res.setHeader('Set-Cookie','sid=; HttpOnly; Path=/; Max-Age=0');return{ok:1}},
+// Account-specific appearance; `null` restores the platform default.
+'PUT profile/theme':async(req,res,b)=>{const u=need(req);limit('theme'+u.id,30,600000);const raw=b?.accent;if(raw!==null&&(typeof raw!=='string'||!/^#[0-9a-f]{6}$/i.test(raw)))throw new HE(400,'invalid');const accent=raw===null?null:raw.toLowerCase();db.prepare('UPDATE users SET accent=? WHERE id=?').run(accent,u.id);return{accent}},
 'PUT profile':async(req,res,b)=>{const u=need(req);if(!['voc','tech','both'].includes(b.domain))throw new HE(400,'invalid');db.prepare('UPDATE users SET domain=? WHERE id=?').run(b.domain,u.id);return{user:{...u,domain:b.domain}}},
 'POST advisor':async(req,res,b)=>{const u=need(req);if(!Array.isArray(b.answers)||b.answers.length>20||!Array.isArray(b.recs)||b.recs.length>6)throw new HE(400,'invalid');const recs=b.recs.map(r=>{if(!TRACKS.includes(r.t)||!(r.pc>=0&&r.pc<=100))throw new HE(400,'invalid');return{t:r.t,pc:Math.round(r.pc)}});db.prepare('INSERT INTO results(uid,kind,data,created) VALUES(?,?,?,?)').run(u.id,'advisor',JSON.stringify({answers:b.answers.map(n=>n|0),recs}),Date.now());return{ok:1}},
 'POST result':async(req,res,b)=>{const u=need(req),d=b.data||{};let data;if(b.kind==='exam'){const total=+d.total,score=+d.score;if(!(total>=1&&total<=50&&score>=0&&score<=total))throw new HE(400,'invalid');data={topic:str(d.topic,1,80),score:score|0,total:total|0};
@@ -404,7 +407,7 @@ const DED=new Map(),DEDT=8000;
 const DEDROUTES=new Set(['POST community/post','POST community/reply','POST challenge/submit','POST challenge/vote','POST community/join']);
 setInterval(()=>{const now=Date.now();for(const[k,v]of DED)if(now-v.t>DEDT)DED.delete(k)},60000).unref();
 // ---------- server ----------
-const MIME={'.html':'text/html; charset=utf-8','.css':'text/css; charset=utf-8','.js':'text/javascript; charset=utf-8','.webmanifest':'application/manifest+json; charset=utf-8','.png':'image/png','.svg':'image/svg+xml','.json':'application/json; charset=utf-8'};
+const MIME={'.html':'text/html; charset=utf-8','.css':'text/css; charset=utf-8','.js':'text/javascript; charset=utf-8','.webmanifest':'application/manifest+json; charset=utf-8','.png':'image/png','.webp':'image/webp','.svg':'image/svg+xml','.json':'application/json; charset=utf-8'};
 const SEC={'X-Content-Type-Options':'nosniff','X-Frame-Options':'DENY','Referrer-Policy':'same-origin','Content-Security-Policy':"default-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; script-src 'self' 'unsafe-inline'; connect-src 'self'; frame-ancestors 'none'"};
 
 // ---------- generated PWA icons (no binary assets in the repo) ----------

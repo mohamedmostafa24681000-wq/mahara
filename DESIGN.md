@@ -1,0 +1,79 @@
+# مِهارة — visual identity spec
+
+Internal. Every page and every future edit follows this. If a rule here conflicts with a page's local styling, the page is wrong.
+
+## 1. Tokens (single source: `mhPalette()` in `app.js`)
+
+One chosen accent hue derives the entire palette. Nothing hardcodes a colour.
+
+| Token | Rule |
+| --- | --- |
+| `--mh-accent-base` | the accent exactly as picked |
+| `--pri` | accent adjusted to at least 5.05:1 against the surface it sits on |
+| `--pri2` | accent shifted 22% toward the theme endpoint, same guard |
+| `--a1 / --a2 / --a3` | ramp: light, base, deep |
+| `--btn1 / --btn2` | gradient stops for filled actions (5.05:1 against white) |
+| `--onp / --onbtn` | text on accent / on filled action |
+| `--bg` | page: hue at 30% saturation, L 4.4 (dark) / 97.2 (light) |
+| `--sf` | surface: hue at 28% sat, L 8.8 (dark) / 100 (light) |
+| `--sf2` | raised surface: L 12.8 (dark) / 94.4 (light) |
+| `--ln` | border/divider: L 18.5 (dark) / 87.5 (light) |
+| `--ink` | text: L 96 (dark) / 11 (light), lifted to 10.5:1 against `--sf` |
+| `--mut` | secondary text: lifted to 4.7:1 against `--bg` |
+| `--sh` | shadow tinted with the hue, never neutral grey |
+
+Semantic colours (`--ok`, `--bad`, `--warn`) stay fixed and are never used for decoration.
+
+## 2. Type
+
+| Level | Size | Weight | Face |
+| --- | --- | --- | --- |
+| h1 | `clamp(1.75rem, 3.3vw, 2.5rem)` | 600 | display |
+| hero h1 | `clamp(2.3rem, 5.1vw, 3.85rem)`, lh 1.16 | 700 | display |
+| h2 | `clamp(1.28rem, 2vw, 1.55rem)`, lh 1.35 | 600 | display |
+| h3 | `1.03rem`, lh 1.45 | 600 | body |
+| body | `0.95rem`, lh 1.7 | 400 | body |
+| secondary `.mut` | `0.9rem`, lh 1.75 | 400 | body |
+| micro `.demo` | `0.8rem` | 400 | body |
+
+Faces: body = IBM Plex Sans Arabic 400/600. Display = Amiri 400 for Arabic, Playfair Display 600 for Latin and numerals. No other family, no other weights. `display=swap` always.
+
+## 3. Space, shape, elevation
+
+- Spacing scale: 4, 8, 12, 16, 20, 24, 32, 40, 56, 72. Sections: `clamp(34px, 4.6vw, 56px)` block padding.
+- Radius scale: 4 (swatch), 8 (chip icon), 10 (input/button), 12 (small card), 14 (card), 16 (panel), 22 (hero visual). Nothing else.
+- Cards: one shape, `1px` gradient border via `background-clip: padding-box, border-box`, top-stop accent at 22% (dark) / 9% (light), shadow `--sh`.
+- Section header: title, then a 34px accent underline 9px below, then the supporting line. Same order and spacing everywhere.
+- Grid: `repeat(auto-fill, minmax(252px, 1fr))`; 2- and 3-item grids centre at 680/1000 max width; nothing stretches an orphan.
+
+## 4. Icons
+
+- One family: 24×24 viewBox, `fill: none`, `stroke: currentColor`, `stroke-width: 1.7`, round caps and joins. Never mix in an emoji or a second icon set.
+- Sizes: 14, 16, 18, 20, 24. Inline icons 16; nav 20; tile icons 21; nothing arbitrary.
+- Tile: 42px (36 on phones), radius 12 (10 on phones), filled with `--btn1`→`--btn2`, icon in `--onbtn`.
+- An icon id that has no path is a bug, not a blank tile: every `navI(id)` must resolve in `NAV_ICONS`.
+
+## 5. Motion
+
+| Use | Duration | Easing |
+| --- | --- | --- |
+| hover / press | 150–200ms | ease |
+| entrance (`.rv`) | 450ms, 50ms stagger, max 4 steps | cubic-bezier(.2,.8,.2,1) |
+| panel / palette open | 250ms | ease-out |
+| ambient (hero drift, glow) | 9–22s | ease-in-out alternate |
+
+Everything above collapses under `prefers-reduced-motion: reduce`: no entrance offset, no ambient animation, no transition longer than a state change.
+
+## 6. Imagery
+
+- Every cover: WebP, 16/10, `object-fit: cover`, `object-position: center 52%`, bottom-up overlay `linear-gradient(0deg, bg 78%, bg 24%, transparent 74%)`, icon chip 26px at the inline-start bottom corner, `loading="lazy" decoding="async"` except the hero.
+- Hero art: 16/6.2 panel, radius 22, accent hairline, fades into `--bg` so it hands over to the next section.
+- No image is used twice for two different meanings on the same screen.
+
+## 7. Brand motif
+
+The crystal above the open book, taken from the hero. It repeats as: the logo mark, the icon chip on every cover, the accent tile glow, and the section divider rule (a short 34px stroke, the same length everywhere). Nothing else carries it; one appearance per screen region.
+
+## 8. Accent flow
+
+Whatever hue is picked: icons (`--pri`), gradients (`--a1..--a3`, `--btn1/--btn2`), dividers and borders (`--ln` mixed with `--pri`), focus rings (`--pri`, 2px, offset 2), charts (`--a3`→`--a1`), image overlays (`--bg`, itself derived), and the hero background all move together. A page that keeps a fixed colour while the accent changes is a bug.
