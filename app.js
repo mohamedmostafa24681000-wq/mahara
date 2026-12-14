@@ -1092,6 +1092,14 @@ function mhReveal(){
  }
  // content that lands after the first paint (data-driven lists) joins the same cascade
  if(!mhReveal._t)mhReveal._t=setTimeout(()=>{mhReveal._t=0;mhReveal()},700);
+ [420,1100,2200].forEach(ms=>setTimeout(mhSweep,ms));
+}
+// safety net: anything already on screen is never left invisible, whatever the observer did
+function mhSweep(){
+ document.querySelectorAll('#app .rv:not(.in)').forEach(e=>{
+  const r=e.getBoundingClientRect();
+  if(r.height>0&&r.top<innerHeight+40&&r.bottom>-40)e.classList.add('in');
+ });
 }
 
 function fx(){IO&&IO.disconnect();if(!('IntersectionObserver' in window)||matchMedia('(prefers-reduced-motion: reduce)').matches)return;IO=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');const c=e.target.querySelector('[data-c]');if(c)cnt(c);IO.unobserve(e.target)}}),{threshold:.12});
