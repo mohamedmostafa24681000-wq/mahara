@@ -37,10 +37,10 @@ const mhHSLhex=(h,s,l)=>{h=((h%360)+360)%360;s=Math.max(0,Math.min(100,s))/100;l
 // One chosen colour drives every surface: page tint, layers above it, borders, ink and muted text.
 function mhSurfaces(accent,theme){
  const [h,s]=mhHSL(accent),dark=theme==='dark';
- const bg=dark?mhHSLhex(h,s*.30,4.4):mhHSLhex(h,s*.40,97.2);
- const sf=dark?mhHSLhex(h,s*.28,8.8):mhHSLhex(h,s*.18,100);
- const sf2=dark?mhHSLhex(h,s*.26,12.8):mhHSLhex(h,s*.32,94.4);
- const ln=dark?mhHSLhex(h,s*.24,18.5):mhHSLhex(h,s*.28,87.5);
+ const bg=dark?mhHSLhex(h,s*.60,5.1):mhHSLhex(h,s*.55,96.2);
+ const sf=dark?mhHSLhex(h,s*.56,9.8):mhHSLhex(h,s*.24,99.4);
+ const sf2=dark?mhHSLhex(h,s*.52,14.8):mhHSLhex(h,s*.50,92.2);
+ const ln=dark?mhHSLhex(h,s*.44,22.5):mhHSLhex(h,s*.40,84.5);
  const ink=dark?mhHSLhex(h,s*.16,96):mhHSLhex(h,s*.34,11);
  const mutRaw=dark?mhHSLhex(h,s*.15,71):mhHSLhex(h,s*.22,42);
  const mut=mhAdjusted(mutRaw,bg,4.7,dark?'#ffffff':'#000000');
@@ -1056,8 +1056,46 @@ window.addEventListener('pagehide',()=>{++ASV;ASL.on=false;ASL.gen++;asStopMic()
 document.addEventListener('visibilitychange',()=>{if(document.hidden){++ASV;if(ASL.on)asLiveStop(['المحادثة وقفت لما خرجت من الصفحة. تدوس زرار الصوت عشان نكمل.','The conversation stopped when you left the page. Tap the voice button to continue.']);asStopMic();asStopSpeech();if(ASD==='listening'||ASD==='starting'){ASM=null;ASD='';asVoicePaint();}}});
 
 let IO,twI,tI=0;
+// Progressive arrival: each block lands in reading order, a beat after the one before it.
+const MH_RV='#app h1,#app h2,#app h3,#app .card,#app .w>*,#app .g>*,#app .f,#app .tw,#app .msg,#app .mh-pagehead>*,#app .mh-step,#app .stat,#app .ban,#app .kv,#app table tbody tr';
+const MH_SKIP='.mh-nav,.mh-voice,#as,.mh-hero-bg';
+// Landing moment: the first visit to the home page opens on a veil that lifts while the hero settles in.
+function mhArrive(){
+ if(P!=='index')return;
+ if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+ let first=false;
+ try{first=!sessionStorage.getItem('mh_arrived');if(first)sessionStorage.setItem('mh_arrived','1');}catch(e){first=true}
+ if(!first)return;
+ const hero=document.querySelector('#app .hero2');
+ if(!hero)return;
+ [...hero.querySelectorAll('.w>*')].forEach((e,i)=>e.style.setProperty('--ai',String(i)));
+ document.body.dataset.arrive='1';
+ const veil=document.createElement('div');
+ veil.className='mh-veil';veil.setAttribute('aria-hidden','true');
+ document.body.appendChild(veil);
+ setTimeout(()=>{veil.remove();},1400);
+}
+function mhReveal(){
+ if(!IO)return;
+ const arriving=document.body.dataset.arrive==='1';
+ const all=[...document.querySelectorAll(MH_RV)].filter(e=>!e.classList.contains('rv')&&!e.closest(MH_SKIP)&&!(arriving&&e.closest('.hero2 .w')));
+ if(!all.length)return;
+ // keep only the outermost block of any nested pair, so a card and its inner row never animate twice
+ const top=all.filter(e=>!all.some(o=>o!==e&&e.contains(o)));
+ const seen=new Map();
+ for(const e of top){
+  const group=e.closest('section')||e.closest('#app')||document.body;
+  const n=seen.get(group)||0;seen.set(group,n+1);
+  e.style.setProperty('--i',String(Math.min(n,7)));
+  e.classList.add('rv');
+  IO.observe(e);
+ }
+ // content that lands after the first paint (data-driven lists) joins the same cascade
+ if(!mhReveal._t)mhReveal._t=setTimeout(()=>{mhReveal._t=0;mhReveal()},700);
+}
+
 function fx(){IO&&IO.disconnect();if(!('IntersectionObserver' in window)||matchMedia('(prefers-reduced-motion: reduce)').matches)return;IO=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');const c=e.target.querySelector('[data-c]');if(c)cnt(c);IO.unobserve(e.target)}}),{threshold:.12});
- document.querySelectorAll('#app .card,#app h1,#app h2,#app .hero p,#app .f,#app .tw,#app .msg').forEach((e,i)=>{e.classList.add('rv');e.style.setProperty('--i',i%4);IO.observe(e)});
+ mhArrive();mhReveal();
  tickWord();
  const te=document.getElementById('term');if(te){const ln=['$ mehara search --track=data --free','> 12 internships matched','$ mehara apply --id=1','✔ application submitted','$ _'];const id=++tI;let a=0,c=0;te.textContent='';(function tick(){if(id!==tI)return;if(a>=ln.length){return setTimeout(()=>{if(id===tI){te.textContent='';a=0;c=0;tick()}},2500)}c++;te.textContent=ln.slice(0,a).join('\n')+(a?'\n':'')+ln[a].slice(0,c);if(c>=ln[a].length){a++;c=0;setTimeout(tick,a>0&&ln[a-1][0]==='>'?300:450)}else setTimeout(tick,35)})()}}
 function cnt(c){const n=+c.dataset.c;let v=0;c.textContent=num(0);const st=setInterval(()=>{v+=Math.ceil(n/20);if(v>=n||!c.isConnected){v=n;clearInterval(st)}c.textContent=num(v)},40)}

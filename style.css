@@ -69,7 +69,7 @@ footer{border-top:1px solid var(--ln);background:var(--sf);padding:22px 0;margin
 .tbl{overflow-x:auto;border:1px solid var(--ln);border-radius:var(--r);background:var(--sf)}table{width:100%;border-collapse:collapse;font-size:.92rem}th,td{padding:10px 14px;text-align:start;border-bottom:1px solid var(--ln);white-space:nowrap}th{color:var(--mut);font-weight:600;background:var(--sf2)}tr:last-child td{border:0}td select{padding:5px 8px}
 .cf{position:fixed;top:-10px;width:10px;height:14px;z-index:95;pointer-events:none;animation:cf 2.4s ease-in forwards}@keyframes cf{to{translate:var(--dx) 105vh;rotate:720deg}}
 .wipe{position:fixed;inset:0;z-index:99;pointer-events:none}
-.rv{opacity:0;translate:0 18px;transition:opacity .5s,translate .5s cubic-bezier(.2,.8,.2,1);transition-delay:calc(var(--i,0)*45ms)}.rv.in{opacity:1;translate:0 0}
+.rv{opacity:0;translate:0 22px;transition:opacity .55s,translate .55s cubic-bezier(.2,.8,.2,1);transition-delay:calc(var(--i,0)*75ms)}.rv.in{opacity:1;translate:0 0}
 /* assistant */
 #as .fab{position:fixed;bottom:22px;inset-inline-end:22px;width:58px;height:58px;border-radius:50%;padding:0;font-size:1.4rem;z-index:40;background:linear-gradient(135deg,var(--pri),var(--pri2));color:#fff;border:0;box-shadow:0 12px 28px -8px var(--pri)}
 #as .pn{position:fixed;bottom:92px;inset-inline-end:22px;width:min(380px,calc(100vw - 32px));height:min(600px,calc(100vh - 110px));z-index:40;display:none;flex-direction:column;padding:0;overflow:hidden}
@@ -620,3 +620,30 @@ main>.pwastrip{margin:12px auto 0}
 #as .as-voice-cta{display:inline-flex;align-items:center;gap:8px;min-height:44px;margin-block-start:4px;padding:0 14px;border-radius:11px;font-size:.9rem;font-weight:700;color:var(--onbtn,#fff);border:0;background:linear-gradient(135deg,var(--btn1),var(--btn2));box-shadow:0 10px 22px -12px var(--btn2)}
 #as .as-voice-cta svg{width:18px;height:18px}
 @media(prefers-reduced-motion:reduce){#as .as-live-dot{animation:none}}
+
+/* one chosen colour drives every surface, not only the accents */
+.card{background:linear-gradient(158deg,color-mix(in srgb,var(--pri) 8%,var(--sf)) 0%,color-mix(in srgb,var(--pri) 3%,var(--sf)) 46%,var(--sf) 100%)}
+.card.c,.cta,.modal .card{background:linear-gradient(150deg,color-mix(in srgb,var(--pri) 13%,var(--sf)) 0%,var(--sf) 72%)}
+.mh-content>section:nth-of-type(even){background:color-mix(in srgb,var(--pri) 3.5%,transparent)}
+header{background:color-mix(in srgb,var(--bg) 78%,color-mix(in srgb,var(--pri) 10%,transparent))}
+input,select,textarea,button:not(.pri):not(.chip.on){background:color-mix(in srgb,var(--pri) 3%,var(--sf))}
+.badge,.chip{background:color-mix(in srgb,var(--pri) 7%,var(--sf2))}
+.bar,.stp b{background:color-mix(in srgb,var(--pri) 10%,var(--sf2))}
+footer{background:color-mix(in srgb,var(--pri) 4%,var(--sf))}
+/* artwork follows the accent too: purple art rotates to the chosen hue */
+.mh-hero-bg,.mh-hero-art img,.mh-cover img,.ban img,.mh-step-art img,img[src^="cover-"]{filter:hue-rotate(calc(var(--mh-hue,275) * 1deg - 275deg))}
+.logo img,.logo i img,.mh-nav .logo img,.mh-nav-brand img,img[src^="logo"]{filter:hue-rotate(calc(var(--mh-hue,275) * 1deg - 275deg))}
+
+/* landing arrival: a veil lifts and the hero settles in, once per visit */
+.mh-veil{position:fixed;inset:0;z-index:300;pointer-events:none;background:radial-gradient(120% 88% at 74% 16%,color-mix(in srgb,var(--pri) 32%,#05040a) 0%,#05040a 66%);animation:mhVeil .72s cubic-bezier(.4,0,.25,1) forwards}
+@keyframes mhVeil{0%{opacity:1}55%{opacity:.42}100%{opacity:0;visibility:hidden}}
+body[data-arrive="1"] .hero2 .mh-hero-bg{animation:mhSettle 1.7s cubic-bezier(.2,.7,.2,1) both}
+@keyframes mhSettle{0%{opacity:.3;scale:1.08;filter:blur(7px)}55%{opacity:.85}100%{opacity:1;scale:1;filter:blur(0)}}
+body[data-arrive="1"] .hero2 .w>*{animation:mhRise .95s cubic-bezier(.18,.85,.2,1) both;animation-delay:calc(var(--ai,0) * 130ms + 150ms)}
+@keyframes mhRise{0%{opacity:0;translate:0 30px;filter:blur(8px)}100%{opacity:1;translate:0 0;filter:blur(0)}}
+body[data-arrive="1"] .hero2 .h2t em{background-size:220% 100%;animation:mhSweep 1.8s cubic-bezier(.2,.8,.2,1) both;animation-delay:.35s}
+@keyframes mhSweep{0%{background-position:100% 0}100%{background-position:0 0}}
+@media(prefers-reduced-motion:reduce){
+ .mh-veil{display:none}
+ body[data-arrive="1"] .hero2 .mh-hero-bg,body[data-arrive="1"] .hero2 .w>*,body[data-arrive="1"] .hero2 .h2t em{animation:none!important}
+}
