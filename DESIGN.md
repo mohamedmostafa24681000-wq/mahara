@@ -78,3 +78,13 @@ The crystal above the open book, taken from the hero. It repeats as: the logo ma
 ## 8. Accent flow
 
 Whatever hue is picked: icons (`--pri`), gradients (`--a1..--a3`, `--btn1/--btn2`), dividers and borders (`--ln` mixed with `--pri`), focus rings (`--pri`, 2px, offset 2), charts (`--a3`→`--a1`), image overlays (`--bg`, itself derived), and the hero background all move together. A page that keeps a fixed colour while the accent changes is a bug.
+
+## 9. Assistant voice conversation
+
+The smart assistant keeps one conversation, typed or spoken. Voice is a mode of the same panel, not a second screen:
+
+- Entry: a primary `ابدأ محادثة صوتية` button (wave icon, the button gradient) in the empty state, and a wave icon button in the panel header that toggles the mode on and off. Both are 44px minimum targets.
+- While the mode is on, one slim state strip sits above the input row: a 9px accent dot, a one-line state (`بسمعك… اتكلم عادي`, `بفكر في الرد…`, `برد عليك بصوت…`, `المحادثة واقفة`), and a single `إنهاء` button in `--bad` on a 10% `--bad` wash. The strip is the only place the conversation state lives; it never becomes a section or a card.
+- The dot is the only motion: a 1.6s pulse, faster (0.85s) while speaking or thinking, still while paused, and none under `prefers-reduced-motion`.
+- Turns chain without a tap: the reply is spoken, then the mic reopens 430ms later. The mic button in the input row stays as the barge-in control (stop the reply, listen now) and as pause/resume, and it keeps its existing red listening state.
+- Spoken turns are one or two short sentences ending in a short question, plain text only (the server drops Markdown and lists when the request is a voice turn), so the reply sounds like a person and invites the next answer.

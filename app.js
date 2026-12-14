@@ -878,21 +878,21 @@ const SR=window.SpeechRecognition||window.webkitSpeechRecognition,SY=window.spee
 let AM=[],AO=false,AB=false,AV=S('mh_av')??1,AR=null,ASV=0,ASU=null,ASG='',ASM=null,ASD='',AST=0,ASMicTimer=0,ASVoicePending=null;
 try{AM=JSON.parse(sessionStorage.getItem('mh_am'))||[];AO=sessionStorage.getItem('mh_ao')==='1'}catch(e){}
 const asSave=()=>{try{sessionStorage.setItem('mh_am',JSON.stringify(AM.slice(-30)));sessionStorage.setItem('mh_ao',AO?'1':'0')}catch(e){}};
-function asStatus(ar,en,mode='info'){ASM=[ar,en];ASD=mode;const e=document.getElementById('as-voice-status');if(e){e.hidden=false;e.textContent=T(ASM);e.dataset.mode=mode;}}
+function asStatus(ar,en,mode='info'){if(Array.isArray(ar)){mode=en||'info';ASM=ar;}else ASM=[ar,en];ASD=mode;const e=document.getElementById('as-voice-status');if(e){e.hidden=false;e.textContent=T(ASM);e.dataset.mode=mode;}}
 function asVoicePaint(){const g=id=>document.getElementById(id),mc=g('mc'),sp=g('sp'),st=g('as-voice-status');if(!mc||!sp||!st)return;
- mc.classList.toggle('on',!!AR);mc.setAttribute('aria-pressed',String(!!AR));mc.setAttribute('aria-label',T(AR?['وقف التسجيل','Stop listening']:['اتكلم بدل الكتابة','Speak instead of typing']));mc.disabled=AB;
+ mc.classList.toggle('on',!!AR);mc.setAttribute('aria-pressed',String(!!AR));mc.setAttribute('aria-label',T(ASL.on?(ASL.phase==='listening'?['وقف السماع','Stop listening']:['اتكلم دلوقتي','Speak now']):(AR?['وقف التسجيل','Stop listening']:['اتكلم بدل الكتابة','Speak instead of typing'])));mc.disabled=AB&&!ASL.on;
  sp.setAttribute('aria-label',T(AV?['اكتم الرد الصوتي','Mute spoken replies']:['شغّل الرد الصوتي','Enable spoken replies']));sp.setAttribute('aria-pressed',String(!AV));sp.title=sp.getAttribute('aria-label');sp.innerHTML=navI(AV?'speaker':'muted');
  st.hidden=!ASM;if(ASM){st.textContent=T(ASM);st.dataset.mode=ASD;}
 }
 function asSuggest(t){const el=document.getElementById('pi');if(!el)return;el.value=t;asSend()}
-function asst(){let w=document.getElementById('as');if(!w){w=document.createElement('div');w.id='as';document.body.appendChild(w);w.innerHTML=`<button class="fab" id="as-launcher" onclick="asToggle()" aria-controls="pn">${navI('chat')}</button><div class="card pn" id="pn" role="region" aria-labelledby="pt"><div class="ph"><span id="pt"></span><span class="row"><button class="ic" id="sp" type="button" onclick="asToggleMute()"></button><button class="ic" id="as-close" type="button" onclick="asToggle()">${navI('close')}</button></span></div><div class="pm" id="pm" aria-live="polite"></div><div class="as-chat-meta"><p id="as-voice-status" role="status" hidden></p><a class="btn as-go" id="as-go" hidden></a></div><form class="pi" onsubmit="event.preventDefault();asSend()"><textarea id="pi" rows="2" maxlength="2000" dir="auto" oninput="asDraftEdit()" onkeydown="if(event.key==='Enter'&&!event.shiftKey&&!event.isComposing){event.preventDefault();asSend()}"></textarea><button class="mic ic" id="mc" type="button" onclick="asMic()">${navI('mic')}</button><button class="pri ic" id="as-send" type="submit">${navI('send')}</button></form></div>`;}
+function asst(){let w=document.getElementById('as');if(!w){w=document.createElement('div');w.id='as';document.body.appendChild(w);w.innerHTML=`<button class="fab" id="as-launcher" onclick="asToggle()" aria-controls="pn">${navI('chat')}</button><div class="card pn" id="pn" role="region" aria-labelledby="pt"><div class="ph"><span id="pt"></span><span class="row"><button class="ic" id="vl" type="button" onclick="asLiveToggle()"></button><button class="ic" id="sp" type="button" onclick="asToggleMute()"></button><button class="ic" id="as-close" type="button" onclick="asToggle()">${navI('close')}</button></span></div><div class="pm" id="pm" aria-live="polite"></div><div class="as-chat-meta"><p id="as-voice-status" role="status" hidden></p><a class="btn as-go" id="as-go" hidden></a></div><div class="as-live" id="as-live" hidden><span class="as-live-dot" aria-hidden="true"></span><span class="as-live-state" id="as-live-state" role="status" aria-live="polite"></span><button class="as-live-end" id="as-live-end" type="button" onclick="asLiveStop()"></button></div><form class="pi" onsubmit="event.preventDefault();asSend()"><textarea id="pi" rows="2" maxlength="2000" dir="auto" oninput="asDraftEdit()" onkeydown="if(event.key==='Enter'&&!event.shiftKey&&!event.isComposing){event.preventDefault();asSend()}"></textarea><button class="mic ic" id="mc" type="button" onclick="asMic()">${navI('mic')}</button><button class="pri ic" id="as-send" type="submit">${navI('send')}</button></form></div>`;}
  const g=id=>document.getElementById(id);g('pn').classList.toggle('open',AO);g('pt').textContent=T(U.as_t);g('pi').placeholder=T(U.as_ph);g('pi').setAttribute('aria-label',T(['سؤالك للمساعد','Your question for the assistant']));g('as-launcher').setAttribute('aria-label',T(['افتح المساعد الذكي','Open smart assistant']));g('as-launcher').setAttribute('aria-expanded',String(AO));g('as-close').setAttribute('aria-label',T(['اقفل المساعد','Close assistant']));g('as-send').setAttribute('aria-label',T(['ابعت السؤال','Send question']));g('as-send').disabled=AB;
- const go=g('as-go');go.hidden=!ASG;if(ASG){go.href=ASG+'.html';go.textContent=T(['افتح الصفحة المقترحة','Open the suggested page']);}
- g('pm').innerHTML=(AM.length?'':`<div class="as-empty"><span class="as-empty-icon">${navI('chat')}</span><b>${T(['إزاي أقدر أساعدك؟','How can I help?'])}</b><p class="mut">${T(['اسألني عن الفرص أو الكورسات أو خطتك، أو دوس على المايك. راجع الكلام قبل ما تبعته.','Ask about openings, courses or your plan, or tap the mic. Review what it heard before sending.'])}</p><div class="as-sugg">${[['افتح صفحة الكورسات','Open the courses page'],['إيه الفرص المتاحة ليا؟','What openings fit me?'],['ساعدني أختار تخصصي','Help me choose a track']].map(s=>`<button type="button" onclick="asSuggest('${esc(T(s))}')">${T(s)}</button>`).join('')}</div></div>`)+AM.map(m=>`<div class="msg ${m.role==='assistant'?'ai':'me'}"><div dir="auto">${md(m.content)}</div></div>`).join('')+(AB?`<div class="msg ai"><div class="dots2"><i></i><i></i><i></i></div></div>`:'');g('pm').scrollTop=g('pm').scrollHeight;asVoicePaint();}
+ const go=g('as-go');go.hidden=!ASG;if(ASG){go.href=ASG+'.html';go.textContent=T(['افتح الصفحة المقترحة','Open the suggested page']);}const vle=g('as-live-end');if(vle)vle.textContent=T(['إنهاء','End']);const vlg=g('vl');if(vlg)vlg.innerHTML=navI('wave');asLivePaint();
+ g('pm').innerHTML=(AM.length?'':`<div class="as-empty"><span class="as-empty-icon">${navI('chat')}</span><b>${T(['إزاي أقدر أساعدك؟','How can I help?'])}</b><p class="mut">${T(['اسألني عن الفرص أو الكورسات أو خطتك، أو ابدأ محادثة صوتية: هيسألك ويسمع ردك ويرد عليك بصوت من غير ما تدوس مايك.','Ask about openings, courses or your plan, or start a voice conversation: it asks, hears your answer and replies aloud, with no mic tap each turn.'])}</p><button type="button" class="as-voice-cta" onclick="asLiveStart()">${navI('wave')}<span>${T(['ابدأ محادثة صوتية','Start a voice conversation'])}</span></button><div class="as-sugg">${[['افتح صفحة الكورسات','Open the courses page'],['إيه الفرص المتاحة ليا؟','What openings fit me?'],['ساعدني أختار تخصصي','Help me choose a track']].map(s=>`<button type="button" onclick="asSuggest('${esc(T(s))}')">${T(s)}</button>`).join('')}</div></div>`)+AM.map(m=>`<div class="msg ${m.role==='assistant'?'ai':'me'}"><div dir="auto">${md(m.content)}</div></div>`).join('')+(AB?`<div class="msg ai"><div class="dots2"><i></i><i></i><i></i></div></div>`:'');if(AM.length)g('pm').scrollTop=g('pm').scrollHeight;asVoicePaint();}
 function asStopSpeech(){clearTimeout(AST);AST=0;ASVoicePending=null;if(ASU){ASU.onstart=ASU.onend=ASU.onerror=null;ASU=null;}if(SY)SY.cancel();if(ASD==='speaking'||ASD==='preparing'){ASM=null;ASD='';asVoicePaint();}}
 function asStopMic(){clearTimeout(ASMicTimer);ASMicTimer=0;const r=AR;AR=null;if(r){r.onstart=r.onend=r.onerror=r.onresult=null;try{r.abort()}catch{}}asVoicePaint();}
-function asToggle(){AO=!AO;if(!AO){asStopMic();asStopSpeech();if(ASD==='listening'||ASD==='starting'){ASM=null;ASD='';}}asSave();asst();if(AO){mhVoiceClose();document.getElementById('pi')?.focus()}else document.getElementById('as-launcher')?.focus();}
-function asToggleMute(){AV=AV?0:1;S('mh_av',AV);if(!AV){asStopSpeech();asStatus('الرد الصوتي مكتوم. النص لسه ظاهر.','Spoken replies muted. Text is still visible.');}else asStatus('الرد الصوتي شغّال لو فيه صوت مناسب على الجهاز.','Spoken replies are on when a matching device voice is available.');asVoicePaint();}
+function asToggle(){AO=!AO;if(!AO){asLiveStop(false);asStopMic();asStopSpeech();if(ASD==='listening'||ASD==='starting'){ASM=null;ASD='';}}asSave();asst();if(AO){mhVoiceClose();document.getElementById('pi')?.focus()}else document.getElementById('as-launcher')?.focus();}
+function asToggleMute(){AV=AV?0:1;S('mh_av',AV);if(!AV&&ASL.on)asLiveStop(['الصوت اتكتم فالمحادثة الصوتية وقفت. شغّل الصوت وجرب تاني.','Replies were muted, so the voice conversation stopped. Unmute and try again.']);if(!AV){asStopSpeech();asStatus('الرد الصوتي مكتوم. النص لسه ظاهر.','Spoken replies muted. Text is still visible.');}else asStatus('الرد الصوتي شغّال لو فيه صوت مناسب على الجهاز.','Spoken replies are on when a matching device voice is available.');asVoicePaint();}
 function asDraftEdit(){if(ASU||ASVoicePending)asStopSpeech();}
 function asVoiceSelect(lang){const voices=SY?.getVoices()||[];return voices.find(v=>v.lang.toLowerCase()===lang.toLowerCase())||voices.find(v=>v.lang.toLowerCase().startsWith(lang.slice(0,2)+'-')||v.lang.toLowerCase()===lang.slice(0,2));}
 function asSpeak(text,lang){
@@ -915,10 +915,135 @@ function asSpeak(text,lang){
  ASVoicePending=()=>{if(AV&&AO&&!document.hidden)start();};AST=setTimeout(()=>{ASVoicePending=null;AST=0;noVoice();},1300);
 }
 SY?.addEventListener('voiceschanged',()=>ASVoicePending?.());
-async function asSend(){const el=document.getElementById('pi');const t=el.value.trim();if(!t||AB)return;const voiceLang=L?'en-US':'ar-EG';const seq=++ASV;asStopSpeech();asStopMic();ASM=null;ASD='';ASG='';el.value='';AM.push({role:'user',content:t});AB=true;asst();
- try{const j=await api('assistant','POST',{messages:AM.slice(-12),page:P,lang:L?'en':'ar'}),m=/\[\[GO:([a-z]+)\]\]/.exec(j.text),txt=j.text.replace(/\[\[GO:[a-z]+\]\]/g,'').trim();AM.push({role:'assistant',content:txt});AB=false;ASG=m&&PG.includes(m[1])&&m[1]!==P?m[1]:'';asSave();asst();if(seq===ASV)asSpeak(txt,voiceLang);}
- catch(e){AM.push({role:'assistant',content:T(U['e_'+e.message])||T(U.e_server)});AB=false;asSave();asst()}}
-function asMic(){mhVoiceClose();if(AB)return;if(AR){try{AR.stop()}catch{asStopMic();}return;}if(!SR){asStatus('المتصفح ده مش بيدعم تسجيل السؤال. تقدر تكتبه عادي.','This browser does not support speech input. You can still type.');return;}
+/* ===== hands-free voice conversation: the assistant asks, he answers by voice ===== */
+const ASL={on:false,phase:'',tries:0,gen:0,lastSpoken:'',watch:0};
+const asLiveLang=()=>L?'en-US':'ar-EG';
+const asNormSpeech=s=>String(s||'').normalize('NFKC').toLowerCase().replace(/[\u064b-\u065f\u0670\u0640]/g,'').replace(/[إأآٱ]/g,'ا').replace(/ى/g,'ي').replace(/ة/g,'ه').replace(/[^\p{L}\p{N}\s]/gu,' ').replace(/\s+/g,' ').trim();
+const asSpeechText=t=>String(t||'').replace(/\[([^\]]+)\]\([^)]+\)/g,'$1').replace(/https?:\/\/\S+/g,'').replace(/[*_#`>|]/g,'').replace(/\s+/g,' ').trim();
+function asLivePaint(){
+ const w=document.getElementById('as-live'),b=document.getElementById('vl');
+ if(b){b.classList.toggle('on',ASL.on);b.setAttribute('aria-pressed',String(ASL.on));b.setAttribute('aria-label',T(ASL.on?['إنهاء المحادثة الصوتية','End the voice conversation']:['ابدأ محادثة صوتية','Start a voice conversation']));}
+ if(w){w.hidden=!ASL.on;if(ASL.on)w.dataset.phase=ASL.phase||'waiting';}
+}
+function asLivePhase(ph,extra){ASL.phase=ph;const w=document.getElementById('as-live'),s=document.getElementById('as-live-state');
+ if(w)w.dataset.phase=ph;if(!s)return;
+ const map={listening:['بسمعك… اتكلم عادي','Listening… speak naturally'],thinking:['بفكر في الرد…','Thinking…'],speaking:['برد عليك بصوت…','Speaking the reply…'],waiting:['المحادثة واقفة. دوس المايك عشان نكمل','Paused. Tap the mic to continue.']};
+ if(ph==='heard')s.textContent=T(['بسمعك… «'+(extra||'')+'»','Hearing… “'+(extra||'')+'”']);
+ else if(map[ph])s.textContent=T(map[ph]);
+ asLivePaint();
+}
+function asLiveStop(msg){
+ if(!ASL.on)return;
+ ASL.on=false;ASL.phase='';ASL.gen++;ASL.tries=0;ASL.lastSpoken='';clearTimeout(ASL.watch);ASL.watch=0;
+ asStopMic();asStopSpeech();asLivePaint();
+ asStatus(msg||['خلصنا المحادثة الصوتية. تقدر تكتب سؤالك في أي وقت، أو تدوس على زرار الصوت تاني.','Voice conversation ended. You can type any time, or start it again with the voice button.'],'info');
+}
+function asLiveToggle(){ASL.on?asLiveStop():asLiveStart()}
+async function asLiveStart(){
+ if(ASL.on)return;
+ if(!SR){asStatus(['المتصفح ده مش بيدعم الكلام بالصوت. تقدر تكتب سؤالك عادي.','This browser does not support voice conversation. You can type your question.'],'info');return;}
+ if(!SY||!window.SpeechSynthesisUtterance){asStatus(['المتصفح ده مش بيقرا الردود بصوت. تقدر تكتب سؤالك عادي.','This browser cannot speak replies. You can type your question.'],'info');return;}
+ if(!AO){AO=true;asSave();asst();}
+ mhVoiceClose();asStopMic();asStopSpeech();ASM=null;ASD='';ASG='';
+ ASL.on=true;const gen=++ASL.gen;ASL.tries=0;ASL.lastSpoken='';
+ asLivePhase('waiting');
+ try{if(SY.getVoices)SY.getVoices();}catch{}
+ if(navigator.mediaDevices&&navigator.mediaDevices.getUserMedia){
+  try{const st=await navigator.mediaDevices.getUserMedia({audio:true});(st.getTracks?st.getTracks():[]).forEach(t=>{try{t.stop()}catch{}});}
+  catch(e){if(gen!==ASL.gen)return;
+   asLiveStop(/NotAllowed|Security/i.test((e&&e.name)||'')?['المحادثة الصوتية محتاجة إذن المايك. من علامة القفل جنب عنوان الموقع اسمح بالمايك وجرب تاني، أو اكتب سؤالك.','The voice conversation needs microphone access. Allow the microphone from the lock icon by the address and try again, or type your question.']:['مقدرتش أوصل للمايك على الجهاز ده. اكتب سؤالك أو جرب من المتصفح على الموبايل.','Could not reach the microphone on this device. Type your question, or try in the browser on your phone.']);
+   return;}
+ }
+ if(gen!==ASL.gen||!ASL.on)return;
+ asLiveSpeak(T(AM.length?['يلا نكمل بالصوت. تحب نعمل إيه؟','Let us continue by voice. What would you like to do?']:['أهلاً! أنا مساعد مِهارة. تحب أساعدك في إيه: اختيار تخصص، فرص تدريب، ولا كورسات؟ اتكلم عادي وأنا هسمعك.','Hi! I am the Mehara assistant. What can I help with: choosing a track, internships, or courses? Just talk and I will listen.']),asLiveLang());
+}
+function asLiveSpeak(text,lang){
+ if(!ASL.on)return;const gen=ASL.gen;
+ if(!AV){asLiveStop(['الصوت مكتوم، والمحادثة محتاجة تسمع الرد. شغّل الصوت من زرار السماعة وجرب تاني.','Replies are muted, and the conversation needs sound. Unmute with the speaker button and try again.']);return;}
+ if(!SY){asLiveStop(['المتصفح ده مش بيقرا الردود بصوت.','This browser cannot speak replies.']);return;}
+ const v=asVoiceSelect(lang);
+ if(!v){asLiveStop(['مفيش صوت عربي متاح على الجهاز ده، فمش هقدر أرد بصوت. الرد مكتوب في الشات.','There is no Arabic voice on this device, so I cannot speak replies. Answers are in the chat.']);return;}
+ const words=asSpeechText(text);
+ if(!words){asLiveListen();return;}
+ asStopSpeech();
+ ASL.lastSpoken=asNormSpeech(words);
+ asLivePhase('speaking');
+ const u=new SpeechSynthesisUtterance(words);u.voice=v;u.lang=v.lang;ASU=u;
+ let done=false;
+ const next=()=>{if(done)return;done=true;clearTimeout(ASL.watch);ASL.watch=0;if(ASU===u)ASU=null;if(!ASL.on||gen!==ASL.gen)return;setTimeout(()=>{if(ASL.on&&gen===ASL.gen)asLiveListen();},430);};
+ u.onend=next;u.onerror=next;
+ clearTimeout(ASL.watch);ASL.watch=setTimeout(next,Math.min(45000,2500+words.length*95));
+ try{SY.speak(u);}catch{next();}
+}
+function asLiveEmpty(){
+ if(!ASL.on)return;const gen=ASL.gen;
+ ASL.tries=(ASL.tries||0)+1;
+ if(ASL.tries===1){asLivePhase('waiting');setTimeout(()=>{if(ASL.on&&gen===ASL.gen)asLiveListen();},450);return;}
+ if(ASL.tries===2){asLiveSpeak(T(['مسمعتش حاجة. قول تاني من فضلك.','I did not catch that. Say it again, please.']),asLiveLang());return;}
+ asLiveStop(['مسمعتش حاجة واضحة فوقفت المحادثة. دوس المايك أو زرار الصوت عشان نكمل.','I could not hear anything clear, so I stopped. Tap the mic or the voice button to continue.']);
+}
+function asLiveSubmit(t){
+ if(!ASL.on)return;
+ const clean=String(t||'').trim().slice(0,600);
+ if(!clean){asLiveEmpty();return;}
+ ASL.tries=0;
+ const norm=asNormSpeech(clean);
+ if(norm.length>10&&ASL.lastSpoken&&(ASL.lastSpoken.indexOf(norm)>-1||norm.indexOf(ASL.lastSpoken)>-1)){
+  asLivePhase('waiting');setTimeout(()=>{if(ASL.on)asLiveListen();},350);return;
+ }
+ asLivePhase('thinking');
+ if(AB){setTimeout(()=>{if(ASL.on&&gen===ASL.gen&&!AB)asSend(clean,true);},700);return;}
+ asSend(clean,true);
+}
+function asLiveListen(){
+ if(!ASL.on)return;const gen=ASL.gen;
+ if(!SR){asLiveStop(['المتصفح ده مش بيدعم الكلام بالصوت.','This browser does not support voice input.']);return;}
+ asStopMic();
+ let r;try{r=new SR();}catch{asLiveEmpty();return;}
+ r.lang=asLiveLang();r.continuous=false;r.interimResults=true;r.maxAlternatives=1;AR=r;
+ r.onstart=()=>{if(AR===r)asLivePhase('listening');};
+ r.onresult=e=>{
+  if(AR!==r)return;
+  let fin='',inter='';
+  for(let i=e.resultIndex||0;i<e.results.length;i++){const res=e.results[i],txt=(res[0]&&res[0].transcript)||'';if(res.isFinal)fin+=txt;else inter+=txt;}
+  const spoken=(fin||inter).trim();
+  if(spoken)asLivePhase('heard',spoken.slice(0,80));
+  if(!fin.trim())return;
+  asStopMic();
+  if(ASL.on&&gen===ASL.gen)asLiveSubmit(fin.trim());
+ };
+ r.onerror=e=>{
+  if(AR!==r)return;
+  const err=(e&&e.error)||'';asStopMic();
+  if(!ASL.on||gen!==ASL.gen)return;
+  if(/not-allowed|service-not-allowed/.test(err)){asLiveStop(['المايك مرفوض. اسمح بالمايك من إعدادات الموقع (علامة القفل جنب العنوان) وجرب تاني.','The microphone is blocked. Allow it in site settings (the lock icon by the address) and try again.']);return;}
+  if(/audio-capture/.test(err)){asLiveStop(['مفيش مايك متاح على الجهاز ده.','No microphone is available on this device.']);return;}
+  if(/network/.test(err)){asLiveStop(['الإنترنت قطع أثناء السماع، فوقفت المحادثة. جرب تاني.','The connection dropped while listening, so I stopped. Try again.']);return;}
+  asLiveEmpty();
+ };
+ r.onend=()=>{
+  if(AR!==r)return;
+  asStopMic();
+  if(ASL.on&&gen===ASL.gen&&ASL.phase!=='thinking')asLiveEmpty();
+ };
+ asLivePhase('listening');
+ asVoicePaint();
+ try{r.start();}catch{asLiveEmpty();}
+}
+function asLiveInterrupt(){
+ if(!ASL.on)return;const gen=ASL.gen;
+ if(ASL.phase==='speaking'){asStopSpeech();asLivePhase('listening');setTimeout(()=>{if(ASL.on&&gen===ASL.gen)asLiveListen();},120);return;}
+ if(ASL.phase==='listening'){asStopMic();asLivePhase('waiting');return;}
+ asLiveListen();
+}
+
+async function asSend(forced,live){const el=document.getElementById('pi'),t=(typeof forced==='string'?forced:el.value).trim();if(!t||AB)return;const voiceLang=asLiveLang(),seq=++ASV;
+ if(!live&&ASL.on)asLiveStop(false);
+ if(!live){asStopSpeech();asStopMic();ASM=null;ASD='';}ASG='';if(!live)el.value='';
+ AM.push({role:'user',content:t});AB=true;asst();
+ try{const j=await api('assistant','POST',{messages:AM.slice(-12),page:P,lang:L?'en':'ar',voice:live?1:0}),m=/\[\[GO:([a-z]+)\]\]/.exec(j.text),txt=j.text.replace(/\[\[GO:[a-z]+\]\]/g,'').trim();AM.push({role:'assistant',content:txt});AB=false;ASG=m&&PG.includes(m[1])&&m[1]!==P?m[1]:'';asSave();asst();if(seq!==ASV)return;if(live)asLiveSpeak(txt,voiceLang);else asSpeak(txt,voiceLang);}
+ catch(e){AM.push({role:'assistant',content:T(U['e_'+e.message])||T(U.e_server)});AB=false;asSave();asst();if(live&&seq===ASV)asLiveSpeak(T(['معلش، حصلت مشكلة في الاتصال. قول سؤالك تاني.','Sorry, something went wrong with the connection. Ask again.']),voiceLang)}}
+function asMic(){if(ASL.on){asLiveInterrupt();return;}mhVoiceClose();if(AB)return;if(AR){try{AR.stop()}catch{asStopMic();}return;}if(!SR){asStatus('المتصفح ده مش بيدعم تسجيل السؤال. تقدر تكتبه عادي.','This browser does not support speech input. You can still type.');return;}
  asStopSpeech();if(SY)SY.getVoices();
  try{const r=new SR();AR=r;r.lang=L?'en-US':'ar-EG';r.interimResults=false;r.continuous=false;r.maxAlternatives=1;
   r.onstart=()=>{if(AR===r)asStatus('بسمعك… الصوت ممكن يتعالج على الإنترنت من المتصفح.','Listening… Your browser may process audio online.','listening');};
@@ -927,8 +1052,8 @@ function asMic(){mhVoiceClose();if(AB)return;if(AR){try{AR.stop()}catch{asStopMi
   r.onresult=e=>{if(AR!==r)return;const t=e.results?.[e.resultIndex||0]?.[0]?.transcript?.trim();if(!t)return;const el=document.getElementById('pi');el.value=(el.value.trim()?el.value.trim()+' '+t:t).slice(0,2000);asStopMic();asStatus('راجع الكلام وعدّله لو حابب، وبعدين دوس إرسال.','Review or edit the transcript, then tap Send.');el.focus();el.setSelectionRange(el.value.length,el.value.length);};
   asStatus('في انتظار إذن المايك…','Waiting for microphone permission…','starting');asVoicePaint();r.start();ASMicTimer=setTimeout(()=>{if(AR===r){asStopMic();asStatus('وقت الاستماع خلص. جرّب تاني أو اكتب سؤالك.','Listening timed out. Try again or type your question.');}},22000);
  }catch{asStopMic();asStatus('المايك ماشتغلش. جرّب تاني أو اكتب سؤالك.','The microphone did not start. Try again or type your question.');}}
-window.addEventListener('pagehide',()=>{++ASV;asStopMic();asStopSpeech()});
-document.addEventListener('visibilitychange',()=>{if(document.hidden){++ASV;asStopMic();asStopSpeech();if(ASD==='listening'||ASD==='starting'){ASM=null;ASD='';asVoicePaint();}}});
+window.addEventListener('pagehide',()=>{++ASV;ASL.on=false;ASL.gen++;asStopMic();asStopSpeech()});
+document.addEventListener('visibilitychange',()=>{if(document.hidden){++ASV;if(ASL.on)asLiveStop(['المحادثة وقفت لما خرجت من الصفحة. تدوس زرار الصوت عشان نكمل.','The conversation stopped when you left the page. Tap the voice button to continue.']);asStopMic();asStopSpeech();if(ASD==='listening'||ASD==='starting'){ASM=null;ASD='';asVoicePaint();}}});
 
 let IO,twI,tI=0;
 function fx(){IO&&IO.disconnect();if(!('IntersectionObserver' in window)||matchMedia('(prefers-reduced-motion: reduce)').matches)return;IO=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');const c=e.target.querySelector('[data-c]');if(c)cnt(c);IO.unobserve(e.target)}}),{threshold:.12});
