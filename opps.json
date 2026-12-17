@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updated": "2026-12-16T17:38:29.400Z",
+ "updated": "2026-12-17T11:45:13.787Z",
  "rows": [
   {
    "id": "itida-summer",
@@ -136,7 +136,7 @@
    "sv": 5,
    "src": "nti-summer",
    "firstSeen": null,
-   "verifiedAt": "2026-12-16",
+   "verifiedAt": "2026-12-17",
    "archived": 0
   },
   {
@@ -222,7 +222,7 @@
    "sv": 5,
    "src": "amideast-internships",
    "firstSeen": null,
-   "verifiedAt": "2026-12-16",
+   "verifiedAt": "2026-12-17",
    "archived": 0
   },
   {
@@ -265,7 +265,7 @@
    "sv": 5,
    "src": "efe-job-placement",
    "firstSeen": null,
-   "verifiedAt": "2026-12-16",
+   "verifiedAt": "2026-12-17",
    "archived": 0
   },
   {
@@ -312,7 +312,7 @@
    "sv": 5,
    "src": "vodafone-discover",
    "firstSeen": null,
-   "verifiedAt": "2026-12-16",
+   "verifiedAt": "2026-12-17",
    "archived": 0
   },
   {
@@ -445,7 +445,7 @@
    "sv": 5,
    "src": "schneider-internships",
    "firstSeen": null,
-   "verifiedAt": "2026-12-16",
+   "verifiedAt": "2026-12-17",
    "archived": 0
   },
   {
@@ -488,7 +488,7 @@
    "sv": 5,
    "src": "microsoft-university",
    "firstSeen": null,
-   "verifiedAt": "2026-12-16",
+   "verifiedAt": "2026-12-17",
    "archived": 0
   },
   {
@@ -535,7 +535,7 @@
    "sv": 5,
    "src": "outreachy",
    "firstSeen": null,
-   "verifiedAt": "2026-12-16",
+   "verifiedAt": "2026-12-17",
    "archived": 0
   },
   {
@@ -582,7 +582,7 @@
    "sv": 5,
    "src": "mlh-fellowship",
    "firstSeen": null,
-   "verifiedAt": "2026-12-16",
+   "verifiedAt": "2026-12-17",
    "archived": 0
   },
   {
@@ -629,7 +629,7 @@
    "sv": 5,
    "src": "forage-simulations",
    "firstSeen": null,
-   "verifiedAt": "2026-12-16",
+   "verifiedAt": "2026-12-17",
    "archived": 0
   },
   {
@@ -676,14 +676,14 @@
    "sv": 5,
    "src": "gsoc",
    "firstSeen": null,
-   "verifiedAt": "2026-12-16",
+   "verifiedAt": "2026-12-17",
    "archived": 0
   }
  ],
  "lastCheck": {
-  "at": "2026-12-16T17:38:29.400Z",
+  "at": "2026-12-17T11:45:13.787Z",
   "sourcesChecked": 17,
-  "sourcesReachable": 15,
-  "runId": "49861515731"
+  "sourcesReachable": 16,
+  "runId": "50045061000"
  }
 }
