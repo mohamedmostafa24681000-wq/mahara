@@ -616,11 +616,6 @@ const SRV=http.createServer(async(req,res)=>{try{
   return send(res,200,e.buf,h)}
  sendStatic(req,res,f.slice(1),MIME[path.extname(full)],'no-cache');
 }catch(e){const s=e instanceof HE?e.s:500;if(s===500)console.error(e);const h={'Content-Type':'application/json'};const sc=res.getHeader&&res.getHeader('Set-Cookie');send(res,s,JSON.stringify({error:e instanceof HE?e.message:'server'}),h)}});
-// One-time cleanup: the leftover demo post from the seeding session. Pinned to that
-// exact row (id + author name + title) so it can never touch another post, and a
-// no-op once the row is gone.
-try{const dp=db.prepare("SELECT p.id FROM posts p JOIN users u ON u.id=p.uid WHERE p.id=10 AND p.title=? AND u.name=?").get('مشروع المرحلة الأولى','مسار تجريبي');
- if(dp){db.prepare('DELETE FROM replies WHERE pid=?').run(10);db.prepare('DELETE FROM plikes WHERE pid=?').run(10);db.prepare('DELETE FROM posts WHERE id=?').run(10);rcClear();dropItems();console.log('[cleanup] removed demo post 10')}}catch(e){console.error('[cleanup]',e.message)}
 SRV.requestTimeout=30000;SRV.headersTimeout=20000;SRV.keepAliveTimeout=65000;
 SRV.on('clientError',(e,sock)=>{try{sock.destroy()}catch{}});
 process.on('unhandledRejection',e=>console.error('[unhandled]',String(e&&e.stack||e).slice(0,300)));
