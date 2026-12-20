@@ -276,7 +276,7 @@ const R={
 'GET exam/plan':async(req)=>{const u=user(req),t=exToday();return{date:t.date,day:exDay(),k:EXK,sets:EXS,questions:EXN,tracks:TRACKS.map(k=>{const s=exSet(k,u&&u.id);return{t:k,setId:s.set.id,setNo:s.i+1,n:s.set.qs.length}})}},
 'GET exam/today':async(req)=>{const u=user(req),q=new URL(req.url,'http://x').searchParams,t=exTrack(q.get('t'),u),s=exSet(t,u&&u.id),tp=exToday();return{track:t,setId:s.set.id,setNo:s.i+1,k:EXK,date:tp.date,n:s.set.qs.length,qs:s.set.qs.map(x=>({c:x.c,q:x.q,o:x.o,a:x.a,e:x.e}))}},
 'GET exam/bank':async()=>EXB,
-'GET health':async()=>{const b=BK.state();let alarm='ok';if(RESTORE_FAILED())alarm='backup_restore_failed';else if(b.enabled&&!b.ok)alarm='backup_save_failing';else if(b.enabled&&(b.loopAgoSec==null||b.loopAgoSec>300))alarm='backup_loop_dead';const rows=db.prepare("SELECT count(*) c FROM items WHERE type='opp' AND COALESCE(json_extract(data,'$.archived'),0)=0").get().c;
+'GET health':async()=>{const b=BK.state();let alarm='ok';if(RESTORE_FAILED())alarm='backup_restore_failed';else if(b.enabled&&!b.ok)alarm='backup_save_failing';else if(b.enabled&&(b.loopAgoSec==null||b.loopAgoSec>300))alarm='backup_loop_dead';else if(b.enabled&&b.lastSaveAgoSec!=null&&b.lastSaveAgoSec>900)alarm='backup_save_stale';const rows=db.prepare("SELECT count(*) c FROM items WHERE type='opp' AND COALESCE(json_extract(data,'$.archived'),0)=0").get().c;
  const upd=OPPSTATE.updated?Date.parse(OPPSTATE.updated):null;
  const oppsAgeSec=upd?Math.max(0,Math.round((Date.now()-upd)/1000)):null;
  const lc=OPPSTATE.lastCheck||{},lcAt=lc.at?Date.parse(lc.at):null;
@@ -616,6 +616,11 @@ const SRV=http.createServer(async(req,res)=>{try{
   return send(res,200,e.buf,h)}
  sendStatic(req,res,f.slice(1),MIME[path.extname(full)],'no-cache');
 }catch(e){const s=e instanceof HE?e.s:500;if(s===500)console.error(e);const h={'Content-Type':'application/json'};const sc=res.getHeader&&res.getHeader('Set-Cookie');send(res,s,JSON.stringify({error:e instanceof HE?e.message:'server'}),h)}});
+// One-time cleanup: the leftover demo post from the seeding session. Pinned to that
+// exact row (id + author name + title) so it can never touch another post, and a
+// no-op once the row is gone.
+try{const dp=db.prepare("SELECT p.id FROM posts p JOIN users u ON u.id=p.uid WHERE p.id=10 AND p.title=? AND u.name=?").get('مشروع المرحلة الأولى','مسار تجريبي');
+ if(dp){db.prepare('DELETE FROM replies WHERE pid=?').run(10);db.prepare('DELETE FROM plikes WHERE pid=?').run(10);db.prepare('DELETE FROM posts WHERE id=?').run(10);rcClear();dropItems();console.log('[cleanup] removed demo post 10')}}catch(e){console.error('[cleanup]',e.message)}
 SRV.requestTimeout=30000;SRV.headersTimeout=20000;SRV.keepAliveTimeout=65000;
 SRV.on('clientError',(e,sock)=>{try{sock.destroy()}catch{}});
 process.on('unhandledRejection',e=>console.error('[unhandled]',String(e&&e.stack||e).slice(0,300)));
@@ -624,12 +629,3 @@ async function warm(){for(const k of ['GET catalog','GET journey','GET community
  rcSet(ckey(k,{headers:{}},''),JSON.stringify(out),CACHE[k])}catch(e){console.warn('[warm]',k,String(e&&e.message).slice(0,120))}}}
 const BKR=backupOk?BK.start(db,DBF):{flush:async()=>{}};
 for(const sg of['SIGTERM','SIGINT'])process.on(sg,()=>{BKR.flush().finally(()=>process.exit(0))});
-// The demo post left over from the seeding session. The database is restored from the backup
-// snapshot at boot, and that snapshot still contains the row, so the deletion has to be re-applied
-// until a save carrying it lands. Pinned to the exact row (id + author + title): it can never touch
-// another post, and it is a no-op once the row is gone. Remove this block after a deploy whose
-// /api/health shows a save with the row already absent.
-try{const dp=db.prepare("SELECT p.id FROM posts p JOIN users u ON u.id=p.uid WHERE p.id=10 AND p.title=? AND u.name=?").get('مشروع المرحلة الأولى','مسار تجريبي');
- if(dp){db.prepare('DELETE FROM replies WHERE pid=?').run(10);db.prepare('DELETE FROM plikes WHERE pid=?').run(10);db.prepare('DELETE FROM posts WHERE id=?').run(10);rcClear();dropItems();console.log('[cleanup] removed demo post 10');BKR.flush().then(()=>console.log('[cleanup] snapshot refreshed')).catch(e=>console.error('[cleanup] snapshot',String(e&&e.message||e).slice(0,160)))}}
-catch(e){console.error('[cleanup]',e.message)}
-
