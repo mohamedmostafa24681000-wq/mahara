@@ -308,7 +308,7 @@ const R={
   out[t]={nm:v.nm,stages:stg,cur:cur<0?stg.length-1:cur,pct:total?Math.round(done/total*100):0,done,total};
  }
  return {tracks:out,me:u?{track:u.track}:null};},
-'GET me':async(req)=>{const u=need(req);u.unread=MQ.unread.get(u.id).c;return{user:u,results:MQ.results.all(u.id).map(r=>({kind:r.kind,data:JSON.parse(r.data),created:r.created})),enroll:MQ.enroll.all(u.id).map(r=>r.cid),apps:MQ.apps.all(u.id).map(a=>({oid:a.pid!=null?a.pid:a.oid,status:a.status,created:a.created}))}},
+'GET me':async(req)=>{const u=need(req);u.unread=MQ.unread.get(u.id).c;u.admin=u.role==='admin'?1:0;return{user:u,results:MQ.results.all(u.id).map(r=>({kind:r.kind,data:JSON.parse(r.data),created:r.created})),enroll:MQ.enroll.all(u.id).map(r=>r.cid),apps:MQ.apps.all(u.id).map(a=>({oid:a.pid!=null?a.pid:a.oid,status:a.status,created:a.created}))}},
 'POST admin/seed':async(req,res)=>{const sec=E.SEED_SECRET||'';if(!sec||!SEED)throw new HE(503,'disabled');
  const got=String(req.headers['x-seed-secret']||'');
  if(got.length!==sec.length||!crypto.timingSafeEqual(Buffer.from(got),Buffer.from(sec)))throw new HE(401,'auth');
