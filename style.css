@@ -233,9 +233,9 @@ h1 em,.big{background:linear-gradient(100deg,var(--a1),var(--a2) 60%,var(--a3));
  color:color-mix(in srgb,var(--tk,var(--pri)) 80%,var(--ink));
  background:color-mix(in srgb,var(--tk,var(--pri)) 14%,transparent);
  border:1px solid color-mix(in srgb,var(--tk,var(--pri)) 24%,transparent)}
-.lbcard .lbpts,.lbpod .lbpts{margin-top:2px;font-weight:800;font-size:1.2rem;line-height:1;font-variant-numeric:tabular-nums;
+.lbcard .lbpts,.lbpod .lbpts{display:flex;align-items:baseline;justify-content:center;gap:5px;margin-top:2px;font-weight:800;font-size:1.2rem;line-height:1;font-variant-numeric:tabular-nums;
  color:color-mix(in srgb,var(--tk,var(--pri)) 84%,var(--ink))}
-.lbcard .lbpts i,.lbpod .lbpts i{font-style:normal;font-weight:600;font-size:.6em;opacity:.72;margin-inline-start:4px}
+.lbcard .lbpts i,.lbpod .lbpts i{font-style:normal;font-weight:600;font-size:.6em;opacity:.72;margin:0}
 /* podium */
 .lbpodium{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;align-items:end;margin-top:22px}
 .lbpod{padding:38px 10px 20px;border-color:color-mix(in srgb,var(--tk,var(--pri)) 34%,var(--ln))}
