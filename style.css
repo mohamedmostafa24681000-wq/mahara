@@ -230,6 +230,17 @@ h1 em,.big{background:linear-gradient(100deg,var(--a1),var(--a2) 60%,var(--a3));
 .chattxt{font-size:.9rem;opacity:.85;line-height:1.65;overflow-wrap:anywhere}
 .chatfoot{position:absolute;inset-inline-end:10px;bottom:5px;display:flex;gap:9px;font-size:.72rem;opacity:.72}
 @media(max-width:560px){.chatmsg{max-width:92%}.chatwrap{padding:11px;gap:9px}}
+.chatthread{padding-bottom:8px}
+.chatcomposer{position:sticky;bottom:12px;display:flex;gap:8px;align-items:flex-end;margin-top:12px;padding:10px;border-radius:16px;border:1px solid color-mix(in srgb,var(--pri) 24%,var(--ln));background:color-mix(in srgb,var(--sf) 94%,var(--bg));box-shadow:0 16px 34px -24px rgba(0,0,0,.95)}
+.chatcomposer textarea{flex:1;min-height:44px;max-height:150px;resize:none;padding:10px 12px;border-radius:12px}
+.chatcomposer .pri{height:44px;padding:0 20px;border-radius:12px;flex:none}
+.chatdel{background:none;border:0;padding:0;cursor:pointer;font-size:.75rem;text-decoration:underline;color:color-mix(in srgb,var(--ink) 55%,transparent)}
+.chatlike{background:none;border:0;padding:0;font:inherit;color:inherit;cursor:pointer}
+.chatlike.on{color:var(--pri);font-weight:600}
+.bubble .chattxt.md p{margin:0 0 6px}
+.bubble .chattxt.md p:last-child{margin-bottom:0}
+.bubble .chattxt.md code{font-size:.86em}
+@media(max-width:560px){.chatcomposer{bottom:8px;padding:8px}.chatcomposer .pri{padding:0 14px}}
 @media(max-width:560px){.mh-content .g.lbgrid{grid-template-columns:repeat(2,minmax(0,1fr))}.lbcard{padding:22px 10px 14px;gap:6px}.lbcard .lbava{width:62px;height:62px}.lbcard .lbava .cav{font-size:1.35rem}}
 /* weekly challenge */
 .reply.mine{border-color:#B58EF8}
