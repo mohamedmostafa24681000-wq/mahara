@@ -581,9 +581,14 @@ const SRV=http.createServer(async(req,res)=>{try{
  if(vm){const n=vm[1].charAt(0)==='s'?'style.css':'app.js';return sendStatic(req,res,n,n==='style.css'?'text/css; charset=utf-8':'text/javascript; charset=utf-8','public, max-age=31536000, immutable')}
  if(ICONS[url.pathname]){let b=ICONC.get(url.pathname);if(!b){b=ICONS[url.pathname]();ICONC.set(url.pathname,b)}const imm=url.pathname.indexOf('/icons/')===0;return send(res,200,b,{'Content-Type':'image/png','Cache-Control':imm?'public, max-age=31536000, immutable':'public, max-age=86400'})}
  if(req.method!=='GET'&&req.method!=='HEAD')return send(res,405,'');
+ const im=/^\/img\/([a-z0-9_-]{1,40})\.webp$/.exec(url.pathname);
+ if(im){let buf=null;try{const IP=path.join(__dirname,'img',im[1]+'.webp');if(fs.existsSync(IP))buf=fs.readFileSync(IP)}catch{}
+  if(!buf){try{const D=require('./imgdata.js')[im[1]];if(D)buf=Buffer.from(D,'base64')}catch{}}
+  if(!buf)return send(res,404,'Not found',{'Content-Type':'text/plain'});
+  return send(res,200,buf,{'Content-Type':'image/webp','Cache-Control':'public, max-age=604800','Content-Length':String(buf.length)});}
  let f=decodeURIComponent(url.pathname);if(f==='/')f='/index.html';const full=path.resolve(__dirname,'.'+f);
  if(path.basename(full)==='exams.json')return send(res,404,'Not found',{'Content-Type':'text/plain'});
- if((path.dirname(full)!==__dirname&&path.dirname(full)!==AVDIR)||!MIME[path.extname(full)]||(path.extname(full)==='.js'&&!['app.js','sw.js'].includes(path.basename(full)))||!fs.existsSync(full))return send(res,404,'Not found',{'Content-Type':'text/plain'});
+ if((path.dirname(full)!==__dirname&&path.dirname(full)!==AVDIR&&path.dirname(full)!==path.join(__dirname,'img'))||!MIME[path.extname(full)]||(path.extname(full)==='.js'&&!['app.js','sw.js'].includes(path.basename(full)))||!fs.existsSync(full))return send(res,404,'Not found',{'Content-Type':'text/plain'});
  if(path.extname(full)==='.html'){let e=HTMLC.get(full);if(!e){const t=fs.readFileSync(full,'utf8');const b=Buffer.from(t.replace('href="style.css"','href="/style.'+CSSH+'.css"').replace('src="app.js"','src="/app.'+APPH+'.js"').replace('</head>',HTMLHEAD+'</head>').replace('href="apple-touch-icon.png"','href="/icons/mark-180-v2.png"').replace('content="#0A0714"','content="#08080B"'));
   e={buf:b,etag:'"'+crypto.createHash('sha1').update(b).digest('hex').slice(0,16)+'"'};HTMLC.set(full,e)}
   const h={'Content-Type':MIME['.html'],'Cache-Control':'no-cache','ETag':e.etag};
