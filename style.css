@@ -256,6 +256,18 @@ h1 em,.big{background:linear-gradient(100deg,var(--a1),var(--a2) 60%,var(--a3));
  .lbcard .lbrank,.lbpod .lbrank{font-size:1.75rem}
  .lbcard .lbnm,.lbpod .lbnm{font-size:1rem}
 }
+/* on a phone the champion gets the full width and the other two share the row */
+@media(max-width:560px){
+ .lbpodium{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+ .lbpod.p1{grid-column:1 / -1;order:-1;transform:none;padding:46px 16px 24px;margin-bottom:6px}
+ .lbpod.p1:hover{transform:translateY(-3px)}
+ .lbpod.p1 .lbava{width:104px;height:104px}
+ .lbpod.p1 .lbnm{font-size:1.12rem}
+ .lbpod.p1 .lbpts{font-size:1.5rem}
+ .lbpod{padding:40px 10px 20px}
+ .lbcard{padding:36px 12px 18px}
+ .lbcard .lbava{width:78px;height:78px}
+}
 .lbdemo{font-size:.66rem;font-weight:600;letter-spacing:.02em;padding:1px 7px;border-radius:999px;color:color-mix(in srgb,var(--ink) 62%,transparent);border:1px dashed color-mix(in srgb,var(--ink) 26%,transparent);background:transparent}
 .lbnote{font-size:.8rem;opacity:.7;margin-top:2px}
 .lbme{margin:16px 0 6px}
