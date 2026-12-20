@@ -1,5 +1,5 @@
 // bump IMGV whenever a photo file is replaced, so phones fetch the new one
-const IMGV='3';
+const IMGV='4';
 const S=(k,v)=>{try{if(v===undefined)return JSON.parse(localStorage.getItem(k));localStorage.setItem(k,JSON.stringify(v))}catch(e){return null}};
 let L=S('mh_l')??0, TH=S('mh_t')||'dark';
 const P=document.body.dataset.p, T=x=>Array.isArray(x)?x[L]:x, num=n=>n.toLocaleString(L?'en-US':'ar-EG');
