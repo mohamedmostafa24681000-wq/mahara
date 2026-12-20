@@ -1,14 +1,15 @@
 'use strict';
 /* Shell cache. Pages and assets are kept so the site opens with no connection;
  * API reads and the outbox live in IndexedDB (offline.js), not here. */
-const V='mh-v25-20261220';
-const PAGES=['/','/index.html','/advisor.html','/internships.html','/companies.html','/courses.html','/community.html',
+const V='mh-v26-20261220';
+const PAGES=['/','/index.html','/journey.html','/advisor.html','/internships.html','/companies.html','/courses.html','/community.html',
  '/leaderboard.html','/challenge.html','/exam.html','/interview.html','/tutor.html','/account.html','/admin.html',
  '/auth.html','/legal.html','/offline.html'];
 const BASE=['/manifest.webmanifest','/favicon.svg','/logo-icon.svg','/logo-mark.svg','/offline.js',
  '/icons/mark-192-v2.png','/icons/mark-512-v2.png','/icons/mark-maskable-512-v2.png','/icons/mark-180-v2.png',
  '/cover-hero.webp','/cover-prog.webp','/cover-english.webp','/cover-mkt.webp','/cover-data.webp','/cover-biz.webp','/cover-mech.webp','/cover-soft.webp',
- '/courses.json','/journey.json','/companies.json'];
+ '/courses.json','/journey.json','/companies.json',
+ '/img/hero.webp','/img/prog.webp','/img/english.webp','/img/mkt.webp','/img/data.webp','/img/biz.webp','/img/mech.webp','/img/soft.webp'];
 const HASHED=/^\/(style\.[0-9a-f]{10}\.css|app\.[0-9a-f]{10}\.js)$/;
 const STATIC_EXT=/\.(css|js|png|webp|svg|woff2?|json|webmanifest)$/;
 
@@ -38,8 +39,17 @@ self.addEventListener('fetch',e=>{
  if(isHTML){
   e.respondWith(fetch(r).then(res=>{if(res&&res.ok){const cl=res.clone();caches.open(V).then(c=>c.put(r,cl)).catch(()=>{})}return res})
    .catch(async()=>{
-    const hit=(await caches.match(r,{ignoreSearch:true}))||(await caches.match(u.pathname))||(await caches.match('/index.html'));
-    return hit||(await caches.match('/offline.html'))||new Response('offline',{status:503,headers:{'content-type':'text/plain; charset=utf-8'}});
+    // Only the home page may fall back to the shell. Any other page answers with itself,
+    // then the offline page: pretending to be index.html looks like the app is broken.
+    const hit=(await caches.match(r,{ignoreSearch:true}))||(await caches.match(u.pathname));
+    if(hit)return hit;
+    if(u.pathname==='/'||u.pathname==='/index.html'){
+     const home=(await caches.match('/index.html'))||(await caches.match('/'));
+     if(home)return home;
+    }
+    const off=await caches.match('/offline.html');
+    if(off)return off;
+    return new Response('<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>مهارة</title><div style="font-family:system-ui;padding:24px;line-height:1.8"><b>الصفحة دي مش محفوظة على الجهاز.</b><p>افتحها مرة واحدة وانت متصل بالإنترنت وبعدها هتفتح عادي.</p></div>',{status:503,headers:{'content-type':'text/html; charset=utf-8'}});
    }));
   return}
  if(HASHED.test(u.pathname)||u.pathname.startsWith('/icons/')){
