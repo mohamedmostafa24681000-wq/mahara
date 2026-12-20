@@ -86,6 +86,11 @@ function readOpps(){const j=JSON.parse(fs.readFileSync(OPPF,'utf8'));if(!Array.i
 const WATCHSTATE=path.join(__dirname,'watch','state.json');
 const kvGet=k=>{try{const r=db.prepare('SELECT v FROM kv WHERE k=?').get(k);return r?r.v:null}catch{return null}};
 const kvPut=(k,v)=>{try{db.prepare('INSERT INTO kv(k,v,updated) VALUES(?,?,?) ON CONFLICT(k) DO UPDATE SET v=excluded.v,updated=excluded.updated').run(k,v,Date.now())}catch(e){console.warn('[kv] save failed',String(e.message).slice(0,120))}};
+
+// ---- hero image, stored in the database so an upload survives a deploy ----
+const heroParse=k=>{try{const r=db.prepare('SELECT v FROM kv WHERE k=?').get(k);return r?JSON.parse(r.v):null}catch(e){return null}};
+const heroCur=()=>heroParse('hero_cur'), heroPrev=()=>heroParse('hero_prev');
+const heroBuf=h=>h&&h.b64?Buffer.from(h.b64,'base64'):null;
 const atOf=j=>{try{return j&&j.lastCheck&&j.lastCheck.at?Date.parse(j.lastCheck.at):0}catch{return 0}};
 const dbCatalogAt=()=>{const raw=kvGet('opps_catalog');if(!raw)return 0;try{return atOf(JSON.parse(raw))}catch{return 0}};
 function saveCatalog(){try{kvPut('opps_catalog',fs.readFileSync(OPPF,'utf8'))}catch(e){console.warn('[kv] catalog save failed',String(e.message).slice(0,120))}}
@@ -272,7 +277,8 @@ const MQ={unread:db.prepare('SELECT count(*) c FROM notifs WHERE uid=? AND seen=
 const LBQ={board:db.prepare("SELECT u.id,u.name,u.photo,u.track,CASE WHEN u.email LIKE '%@seed.mehara.local' THEN 1 ELSE 0 END demo,COALESCE(SUM(p.value),0) pts FROM users u LEFT JOIN points p ON p.uid=u.id WHERE COALESCE(u.role,'user')<>'admin' AND u.email<>'team@mehara.local' GROUP BY u.id HAVING pts>0 ORDER BY pts DESC,u.id"),everyone:db.prepare("SELECT u.id,u.name,u.photo,u.track,CASE WHEN u.email LIKE '%@seed.mehara.local' THEN 1 ELSE 0 END demo,COALESCE(SUM(p.value),0) pts FROM users u LEFT JOIN points p ON p.uid=u.id WHERE COALESCE(u.role,'user')<>'admin' AND u.email<>'team@mehara.local' GROUP BY u.id ORDER BY pts DESC,u.id"),mine:db.prepare('SELECT kind,SUM(value) v,COUNT(*) n FROM points WHERE uid=? GROUP BY kind')};
 // ---------- routes ----------
 const R={
-'GET catalog':async()=>({companies:items('company'),courses:items('course'),opps:items('opp').filter(o=>!o.archived),ai:!!provider(),exams:{questions:EXN,sets:EXS,k:EXK}}),
+'GET hero':async()=>({v:(heroCur()||{}).v||0,at:(heroCur()||{}).at||0,hasPrev:!!heroPrev()}),
+'GET catalog':async()=>({companies:items('company'),courses:items('course'),opps:items('opp').filter(o=>!o.archived),ai:!!provider(),exams:{questions:EXN,sets:EXS,k:EXK},heroV:(heroCur()||{}).v||0}),
 'GET exam/plan':async(req)=>{const u=user(req),t=exToday();return{date:t.date,day:exDay(),k:EXK,sets:EXS,questions:EXN,tracks:TRACKS.map(k=>{const s=exSet(k,u&&u.id);return{t:k,setId:s.set.id,setNo:s.i+1,n:s.set.qs.length}})}},
 'GET exam/today':async(req)=>{const u=user(req),q=new URL(req.url,'http://x').searchParams,t=exTrack(q.get('t'),u),s=exSet(t,u&&u.id),tp=exToday();return{track:t,setId:s.set.id,setNo:s.i+1,k:EXK,date:tp.date,n:s.set.qs.length,qs:s.set.qs.map(x=>({c:x.c,q:x.q,o:x.o,a:x.a,e:x.e}))}},
 'GET exam/bank':async()=>EXB,
@@ -485,6 +491,18 @@ Object.assign(R,{
  const had=COM.liked.get(pid,u.id);
  if(had)db.prepare('DELETE FROM plikes WHERE pid=? AND uid=?').run(pid,u.id);else db.prepare('INSERT OR IGNORE INTO plikes VALUES(?,?)').run(pid,u.id);
  return{liked:!had,likes:COM.nlike.get(pid).c}},
+'POST hero':async(req,res,b)=>{const u=need(req);if(u.role!=='admin')throw new HE(403,'forbidden');limit('hero'+u.id,12,6e5);
+  const d=String(b.dataUrl||'');const m=/^data:image\/(webp|jpeg|png);base64,([A-Za-z0-9+/=]+)$/.exec(d);
+  if(!m)throw new HE(400,'invalid');
+  const buf=Buffer.from(m[2],'base64');if(buf.length>900000)throw new HE(413,'toobig');
+  const cur=heroCur();if(cur)kvPut('hero_prev',JSON.stringify(cur));
+  const v=((cur&&cur.v)||0)+1;
+  kvPut('hero_cur',JSON.stringify({v,mime:'image/'+m[1],b64:m[2],at:Date.now(),by:u.id}));
+  return {v,bytes:buf.length}},
+'POST hero/restore':async(req)=>{const u=need(req);if(u.role!=='admin')throw new HE(403,'forbidden');
+  const pv=heroPrev();if(!pv)throw new HE(404,'none');
+  const cur=heroCur();kvPut('hero_cur',JSON.stringify({...pv,v:((cur&&cur.v)||0)+1,at:Date.now()}));
+  return {v:((cur&&cur.v)||0)+1}},
 'POST photo':async(req,res,b)=>{const u=need(req);limit('ph'+u.id,20,6e5);
  const d=typeof b.data==='string'?b.data:'';
  if(!/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+\/=]{100,}$/.test(d))throw new HE(400,'invalid');
@@ -601,6 +619,8 @@ const SRV=http.createServer(async(req,res)=>{try{
  if(vm){const n=vm[1].charAt(0)==='s'?'style.css':'app.js';return sendStatic(req,res,n,n==='style.css'?'text/css; charset=utf-8':'text/javascript; charset=utf-8','public, max-age=31536000, immutable')}
  if(ICONS[url.pathname]){let b=ICONC.get(url.pathname);if(!b){b=ICONS[url.pathname]();ICONC.set(url.pathname,b)}const imm=url.pathname.indexOf('/icons/')===0;return send(res,200,b,{'Content-Type':'image/png','Cache-Control':imm?'public, max-age=31536000, immutable':'public, max-age=86400'})}
  if(req.method!=='GET'&&req.method!=='HEAD')return send(res,405,'');
+ if(url.pathname==='/img/hero.webp'){const hb=heroBuf(heroCur());
+  if(hb)return send(res,200,hb,{'Content-Type':(heroCur().mime||'image/webp'),'Cache-Control':'public, max-age=31536000, immutable','Content-Length':String(hb.length)});}
  const im=/^\/img\/([a-z0-9_-]{1,40})\.webp$/.exec(url.pathname);
  if(im){let buf=null;try{const IP=path.join(__dirname,'img',im[1]+'.webp');if(fs.existsSync(IP))buf=fs.readFileSync(IP)}catch{}
   if(!buf){try{const D=require('./imgdata.js')[im[1]];if(D)buf=Buffer.from(D,'base64')}catch{}}
