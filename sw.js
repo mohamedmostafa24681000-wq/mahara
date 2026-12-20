@@ -1,7 +1,7 @@
 'use strict';
 /* Shell cache. Pages and assets are kept so the site opens with no connection;
  * API reads and the outbox live in IndexedDB (offline.js), not here. */
-const V='mh-v28-20261220';
+const V='mh-v29-20261220';
 const PAGES=['/','/index.html','/journey.html','/advisor.html','/internships.html','/companies.html','/courses.html','/community.html',
  '/leaderboard.html','/challenge.html','/exam.html','/interview.html','/tutor.html','/account.html','/admin.html',
  '/auth.html','/legal.html','/offline.html'];
