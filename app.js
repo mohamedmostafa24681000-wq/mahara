@@ -62,6 +62,46 @@ function mhTogglePalette(btn){const w=btn.closest('.mh-palette-wrap');if(!w)retu
 function mhApplyAccent(value){const d=document.documentElement; for(const [k,v] of Object.entries(mhPalette(safeAccent(value)||MAHARA_DEFAULT_ACCENT)))d.style.setProperty(k,v);}
 let mhAccentDraft, mhAccentSaving=false;
 const mhAccountAccent=()=>safeAccent(ME?.accent)||MAHARA_DEFAULT_ACCENT;
+let HERO_PENDING=null;
+const heroCard=()=>{
+ if(!ME||ME.role!=='admin')return '';
+ const v=(CAT&&CAT.heroV)||0;
+ return `<div class="card mh-hero-card"><h3>${T(['صورة الصفحة الرئيسية','Home page photo'])}</h3>
+ <p class="mut">${T(['ارفع صورة من تليفونك، و هنصغّرها و نحولها WebP لوحدنا.','Upload a photo from your phone; it is resized and converted to WebP here.'])}</p>
+ <img id="mh-hero-prev" src="img/hero.webp?v=${IMGV}-${v}" alt="" width="560" height="245" loading="lazy">
+ <div class="row mh-hero-actions"><input id="mh-hero-file" type="file" accept="image/*" onchange="heroPick(this)"><button class="pri" type="button" id="mh-hero-save" onclick="heroSave()" disabled>${T(['احفظ','Save'])}</button>${v?`<button type="button" onclick="heroRestore()">${T(['رجّع الصورة القديمة','Restore the previous photo'])}</button>`:''}</div>
+ <p class="mut" id="mh-hero-msg" role="status"></p></div>`;
+};
+function heroPick(inp){
+ const f=inp.files&&inp.files[0];if(!f)return;
+ const m=document.getElementById('mh-hero-msg');
+ const url=URL.createObjectURL(f),img=new Image();
+ img.onload=()=>{
+  const maxW=1600,sc=Math.min(1,maxW/img.width);
+  const c=document.createElement('canvas');c.width=Math.max(1,Math.round(img.width*sc));c.height=Math.max(1,Math.round(img.height*sc));
+  c.getContext('2d').drawImage(img,0,0,c.width,c.height);
+  let out='';try{out=c.toDataURL('image/webp',.82)}catch(e){}
+  if(out.indexOf('data:image/webp')!==0)out=c.toDataURL('image/jpeg',.85);
+  HERO_PENDING=out;
+  const p=document.getElementById('mh-hero-prev');if(p)p.src=out;
+  const s=document.getElementById('mh-hero-save');if(s)s.disabled=false;
+  if(m)m.textContent=Math.round(out.length*.75/1024)+' KB';
+  URL.revokeObjectURL(url);
+ };
+ img.onerror=()=>{if(m)m.textContent=T(['مش قادرين نقرا الصورة دي. جرّب JPG أو PNG.','We could not read that image. Try a JPG or PNG.']);URL.revokeObjectURL(url)};
+ img.src=url;
+}
+async function heroSave(){
+ if(!HERO_PENDING)return;
+ const m=document.getElementById('mh-hero-msg'),s=document.getElementById('mh-hero-save');if(s)s.disabled=true;
+ try{const r=await api('hero','POST',{dataUrl:HERO_PENDING});HERO_PENDING=null;if(CAT)CAT.heroV=r.v;if(m)m.textContent=T(['اتحفظت ✓','Saved ✓']);R()}
+ catch(e){if(m)m.textContent=errT(e);if(s)s.disabled=false}
+}
+async function heroRestore(){
+ const m=document.getElementById('mh-hero-msg');
+ try{const r=await api('hero/restore','POST',{});if(CAT)CAT.heroV=r.v;if(m)m.textContent=T(['رجعت ✓','Restored ✓']);R()}
+ catch(e){if(m)m.textContent=errT(e)}
+}
 const mhAccentNow=()=>mhAccentDraft===undefined?mhAccountAccent():mhAccentDraft;
 function mhChooseAccent(value){const color=safeAccent(value);if(!color||mhAccentSaving)return;mhAccentDraft=color;mhApplyAccent(color);const el=document.getElementById('mh-accent-custom');if(el)el.value=color;const h=document.getElementById('mh-accent-hex');if(h)h.value=color;const note=document.getElementById('mh-accent-status');if(note)note.textContent=T(['معاينة فقط لحد ما تدوس حفظ.','Preview only until you save.']);document.querySelectorAll('[data-mh-accent]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.mhAccent===color)));}
 function mhCheckAccentText(el){const color=safeAccent(el.value);if(!color){el.setCustomValidity(T(['اكتب لون زي #8e4bf4','Enter a color like #8e4bf4']));el.reportValidity();return false;}el.setCustomValidity('');mhChooseAccent(color);return true;}
@@ -490,7 +530,7 @@ function mhStepArt(n){
 }
 if(P==='index'){const s=n=>`<div class="card mh-step-card"><div class="mh-step-art">${mhStepArt(n)}</div><div class="mh-step-head"><div class="n">${navI([null,'account','advisor','leaderboard','internships'][n])}</div><span class="mh-step-index">${num(n)}</span></div><h3>${T(U['s'+n])}</h3><div class="mut">${T(U['s'+n+'d'])}</div></div>`;const kw=['React','Python','Flutter','Docker','SQL','PLC','CNC','Linux','Git','AWS','EV','OSHA'];
  const stat=(n,l)=>`<div class="card stat"><b class="big" data-c="${n}">${num(n)}</b><div class="mut">${T(l)}</div></div>`;
- b=`<section class="hero2"><div class="mh-hero-bg" aria-hidden="true"><img src="img/hero.webp?v=${IMGV}" alt="" width="1600" height="700" fetchpriority="high" decoding="async"></div><div class="w"><span class="tag">${T(U.tag)}</span><h1 class="h2t">${T(U.h1a)}<em>${T(U.h1b)}</em></h1><p class="lead2">${T(U.hlead)}</p><div class="cta2"><a class="btn pri" href="${ME?'advisor.html':'auth.html?mode=reg'}">${T(U.go1)}</a><a class="btn ghost" href="courses.html">${T(U.crs)}</a></div><div class="statbar"><div><b data-c="${CAT.courses.length}">${num(CAT.courses.length)}</b><span>${T(U.crs)}</span></div><div><b data-c="${Object.keys(TR).length}">${num(Object.keys(TR).length)}</b><span>${T(U.st_t)}</span></div><div><b data-c="${CAT.courses.filter(c=>c.t==='soft').length}">${num(CAT.courses.filter(c=>c.t==='soft').length)}</b><span>${T(TR.soft)}</span></div></div></div></section><section><div class="w mh-problem"><div class="mh-problem-head"><h2>${T(U.prob)}</h2><p class="mut">${T(U.src)}</p><div class="mh-problem-note"><span class="mh-problem-note-icon">${navI('palette')}</span><div><b>${T(['إزاي مِهارة بتحل ده','How Mahara answers it'])}</b><p class="mut">${T(['مسار واضح، فرص محدّثة، والمهارات اللي الشركات بتطلبها — في مكان واحد.','A clear path, live openings and the skills employers ask for, in one place.'])}</p></div></div></div><div class="mh-problem-cards"><div class="card"><span class="mh-problem-icon">${navI('community')}</span><h3>${T(U.p1)}</h3><div class="mut">${T(U.p1d)}</div></div><div class="card"><span class="mh-problem-icon">${navI('journey')}</span><h3>${T(U.p2)}</h3><div class="mut">${T(U.p2d)}</div></div></div></div></section><section><div class="w"><h2 style="margin-bottom:20px">${T(U.how)}</h2><div class="g">${[1,2,3,4].map(s).join('')}</div></div></section><section><div class="w"><h2 style="margin-bottom:20px">${T(U.track)}</h2><div class="g">${Object.keys(TR).map((k,j)=>`<a class="card tk" href="internships.html?t=${k}"><div class="ban">${mhIllustration(k,'journey')}</div><h3>${T(TR[k])}</h3><div class="mut">${T((INFO[k]||{}).j||'')}</div></a>`).join('')}</div></div></section><section><div class="w"><div class="card cta"><h2>${T(U.cta_h)}</h2><p class="mut">${T(U.cta_p)}</p><a class="btn pri" href="${ME?'advisor.html':'auth.html?mode=reg'}">${T(U.go1)}</a></div></div></section>`}
+ b=`<section class="hero2"><div class="mh-hero-bg" aria-hidden="true"><img src="img/hero.webp?v=${IMGV}-${(CAT&&CAT.heroV)||0}" alt="" width="1600" height="700" fetchpriority="high" decoding="async"></div><div class="w"><span class="tag">${T(U.tag)}</span><h1 class="h2t">${T(U.h1a)}<em>${T(U.h1b)}</em></h1><p class="lead2">${T(U.hlead)}</p><div class="cta2"><a class="btn pri" href="${ME?'advisor.html':'auth.html?mode=reg'}">${T(U.go1)}</a><a class="btn ghost" href="courses.html">${T(U.crs)}</a></div><div class="statbar"><div><b data-c="${CAT.courses.length}">${num(CAT.courses.length)}</b><span>${T(U.crs)}</span></div><div><b data-c="${Object.keys(TR).length}">${num(Object.keys(TR).length)}</b><span>${T(U.st_t)}</span></div><div><b data-c="${CAT.courses.filter(c=>c.t==='soft').length}">${num(CAT.courses.filter(c=>c.t==='soft').length)}</b><span>${T(TR.soft)}</span></div></div></div></section><section><div class="w mh-problem"><div class="mh-problem-head"><h2>${T(U.prob)}</h2><p class="mut">${T(U.src)}</p><div class="mh-problem-note"><span class="mh-problem-note-icon">${navI('palette')}</span><div><b>${T(['إزاي مِهارة بتحل ده','How Mahara answers it'])}</b><p class="mut">${T(['مسار واضح، فرص محدّثة، والمهارات اللي الشركات بتطلبها — في مكان واحد.','A clear path, live openings and the skills employers ask for, in one place.'])}</p></div></div></div><div class="mh-problem-cards"><div class="card"><span class="mh-problem-icon">${navI('community')}</span><h3>${T(U.p1)}</h3><div class="mut">${T(U.p1d)}</div></div><div class="card"><span class="mh-problem-icon">${navI('journey')}</span><h3>${T(U.p2)}</h3><div class="mut">${T(U.p2d)}</div></div></div></div></section><section><div class="w"><h2 style="margin-bottom:20px">${T(U.how)}</h2><div class="g">${[1,2,3,4].map(s).join('')}</div></div></section><section><div class="w"><h2 style="margin-bottom:20px">${T(U.track)}</h2><div class="g">${Object.keys(TR).map((k,j)=>`<a class="card tk" href="internships.html?t=${k}"><div class="ban">${mhIllustration(k,'journey')}</div><h3>${T(TR[k])}</h3><div class="mut">${T((INFO[k]||{}).j||'')}</div></a>`).join('')}</div></div></section><section><div class="w"><div class="card cta"><h2>${T(U.cta_h)}</h2><p class="mut">${T(U.cta_p)}</p><a class="btn pri" href="${ME?'advisor.html':'auth.html?mode=reg'}">${T(U.go1)}</a></div></div></section>`}
 if(P==='auth'){const reg=fm.mode==='reg'||new URLSearchParams(location.search).get('mode')==='reg'&&!fm.touched;if(reg)fm.mode='reg';
  b=`<section><div class="w narrow"><h1>${T(U.login)}</h1><div class="row f"><button type="button" class="chip ${fm.mode==='login'?'on':''}" onclick="setMode('login')">${T(U.lg)}</button><button type="button" class="chip ${fm.mode==='reg'?'on':''}" onclick="setMode('reg')">${T(U.reg)}</button></div><form class="card" onsubmit="auth(event)">${fm.mode==='reg'?`<label>${T(U.name)}<input name="name" required minlength="2" maxlength="60"></label>`:''}<label>${T(U.email)}<input name="email" type="email" required></label><label>${T(U.pw)}<input name="pw" type="password" required minlength="8"></label>${fm.err?`<div class="err">${fm.err}</div>`:''}<button class="pri" type="submit">${T(U[fm.mode==='reg'?'reg':'lg'])}</button></form></div></section>`}
 if(P==='advisor'){if(ME===null)b=`<section><div class="w narrow"><div class="card"><h2>${T(U.e_auth)}</h2><a class="btn pri" href="auth.html?next=advisor.html">${T(U.login)}</a></div></div></section>`;
@@ -525,7 +565,7 @@ if(P==='interview'){
 if(P==='account'&&ME){const ex2=HIST.filter(r=>r.kind==='exam').map(r=>`<div class="card"><div class="mut">${date(r.created)}</div><b>${esc(r.data.topic)}</b><div>${num(r.data.score)}/${num(r.data.total)}</div></div>`).join('')||`<div class="mut">${T(U.none2)}</div>`,
  in2=HIST.filter(r=>r.kind==='interview').map(r=>`<div class="card"><div class="mut">${date(r.created)}</div><b>${esc(r.data.role)}</b><div>${num(r.data.score)}/100</div></div>`).join('')||`<div class="mut">${T(U.none2)}</div>`,
  my=CAT.courses.filter(c=>ENR.includes(c.id)).map(c=>courseCard(c)).join('')||`<div class="mut">${T(U.none2)}</div>`;
- b=b.replace(/<\/div><\/section>$/,`<h2 style="margin-top:24px">${T(U.my_a)}</h2><div class="g">${APPS.map(appCard).join('')||`<div class="mut">${T(U.none2)}</div>`}</div><h2 style="margin-top:24px">${T(U.hist_x)}</h2><div class="g">${ex2}</div><h2 style="margin-top:24px">${T(U.hist_i)}</h2><div class="g">${in2}</div><h2 style="margin-top:24px">${T(U.my_c)}</h2><div class="g">${my}</div></div></section>`)}
+ b=b.replace(/<\/div><\/section>$/,`${heroCard()}<h2 style="margin-top:24px">${T(U.my_a)}</h2><div class="g">${APPS.map(appCard).join('')||`<div class="mut">${T(U.none2)}</div>`}</div><h2 style="margin-top:24px">${T(U.hist_x)}</h2><div class="g">${ex2}</div><h2 style="margin-top:24px">${T(U.hist_i)}</h2><div class="g">${in2}</div><h2 style="margin-top:24px">${T(U.my_c)}</h2><div class="g">${my}</div></div></section>`)}
 if(P==='internships'){const q=st.q.toLowerCase(),r=CAT.opps.filter(o=>(st.track==='all'||o.t===st.track)&&(st.open==='all'||isOpen(o))&&(!q||(T(o.title)+' '+orgN(o)).toLowerCase().includes(q))).sort((a,b)=>isOpen(b)-isOpen(a)||String(a.dl||'9999').localeCompare(String(b.dl||'9999')));
  b=`<section><div class="w"><h1>${T(U.int)}</h1><p class="mut" style="margin-top:6px">${T(U.int_d)}</p><div class="mh-filterbar"><div class="mh-fb-main"><input id="qs" class="mh-fb-search" placeholder="${T(U.search)}" value="${esc(st.q)}" onchange="st.q=this.value;R()"><label class="mh-fb-field"><span>${T(U.track)}</span><select onchange="st.track=this.value;R()"><option value="all"${st.track==='all'?' selected':''}>${T(U.all)}</option>${Object.keys(TRC).map(k=>`<option value="${k}"${st.track===k?' selected':''}>${T(TRC[k])}</option>`).join('')}</select></label><button class="chip ${st.open==='open'?'on':''}" onclick="st.open=st.open==='open'?'all':'open';R()">${T(U.only_open)}</button><span class="mh-fb-count">${num(r.length)} ${T(U.cnt)}</span></div></div><div class="g" style="margin-top:16px">${r.map(oppCard).join('')||`<div class="mut">${T(U.none2)}</div>`}</div></div></section>`}
 if(P==='community'){
