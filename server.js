@@ -283,7 +283,7 @@ const R={
  const checkAgeSec=lcAt?Math.max(0,Math.round((Date.now()-lcAt)/1000)):null;
  let oalarm='ok';if(!rows)oalarm='catalog_empty';else if(checkAgeSec==null||checkAgeSec>93600)oalarm='check_stale';
  if(alarm==='ok'&&oalarm!=='ok')alarm=oalarm;
- return {ok:alarm==='ok'?1:0,alarm,ts:Date.now(),db:db.prepare('SELECT 1 x').get().x,opps:{updated:OPPSTATE.updated,ageSec:oppsAgeSec,rows,fileSha:OPPSTATE.fileSha,source:OPPSTATE.source,lastCheck:lc.at||null,checkAgeSec,sourcesChecked:lc.sourcesChecked==null?null:lc.sourcesChecked,sourcesReachable:lc.sourcesReachable==null?null:lc.sourcesReachable,runId:lc.runId||null,alarm:oalarm},backup:{enabled:b.enabled,ok:b.ok,saves:b.saves,restores:b.restores,restoreState:b.restoreState,snapshotBytes:b.snapshotBytes,lastSaveAgoSec:b.lastSaveAgoSec,loopAgoSec:b.loopAgoSec,lastError:b.lastError||''}}},
+ return {ok:alarm==='ok'?1:0,alarm,ts:Date.now(),db:db.prepare('SELECT 1 x').get().x,opps:{updated:OPPSTATE.updated,ageSec:oppsAgeSec,rows,fileSha:OPPSTATE.fileSha,source:OPPSTATE.source,lastCheck:lc.at||null,checkAgeSec,sourcesChecked:lc.sourcesChecked==null?null:lc.sourcesChecked,sourcesReachable:lc.sourcesReachable==null?null:lc.sourcesReachable,runId:lc.runId||null,alarm:oalarm},backup:{enabled:b.enabled,ok:b.ok,saves:b.saves,restores:b.restores,restoreState:b.restoreState,snapshotBytes:b.snapshotBytes,lastSaveAgoSec:b.lastSaveAgoSec,loopAgoSec:b.loopAgoSec,upSec:b.upSec,firstSavePending:b.firstSavePending,lastError:b.lastError||''}}},
 'GET journey':async(req)=>{const u=user(req),J=require('./journey.json');
  const byUrl=new Map(items('course').map(c=>[c.u,c]));
  let en=new Set(),ex=[],pst=new Set();
