@@ -368,7 +368,7 @@ main>.pwastrip{margin:12px auto 0}
 .mh-content .mh-fb-extra .chip{padding:4px 11px;font-size:.82rem}
 .mh-content .mh-fb-clear{background:none;border:0;color:var(--pri);font-size:.82rem;padding:4px 2px;text-decoration:underline}
 /* real cover art + icon chip on every card banner */
-.mh-content .ban{position:relative;isolation:isolate;background:linear-gradient(150deg,color-mix(in srgb,var(--pri) 22%,var(--sf2)),var(--sf2))}
+.mh-content .ban{position:relative;isolation:isolate;background:linear-gradient(150deg,#1a1a20,var(--sf2))}
 .mh-content .ban img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .5s cubic-bezier(.2,.8,.2,1)}
 .mh-content .ban::after{content:"";position:absolute;inset:0;z-index:1;background:linear-gradient(0deg,color-mix(in srgb,var(--bg) 78%,transparent) 0%,color-mix(in srgb,var(--bg) 24%,transparent) 46%,transparent 74%)}
 .mh-content a.card:hover .ban img,.mh-content .tk:hover .ban img{transform:scale(1.04)}
@@ -610,7 +610,7 @@ main>.pwastrip{margin:12px auto 0}
 #as .as-sugg button{justify-content:flex-start;text-align:start;font-size:.84rem;font-weight:600;padding:8px 12px;border-radius:10px;color:var(--pri);border-color:color-mix(in srgb,var(--pri) 30%,var(--ln));background:color-mix(in srgb,var(--pri) 8%,var(--sf))}
 
 /* imagery treatment: every cover art becomes one duotone in the accent hue */
-.mh-content .ban::before{content:"";position:absolute;inset:0;z-index:1;background:linear-gradient(150deg,var(--pri) 0%,color-mix(in srgb,var(--pri) 46%,#000) 100%);mix-blend-mode:color;opacity:.92;pointer-events:none}
+.mh-content .ban::before{content:"";position:absolute;inset:0;z-index:1;background:linear-gradient(180deg,rgba(0,0,0,.18) 0%,rgba(0,0,0,.34) 62%,rgba(0,0,0,.52) 100%);pointer-events:none}
 .mh-content .ban img{filter:contrast(1.06) brightness(.95)}
 /* journey: stage cards carry a meta rail so no card runs a wide empty band */
 .mh-content .mh-jr-stage{display:grid;grid-template-columns:1fr 104px;gap:22px;align-items:start}
@@ -652,8 +652,9 @@ main>.pwastrip{margin:12px auto 0}
 /* hero art as a full-bleed background layer (direction from the owner: the image is a backdrop, not a picture) */
 .mh-content .hero2{overflow:hidden;padding-block:clamp(64px,7.6vw,104px) clamp(44px,5.4vw,72px)}
 .mh-content .mh-hero-bg{position:absolute;inset:0;z-index:0;pointer-events:none;overflow:hidden}
+.mh-content .hero2 .h2t,.mh-content .hero2 .lead2,.mh-content .hero2 .tag{text-shadow:0 2px 18px rgba(0,0,0,.55),0 1px 3px rgba(0,0,0,.45)}
 .mh-content .mh-hero-bg img{width:100%;height:100%;object-fit:cover;object-position:center 50%;display:block;transform:scale(1.02);filter:brightness(1.22) saturate(1.06)}
-.mh-content .mh-hero-bg::after{content:"";position:absolute;inset:0;background:radial-gradient(120% 88% at 50% 8%,color-mix(in srgb,var(--bg) 26%,transparent) 0%,color-mix(in srgb,var(--bg) 44%,transparent) 52%,color-mix(in srgb,var(--bg) 74%,transparent) 82%,var(--bg) 100%),linear-gradient(180deg,color-mix(in srgb,var(--bg) 40%,transparent) 0%,transparent 40%,color-mix(in srgb,var(--bg) 58%,transparent) 80%,var(--bg) 100%)}
+.mh-content .mh-hero-bg::after{content:"";position:absolute;inset:0;background:radial-gradient(120% 88% at 50% 8%,rgba(6,6,9,.30) 0%,rgba(6,6,9,.48) 52%,rgba(6,6,9,.78) 82%,#06060a 100%),linear-gradient(180deg,rgba(6,6,9,.44) 0%,rgba(6,6,9,.20) 40%,rgba(6,6,9,.62) 80%,#06060a 100%)}
 .mh-content .hero2>.w{position:relative;z-index:1}
 @media(max-width:760px){.mh-content .hero2{padding-block:clamp(38px,9vw,56px) clamp(34px,8vw,52px)}.mh-content .mh-hero-bg img{object-position:center 38%}}
 .mh-content{position:relative}
@@ -689,7 +690,7 @@ input,select,textarea,button:not(.pri):not(.chip.on):not([data-mh-accent]){backg
 .bar,.stp b{background:color-mix(in srgb,var(--pri) 10%,var(--sf2))}
 footer{background:color-mix(in srgb,var(--pri) 4%,var(--sf))}
 /* artwork follows the accent too: purple art rotates to the chosen hue */
-.mh-hero-bg,.mh-hero-art img,.mh-cover img,.ban img,.mh-step-art img,img[src^="cover-"]{filter:hue-rotate(calc(var(--mh-hue,275) * 1deg - 275deg))}
+/* photography keeps its own colour whatever the accent is */
 .logo img,.logo i img,.mh-nav .logo img,.mh-nav-brand img,img[src^="logo"]{filter:hue-rotate(calc(var(--mh-hue,275) * 1deg - 275deg))}
 
 /* landing arrival: a veil lifts and the hero settles in, once per visit */
