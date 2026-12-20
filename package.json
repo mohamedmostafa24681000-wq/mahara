@@ -1,1 +1,1 @@
-{"name":"mehara","version":"1.0.0","private":true,"scripts":{"start":"node server.js"},"engines":{"node":">=22.13"}}
+{"name":"mehara","version":"1.0.0","private":true,"scripts":{"start":"node server.js","seed":"node seed.js","unseed":"node seed.js --remove","seed:count":"node seed.js --count","loadtest":"node loadtest.js"},"engines":{"node":">=22.13"}}

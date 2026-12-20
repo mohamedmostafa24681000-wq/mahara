@@ -1,5 +1,5 @@
 'use strict';
-const http=require('node:http'),fs=require('node:fs'),path=require('node:path'),crypto=require('node:crypto');
+const http=require('node:http'),fs=require('node:fs'),path=require('node:path'),crypto=require('node:crypto'),zlib=require('node:zlib');
 const {DatabaseSync}=require('node:sqlite');
 const {spawn}=require('node:child_process');
 try{for(const l of fs.readFileSync(path.join(__dirname,'.env'),'utf8').split('\n')){const m=/^\s*([A-Z_]+)\s*=\s*(.*?)\s*$/.exec(l);if(m&&!(m[1] in process.env))process.env[m[1]]=m[2]}}catch{}
@@ -35,7 +35,13 @@ db.exec(`CREATE TABLE IF NOT EXISTS notifs(id INTEGER PRIMARY KEY AUTOINCREMENT,
 CREATE INDEX IF NOT EXISTS notifs_uid ON notifs(uid,seen);
 CREATE TABLE IF NOT EXISTS leaders(track TEXT PRIMARY KEY,uid INTEGER,created INTEGER);`);
 db.exec(`CREATE INDEX IF NOT EXISTS chvotes_sub ON chvotes(sub);
-CREATE INDEX IF NOT EXISTS notifs_uid_seen ON notifs(uid,seen,id);`);
+CREATE INDEX IF NOT EXISTS notifs_uid_seen ON notifs(uid,seen,id);
+CREATE INDEX IF NOT EXISTS results_uid ON results(uid,kind,id);
+CREATE INDEX IF NOT EXISTS posts_uid ON posts(uid);
+CREATE INDEX IF NOT EXISTS replies_uid ON replies(uid);
+CREATE INDEX IF NOT EXISTS enroll_cid ON enroll(cid);
+CREATE INDEX IF NOT EXISTS apps_uid ON apps(uid);
+CREATE INDEX IF NOT EXISTS points_kind ON points(kind,value);`);
 db.exec(`CREATE TABLE IF NOT EXISTS kv(k TEXT PRIMARY KEY,v TEXT,updated INTEGER);`);
 const load=f=>JSON.parse(fs.readFileSync(path.join(__dirname,f),'utf8'));
 const ASSETV=f=>{try{return crypto.createHash('sha1').update(fs.readFileSync(path.join(__dirname,f))).digest('hex').slice(0,10)}catch{return '0000000000'}};
@@ -43,8 +49,23 @@ const CSSH=ASSETV('style.css'),APPH=ASSETV('app.js');
 function ensureCourses(){try{const have=new Set(db.prepare("SELECT json_extract(data,'$.u') u FROM items WHERE type='course'").all().map(r=>r.u));let n=0;
  for(const c of load('courses.json'))if(!have.has(c.u)){addItem('course',{...c,ai:c.t==='english'?'speak':undefined});n++}
  if(n)console.log('[seed] added',n,'courses')}catch(e){console.error('[seed]',String(e.message).slice(0,120))}}
-const items=type=>db.prepare('SELECT id,data FROM items WHERE type=? ORDER BY id').all(type).map(r=>({id:r.id,...JSON.parse(r.data)}));
-const addItem=(type,d)=>Number(db.prepare('INSERT INTO items(type,data) VALUES(?,?)').run(type,JSON.stringify(d)).lastInsertRowid);
+// item rows are read on nearly every page load, so each type is parsed once and kept; any write drops it.
+const ITEMC=new Map();
+const ITEMSQ=db.prepare('SELECT id,data FROM items WHERE type=? ORDER BY id');
+const items=type=>{const c=ITEMC.get(type);if(c)return c;const v=ITEMSQ.all(type).map(r=>({id:r.id,...JSON.parse(r.data)}));ITEMC.set(type,v);return v};
+const dropItems=type=>{if(type)ITEMC.delete(type);else ITEMC.clear();rcClear()};
+const addItem=(type,d)=>{const id=Number(db.prepare('INSERT INTO items(type,data) VALUES(?,?)').run(type,JSON.stringify(d)).lastInsertRowid);dropItems(type);return id};
+
+// ---------- response cache for read-heavy GETs ----------
+// Bodies are serialized once and reused (and pre-gzipped) until a write clears the cache or the TTL runs out.
+const RC=new Map();
+function rcClear(){RC.clear()}
+function rcGet(k){const e=RC.get(k);if(!e)return null;if(Date.now()-e.at>e.ttl){RC.delete(k);return null}return e}
+function rcSet(k,body,ttl){const buf=Buffer.isBuffer(body)?body:Buffer.from(body);const etag='"'+crypto.createHash('sha1').update(buf).digest('hex').slice(0,16)+'"';
+ const e={buf,gz:zlib.gzipSync(buf,{level:6}),etag,at:Date.now(),ttl};RC.set(k,e);return e}
+const CACHE={'GET catalog':300000,'GET journey':15000,'GET community':10000,'GET exam/plan':300000,'GET exam/today':300000,'GET leaderboard':15000};
+const ckey=(key,req,search)=>{const m=/\bsid=([^;\s]+)/.exec(req.headers.cookie||'');return key+'|'+(m?crypto.createHash('sha1').update(m[1]).digest('hex').slice(0,16):'')+'|'+(search||'')};
+const wantsGzip=req=>/\bgzip\b/.test(String(req.headers['accept-encoding']||''));
 if(!db.prepare("SELECT 1 FROM items WHERE type='company'").get()){
  const first={};for(const c of load('companies.json')){const id=addItem('company',c);if(!first[c.t])first[c.t]=id}
  for(const c of load('courses.json'))addItem('course',{...c,ai:c.t==='english'?'speak':undefined});
@@ -94,6 +115,7 @@ function applyOpps(rows,{prune=true,addOnly=false}={}){
   if(hit){if(!addOnly&&updq.run(data,hit.id).changes)upd++}else{ins.run('opp',data);add++}
  }
  if(prune)for(const r of db.prepare("SELECT id,data FROM items WHERE type='opp'").all()){const d=JSON.parse(r.data),k=String(d.id||'');if(!seen.has(k)&&!d.archived){updq.run(JSON.stringify({...d,archived:1,open:0,state:'follow'}),r.id);arch++}}
+ dropItems('opp');
  return{add,upd,arch,total:rows.length};
 }
 function seedOpps(){
@@ -174,11 +196,12 @@ function user(req){const t=cookie(req,'sid');if(!t)return null;return db.prepare
 function login(res,uid){const t=crypto.randomBytes(32).toString('hex');db.prepare('INSERT INTO sessions VALUES(?,?,?)').run(sha(t),uid,Date.now()+30*864e5);res.setHeader('Set-Cookie',`sid=${t}; HttpOnly; SameSite=Lax; Path=/; Max-Age=${30*86400}${E.NODE_ENV==='production'?'; Secure':''}`)}
 const str=(v,min,max)=>{if(typeof v!=='string')throw new HE(400,'invalid');v=v.trim();if(v.length<min||v.length>max)throw new HE(400,'invalid');return v};
 const need=(req,adm)=>{const u=user(req);if(!u)throw new HE(401,'auth');if(adm&&u.role!=='admin')throw new HE(403,'auth');return u};
-// ---------- points (v3) ----------
-const PTS={exam:10,course:15,apply:5,post:3,reply:1},PCAP={exam:3,post:3,reply:5};
-function award(uid,kind,ref){if(!PTS[kind])return;const cap=PCAP[kind];
- if(cap){const d=new Date();d.setHours(0,0,0,0);const n=db.prepare('SELECT count(*) c FROM points WHERE uid=? AND kind=? AND created>=?').get(uid,kind,d.getTime()).c;if(n>=cap)return}
- try{db.prepare('INSERT OR IGNORE INTO points(uid,kind,ref,value,created) VALUES(?,?,?,?,?)').run(uid,kind,String(ref),PTS[kind],Date.now())}catch{}}
+// ---------- points (v3): rules live in points.js so the seed script awards them the same way ----------
+const {PTS,PCAP,award:aw}=require('./points.js');
+const award=(uid,kind,ref)=>aw(db,uid,kind,ref);
+// The seed script doubles as a module so the live site can be seeded without shell access
+// (Render's free plan has none). Both routes are dead unless SEED_SECRET is set.
+let SEED=null;try{SEED=require('./seed.js')}catch(e){console.warn('[seed] module not loaded:',String(e&&e.message).slice(0,120))}
 // ---------- weekly challenge (v4) ----------
 function isoWeek(d){const t=new Date(Date.UTC(d.getUTCFullYear(),d.getUTCMonth(),d.getUTCDate()));const day=(t.getUTCDay()+6)%7;t.setUTCDate(t.getUTCDate()-day+3);
  const first=new Date(Date.UTC(t.getUTCFullYear(),0,4));const fday=(first.getUTCDay()+6)%7;first.setUTCDate(first.getUTCDate()-fday+3);
@@ -234,6 +257,10 @@ const exDay=()=>{const t=exToday();return Math.floor((Date.UTC(t.y,t.m-1,t.d)-EX
 const exHash=n=>{let h=2166136261;for(const c of String(n)){h^=c.charCodeAt(0);h=Math.imul(h,16777619)}return h>>>0};
 const exSet=(t,uid)=>{const day=exDay(),i=((day+(uid?exHash(uid)%EXK:0))%EXK+EXK)%EXK;return {i,day,set:EXB.tracks[t][i]}};
 const exTrack=(v,u)=>TRACKS.includes(v)?v:(u&&TRACKS.includes(u.track)?u.track:'prog');
+// hot statements, prepared once
+const JQ={en:db.prepare('SELECT cid FROM enroll WHERE uid=?'),ex:db.prepare("SELECT data FROM results WHERE uid=? AND kind='exam'"),pst:db.prepare('SELECT DISTINCT track FROM posts WHERE uid=?')};
+const MQ={unread:db.prepare('SELECT count(*) c FROM notifs WHERE uid=? AND seen=0'),results:db.prepare('SELECT kind,data,created FROM results WHERE uid=? ORDER BY id DESC LIMIT 200'),enroll:db.prepare('SELECT cid FROM enroll WHERE uid=?'),apps:db.prepare("SELECT a.oid,a.status,a.created,json_extract(i.data,'$.id') pid FROM apps a LEFT JOIN items i ON i.id=a.oid WHERE a.uid=?")};
+const LBQ={board:db.prepare("SELECT u.id,u.name,u.photo,u.track,COALESCE(SUM(p.value),0) pts FROM users u LEFT JOIN points p ON p.uid=u.id GROUP BY u.id HAVING pts>0 ORDER BY pts DESC,u.id"),mine:db.prepare('SELECT kind,SUM(value) v,COUNT(*) n FROM points WHERE uid=? GROUP BY kind')};
 // ---------- routes ----------
 const R={
 'GET catalog':async()=>({companies:items('company'),courses:items('course'),opps:items('opp').filter(o=>!o.archived),ai:!!provider(),exams:{questions:EXN,sets:EXS,k:EXK}}),
@@ -250,9 +277,9 @@ const R={
 'GET journey':async(req)=>{const u=user(req),J=require('./journey.json');
  const byUrl=new Map(items('course').map(c=>[c.u,c]));
  let en=new Set(),ex=[],pst=new Set();
- if(u){en=new Set(db.prepare('SELECT cid FROM enroll WHERE uid=?').all(u.id).map(r=>r.cid));
-  ex=db.prepare("SELECT data FROM results WHERE uid=? AND kind='exam'").all(u.id).map(r=>{try{return JSON.parse(r.data)}catch{return{}}});
-  pst=new Set(db.prepare('SELECT DISTINCT track FROM posts WHERE uid=?').all(u.id).map(r=>r.track))}
+ if(u){en=new Set(JQ.en.all(u.id).map(r=>r.cid));
+  ex=JQ.ex.all(u.id).map(r=>{try{return JSON.parse(r.data)}catch{return{}}});
+  pst=new Set(JQ.pst.all(u.id).map(r=>r.track))}
  const nz=x=>String(x||'').replace(/\s+/g,' ').trim().toLowerCase(),out={};
  for(const[t,v]of Object.entries(J)){let total=0,done=0,cur=-1;const stg=[];
   for(const s of v.stages){
@@ -265,7 +292,17 @@ const R={
   out[t]={nm:v.nm,stages:stg,cur:cur<0?stg.length-1:cur,pct:total?Math.round(done/total*100):0,done,total};
  }
  return {tracks:out,me:u?{track:u.track}:null};},
-'GET me':async(req)=>{const u=need(req);u.unread=db.prepare('SELECT count(*) c FROM notifs WHERE uid=? AND seen=0').get(u.id).c;return{user:u,results:db.prepare('SELECT kind,data,created FROM results WHERE uid=? ORDER BY id DESC LIMIT 200').all(u.id).map(r=>({kind:r.kind,data:JSON.parse(r.data),created:r.created})),enroll:db.prepare('SELECT cid FROM enroll WHERE uid=?').all(u.id).map(r=>r.cid),apps:db.prepare("SELECT a.oid,a.status,a.created,json_extract(i.data,'$.id') pid FROM apps a LEFT JOIN items i ON i.id=a.oid WHERE a.uid=?").all(u.id).map(a=>({oid:a.pid!=null?a.pid:a.oid,status:a.status,created:a.created}))}},
+'GET me':async(req)=>{const u=need(req);u.unread=MQ.unread.get(u.id).c;return{user:u,results:MQ.results.all(u.id).map(r=>({kind:r.kind,data:JSON.parse(r.data),created:r.created})),enroll:MQ.enroll.all(u.id).map(r=>r.cid),apps:MQ.apps.all(u.id).map(a=>({oid:a.pid!=null?a.pid:a.oid,status:a.status,created:a.created}))}},
+'POST admin/seed':async(req,res)=>{const sec=E.SEED_SECRET||'';if(!sec||!SEED)throw new HE(503,'disabled');
+ const got=String(req.headers['x-seed-secret']||'');
+ if(got.length!==sec.length||!crypto.timingSafeEqual(Buffer.from(got),Buffer.from(sec)))throw new HE(401,'auth');
+ limit('seed'+req.ip,6,6e5);const r=SEED.seed(db);rcClear();dropItems();
+ console.log('[seed] via http',JSON.stringify(r.counts||{}));return{ok:1,...r}},
+'POST admin/unseed':async(req,res)=>{const sec=E.SEED_SECRET||'';if(!sec||!SEED)throw new HE(503,'disabled');
+ const got=String(req.headers['x-seed-secret']||'');
+ if(got.length!==sec.length||!crypto.timingSafeEqual(Buffer.from(got),Buffer.from(sec)))throw new HE(401,'auth');
+ limit('unseed'+req.ip,6,6e5);const r=SEED.unseed(db);rcClear();dropItems();
+ console.log('[seed] removed via http',JSON.stringify(r));return{ok:1,...r}},
 'POST refresh':async(req,res)=>{const sec=E.REFRESH_SECRET||'';if(!sec)throw new HE(503,'disabled');const got=String(req.headers['x-refresh-secret']||'');if(got.length!==sec.length||!crypto.timingSafeEqual(Buffer.from(got),Buffer.from(sec)))throw new HE(401,'auth');limit('ref'+req.ip,20,6e5);const r=await pullOpps(true);return{ok:1,...r}},
 'POST register':async(req,res,b)=>{limit('reg'+req.ip,60,9e5);const name=str(b.name,2,60),email=str(b.email,5,120).toLowerCase();limit('regE'+email,3,864e5);const pw=str(b.password,8,200),domain=['voc','tech','both'].includes(b.domain)?b.domain:'both';if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email))throw new HE(400,'invalid');
  const salt=crypto.randomBytes(16).toString('hex');let id;try{id=db.prepare('INSERT INTO users(name,email,hash,salt,domain,created) VALUES(?,?,?,?,?,?)').run(name,email,hashPw(pw,salt),salt,domain,Date.now()).lastInsertRowid}catch{throw new HE(409,'exists')}login(res,id);return{user:{id:Number(id),name,email,domain,role:'user'}}},
@@ -332,7 +369,8 @@ Object.assign(R,{
 });
 // ---------- community (v2 feature) ----------
 const COM={
- posts:db.prepare("SELECT p.id,p.uid,p.title,p.body,p.created,p.pin,u.name,u.photo FROM posts p JOIN users u ON u.id=p.uid WHERE p.track=? ORDER BY p.pin DESC,p.id DESC LIMIT 60"),
+ posts:db.prepare("SELECT p.id,p.uid,p.title,p.body,p.created,p.pin,u.name,u.photo,(SELECT count(*) FROM replies r WHERE r.pid=p.id) replies,(SELECT count(*) FROM plikes l WHERE l.pid=p.id) likes FROM posts p JOIN users u ON u.id=p.uid WHERE p.track=? ORDER BY p.pin DESC,p.id DESC LIMIT 60"),
+ likedTrack:db.prepare('SELECT l.pid FROM plikes l JOIN posts p ON p.id=l.pid WHERE l.uid=? AND p.track=?'),
  one:db.prepare("SELECT p.id,p.uid,p.track,p.title,p.body,p.created,p.pin,u.name,u.photo FROM posts p JOIN users u ON u.id=p.uid WHERE p.id=?"),
  nposts:db.prepare("SELECT track,count(*) c FROM posts GROUP BY track"),
  nmem:db.prepare("SELECT track,count(*) c FROM users WHERE track IS NOT NULL GROUP BY track"),
@@ -385,16 +423,17 @@ Object.assign(R,{
 'POST admin/challenge/delete':async(req,res,b)=>{need(req,1);const id=num(b.id,1,1e9);
  db.prepare('DELETE FROM chvotes WHERE cid=?').run(id);db.prepare('DELETE FROM chsubs WHERE cid=?').run(id);db.prepare('DELETE FROM challenges WHERE id=?').run(id);return{ok:1}},
 'GET leaderboard':async(req)=>{const u=need(req);
- const rows=db.prepare("SELECT u.id,u.name,u.photo,u.track,COALESCE(SUM(p.value),0) pts FROM users u LEFT JOIN points p ON p.uid=u.id GROUP BY u.id HAVING pts>0 ORDER BY pts DESC,u.id").all();
+ const rows=LBQ.board.all();
  const all=rows.map((r,i)=>({rank:i+1,id:r.id,name:r.name,photo:r.photo||null,track:r.track||null,pts:r.pts}));
  const tracks={};for(const t of TRACKS)tracks[t]=all.filter(x=>x.track===t).slice(0,10);
- const mine=db.prepare('SELECT kind,SUM(value) v,COUNT(*) n FROM points WHERE uid=? GROUP BY kind').all(u.id);
+ const mine=LBQ.mine.all(u.id);
  return{board:all.slice(0,20),tracks,total:all.length,me:all.find(x=>x.id===u.id)||{rank:null,id:u.id,name:u.name,photo:u.photo||null,track:u.track||null,pts:0},mine}},
 'GET community':async(req)=>{
  const q=new URL(req.url,'http://x').searchParams,u=user(req),uid=u?u.id:-1,sel=q.get('t');
  const track=TRACKS.includes(sel)?sel:(u&&TRACKS.includes(u.track)?u.track:'prog');
  const pc=Object.fromEntries(COM.nposts.all().map(r=>[r.track,r.c])),mc=Object.fromEntries(COM.nmem.all().map(r=>[r.track,r.c]));
- const posts=COM.posts.all(track).map(p=>comPost(p,uid));
+ const liked=uid>0?new Set(COM.likedTrack.all(uid,track).map(r=>r.pid)):new Set();
+ const posts=COM.posts.all(track).map(p=>({id:p.id,uid:p.uid,title:p.title,body:p.body,created:p.created,pin:p.pin,name:p.name,photo:p.photo||null,replies:p.replies,likes:p.likes,liked:liked.has(p.id),mine:p.uid===uid}));
  const out={track,tracks:TRACKS.map(t=>({t,posts:pc[t]||0,members:mc[t]||0})),posts,me:u?{id:u.id,name:u.name,track:u.track||null}:null};
  const pid=+(q.get('p')||0);
  if(pid){const p=posts.find(x=>x.id===pid)||(()=>{const r=COM.one.get(pid);return r?{...comPost(r,uid),track:r.track}:null})();
@@ -444,7 +483,6 @@ const MIME={'.html':'text/html; charset=utf-8','.css':'text/css; charset=utf-8',
 const SEC={'X-Content-Type-Options':'nosniff','X-Frame-Options':'DENY','Referrer-Policy':'same-origin','Content-Security-Policy':"default-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; script-src 'self' 'unsafe-inline'; connect-src 'self'; frame-ancestors 'none'"};
 
 // ---------- generated PWA icons (no binary assets in the repo) ----------
-const zlib=require('node:zlib');
 const CRC=(()=>{const t=new Int32Array(256);for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xedb88320^(c>>>1):c>>>1;t[n]=c}return t})();
 function crc32(b){let c=~0;for(let i=0;i<b.length;i++)c=CRC[(c^b[i])&0xff]^(c>>>8);return (~c)>>>0}
 function chunk(type,data){const len=Buffer.alloc(4);len.writeUInt32BE(data.length);const t=Buffer.from(type,'latin1');const crc=Buffer.alloc(4);crc.writeUInt32BE(crc32(Buffer.concat([t,data])));return Buffer.concat([len,t,data,crc])}
@@ -473,7 +511,13 @@ function pngIcon(size,pad){
 }
 const IB=require('./icons.js');
 const ICONS={'/icon-192.png':()=>IB['192'],'/icon-512.png':()=>IB['512'],'/icon-maskable-512.png':()=>IB['maskable'],'/apple-touch-icon.png':()=>IB['apple'],'/icons/mark-192-v2.png':()=>IB['192'],'/icons/mark-512-v2.png':()=>IB['512'],'/icons/mark-maskable-512-v2.png':()=>IB['maskable'],'/icons/mark-180-v2.png':()=>IB['apple']};
-const ICONC=new Map(),HTMLC=new Map();
+const ICONC=new Map(),HTMLC=new Map(),STC=new Map();
+function stEntry(f){let e=STC.get(f);if(e)return e;const buf=fs.readFileSync(path.join(__dirname,f));
+ e={buf,gz:zlib.gzipSync(buf,{level:9}),etag:'"'+crypto.createHash('sha1').update(buf).digest('hex').slice(0,16)+'"'};STC.set(f,e);return e}
+function sendStatic(req,res,f,mime,cc){const e=stEntry(f),h={'Content-Type':mime,'Cache-Control':cc,'ETag':e.etag,'Vary':'Accept-Encoding'};
+ if(req.headers['if-none-match']===e.etag)return send(res,304,'',h);
+ if(wantsGzip(req)){h['Content-Encoding']='gzip';return send(res,200,e.gz,h)}
+ return send(res,200,e.buf,h)}
 const HTMLHEAD='<link rel="manifest" href="manifest.webmanifest"><link rel="icon" type="image/svg+xml" href="favicon.svg"><link rel="apple-touch-icon" href="/icons/mark-180-v2.png"><meta name="theme-color" content="#08080B">';
 const send=(res,s,body,h={})=>{res.writeHead(s,{...SEC,...h});res.end(body)};
 const SRV=http.createServer(async(req,res)=>{try{
@@ -493,23 +537,38 @@ const SRV=http.createServer(async(req,res)=>{try{
    if(!b||typeof b!=='object')throw new HE(400,'invalid')}
   let dk=null;
   if(req.method==='POST'&&DEDROUTES.has(key)){dk=(req.headers.cookie||'')+'|'+key+'|'+crypto.createHash('sha1').update(raw).digest('hex');const hit=DED.get(dk);if(hit&&Date.now()-hit.t<DEDT)return send(res,200,hit.body,{'Content-Type':'application/json','Cache-Control':'no-store'})}
-  const t0=Date.now(),out=await fn(req,res,b),ms=Date.now()-t0;
+  const t0=Date.now(),ttl=req.method==='GET'?(CACHE[key]||0):0,ck=ttl?ckey(key,req,url.search):null;
+  let hit=ck?rcGet(ck):null,out=hit?null:await fn(req,res,b),ms=Date.now()-t0;
   if(ms>1500)console.warn('[slow]',key,ms+'ms');
+  if(req.method!=='GET')rcClear();
   if(dk)DED.set(dk,{t:Date.now(),body:JSON.stringify(out)});
+  if(ttl){const e=hit||rcSet(ck,JSON.stringify(out),ttl);
+   // private + must-revalidate: the browser keeps the body and revalidates with the ETag,
+   // so a returning visitor costs a 304 instead of 34KB, and nobody ever sees a stale catalog.
+   const h={'Content-Type':'application/json','ETag':e.etag,'Vary':'Accept-Encoding','Cache-Control':'private, max-age=0, must-revalidate'};
+   if(req.headers['if-none-match']===e.etag)return send(res,304,'',h);
+   if(wantsGzip(req)){h['Content-Encoding']='gzip';return send(res,200,e.gz,h)}
+   return send(res,200,e.buf,h)}
   return send(res,200,JSON.stringify(out),{'Content-Type':'application/json','Cache-Control':'no-store',...(res.getHeader('Set-Cookie')?{'Set-Cookie':res.getHeader('Set-Cookie')}:{})})}
  const vm=/^\/(style\.[0-9a-f]{10}\.css|app\.[0-9a-f]{10}\.js)$/.exec(url.pathname);
- if(vm){const n=vm[1].charAt(0)==='s'?'style.css':'app.js';return send(res,200,fs.readFileSync(path.join(__dirname,n)),{'Content-Type':n==='style.css'?'text/css; charset=utf-8':'text/javascript; charset=utf-8','Cache-Control':'public, max-age=31536000, immutable'})}
+ if(vm){const n=vm[1].charAt(0)==='s'?'style.css':'app.js';return sendStatic(req,res,n,n==='style.css'?'text/css; charset=utf-8':'text/javascript; charset=utf-8','public, max-age=31536000, immutable')}
  if(ICONS[url.pathname]){let b=ICONC.get(url.pathname);if(!b){b=ICONS[url.pathname]();ICONC.set(url.pathname,b)}const imm=url.pathname.indexOf('/icons/')===0;return send(res,200,b,{'Content-Type':'image/png','Cache-Control':imm?'public, max-age=31536000, immutable':'public, max-age=86400'})}
  if(req.method!=='GET'&&req.method!=='HEAD')return send(res,405,'');
  let f=decodeURIComponent(url.pathname);if(f==='/')f='/index.html';const full=path.resolve(__dirname,'.'+f);
  if(path.basename(full)==='exams.json')return send(res,404,'Not found',{'Content-Type':'text/plain'});
  if(path.dirname(full)!==__dirname||!MIME[path.extname(full)]||(path.extname(full)==='.js'&&!['app.js','sw.js'].includes(path.basename(full)))||!fs.existsSync(full))return send(res,404,'Not found',{'Content-Type':'text/plain'});
- if(path.extname(full)==='.html'){let b=HTMLC.get(full);if(!b){const t=fs.readFileSync(full,'utf8');b=Buffer.from(t.replace('href="style.css"','href="/style.'+CSSH+'.css"').replace('src="app.js"','src="/app.'+APPH+'.js"').replace('</head>',HTMLHEAD+'</head>').replace('href="apple-touch-icon.png"','href="/icons/mark-180-v2.png"').replace('content="#0A0714"','content="#08080B"')) ;HTMLC.set(full,b)}return send(res,200,b,{'Content-Type':MIME['.html'],'Cache-Control':'no-cache'})}
- send(res,200,fs.readFileSync(full),{'Content-Type':MIME[path.extname(full)],'Cache-Control':'no-cache'});
+ if(path.extname(full)==='.html'){let e=HTMLC.get(full);if(!e){const t=fs.readFileSync(full,'utf8');const b=Buffer.from(t.replace('href="style.css"','href="/style.'+CSSH+'.css"').replace('src="app.js"','src="/app.'+APPH+'.js"').replace('</head>',HTMLHEAD+'</head>').replace('href="apple-touch-icon.png"','href="/icons/mark-180-v2.png"').replace('content="#0A0714"','content="#08080B"'));
+  e={buf:b,etag:'"'+crypto.createHash('sha1').update(b).digest('hex').slice(0,16)+'"'};HTMLC.set(full,e)}
+  const h={'Content-Type':MIME['.html'],'Cache-Control':'no-cache','ETag':e.etag};
+  if(req.headers['if-none-match']===e.etag)return send(res,304,'',h);
+  return send(res,200,e.buf,h)}
+ sendStatic(req,res,f.slice(1),MIME[path.extname(full)],'no-cache');
 }catch(e){const s=e instanceof HE?e.s:500;if(s===500)console.error(e);const h={'Content-Type':'application/json'};const sc=res.getHeader&&res.getHeader('Set-Cookie');send(res,s,JSON.stringify({error:e instanceof HE?e.message:'server'}),h)}});
 SRV.requestTimeout=30000;SRV.headersTimeout=20000;SRV.keepAliveTimeout=65000;
 SRV.on('clientError',(e,sock)=>{try{sock.destroy()}catch{}});
 process.on('unhandledRejection',e=>console.error('[unhandled]',String(e&&e.stack||e).slice(0,300)));
-SRV.listen(PORT,()=>console.log(`Mehara on http://localhost:${PORT}  AI: ${provider()?provider()+' ('+aiKeys(provider()).length+' key'+(aiKeys(provider()).length>1?'s':'')+')':'OFF (set GROQ_API_KEYS or GEMINI_API_KEYS)'}`));
+SRV.listen(PORT,()=>{console.log(`Mehara on http://localhost:${PORT}  AI: ${provider()?provider()+' ('+aiKeys(provider()).length+' key'+(aiKeys(provider()).length>1?'s':'')+')':'OFF (set GROQ_API_KEYS or GEMINI_API_KEYS)'}`);warm()});
+async function warm(){for(const k of ['GET catalog','GET journey','GET community','GET exam/plan']){try{const out=await R[k]({url:'/api/'+k.slice(4),headers:{},method:'GET'});
+ rcSet(ckey(k,{headers:{}},''),JSON.stringify(out),CACHE[k])}catch(e){console.warn('[warm]',k,String(e&&e.message).slice(0,120))}}}
 const BKR=backupOk?BK.start(db,DBF):{flush:async()=>{}};
 for(const sg of['SIGTERM','SIGINT'])process.on(sg,()=>{BKR.flush().finally(()=>process.exit(0))});
