@@ -624,3 +624,12 @@ async function warm(){for(const k of ['GET catalog','GET journey','GET community
  rcSet(ckey(k,{headers:{}},''),JSON.stringify(out),CACHE[k])}catch(e){console.warn('[warm]',k,String(e&&e.message).slice(0,120))}}}
 const BKR=backupOk?BK.start(db,DBF):{flush:async()=>{}};
 for(const sg of['SIGTERM','SIGINT'])process.on(sg,()=>{BKR.flush().finally(()=>process.exit(0))});
+// The demo post left over from the seeding session. The database is restored from the backup
+// snapshot at boot, and that snapshot still contains the row, so the deletion has to be re-applied
+// until a save carrying it lands. Pinned to the exact row (id + author + title): it can never touch
+// another post, and it is a no-op once the row is gone. Remove this block after a deploy whose
+// /api/health shows a save with the row already absent.
+try{const dp=db.prepare("SELECT p.id FROM posts p JOIN users u ON u.id=p.uid WHERE p.id=10 AND p.title=? AND u.name=?").get('مشروع المرحلة الأولى','مسار تجريبي');
+ if(dp){db.prepare('DELETE FROM replies WHERE pid=?').run(10);db.prepare('DELETE FROM plikes WHERE pid=?').run(10);db.prepare('DELETE FROM posts WHERE id=?').run(10);rcClear();dropItems();console.log('[cleanup] removed demo post 10');BKR.flush().then(()=>console.log('[cleanup] snapshot refreshed')).catch(e=>console.error('[cleanup] snapshot',String(e&&e.message||e).slice(0,160)))}}
+catch(e){console.error('[cleanup]',e.message)}
+
