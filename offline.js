@@ -153,6 +153,7 @@
  async function flush(){
   if(busy||!navigator.onLine||!orig)return;
   busy=true;
+  let failed=0;
   try{
    const items=(await outAll()).sort((a,b)=>a.id-b.id);
    let sent=0;
@@ -160,12 +161,15 @@
     try{
      const r=await orig(it.path,{method:'POST',headers:{'content-type':'application/json','x-op-id':it.op},body:JSON.stringify(it.body)});
      // 401 keeps the change: the session may come back after a login. Other 4xx are final.
-     if(r.ok||(r.status>=400&&r.status<500&&r.status!==401)){await outDel(it.id);sent++}
+     if(r.ok){await outDel(it.id);sent++}
+     else if(r.status>=400&&r.status<500&&r.status!==401){await outDel(it.id);failed++}
      else break;
     }catch(e){break}
    }
    await count();
-   if(sent){await refresh();document.dispatchEvent(new CustomEvent('mah:synced',{detail:{sent}}))}
+   if(failed)showFailed(failed);
+   if(sent||failed){await refresh();document.dispatchEvent(new CustomEvent('mah:synced',{detail:{sent,failed}}))}
+   return {sent,failed};
   }finally{busy=false}
  }
 
@@ -190,7 +194,25 @@
   window.MAH={pending:()=>pending,flush,refresh,count,clear:async()=>{const a=await outAll();for(const x of a)await outDel(x.id);await count()}};
  }catch(e){}
 
- addEventListener('online',()=>{count();flush()});
+ let failTimer=0;
+ function showFailed(n){
+  try{
+   let el=document.getElementById('mah-failed');
+   if(!el){el=document.createElement('div');el.id='mah-failed';el.setAttribute('role','alert');
+    el.style.cssText='position:fixed;left:50%;transform:translateX(-50%);top:calc(64px + env(safe-area-inset-top,0px));z-index:10000;max-width:92vw;'+
+     'display:flex;gap:8px;align-items:center;padding:8px 14px;border-radius:999px;font:13px/1.5 system-ui,sans-serif;'+
+     'background:#2a1220;color:#ffd9e2;border:1px solid #7a2440;box-shadow:0 6px 20px rgba(0,0,0,.35)';
+    document.body.appendChild(el)}
+   const ar=(document.documentElement.lang||'ar').indexOf('ar')===0;
+   el.textContent=ar?('مقدرناش نرفع '+n+' تغيير. اتأكد من البيانات وجرب تاني.'):('Could not send '+n+' change'+(n>1?'s':'')+'. Check and try again.');
+   clearTimeout(failTimer);failTimer=setTimeout(()=>{try{el.remove()}catch(e){}},12000);
+  }catch(e){}
+ }
+ function repaintPage(){
+  try{if(typeof R==='function')R()}catch(e){}
+  try{window.dispatchEvent(new Event('mah:online'))}catch(e){}
+ }
+ addEventListener('online',()=>{count();flush().then(()=>{repaintPage()});setTimeout(repaintPage,1500)});
  addEventListener('offline',()=>count());
  addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){count();if(navigator.onLine)flush()}});
  addEventListener('load',()=>{count();if(navigator.onLine){flush();setTimeout(refresh,1200)}});
