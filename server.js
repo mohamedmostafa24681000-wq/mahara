@@ -178,7 +178,7 @@ function selfCheck(){
   let wout='';const grab=d=>{if(wout.length<12000)wout+=d};
   if(p.stdout)p.stdout.on('data',grab);if(p.stderr)p.stderr.on('data',grab);
   p.on('error',e=>{SELFCHECKING=false;console.warn('[opps] selfcheck spawn failed',String(e.message).slice(0,120))});
-  p.on('exit',code=>{SELFCHECKING=false;try{console.log('[opps] selfcheck log',String(wout).replace(/\s+/g,' ').slice(0,3000));}catch{};try{const j=readOpps();const r=applyOpps(j.rows,{prune:false});OPPH=sha1s(fs.readFileSync(OPPF));markOpps(OPPH,r.total,'selfcheck',j.updated,j.lastCheck);saveCatalog();saveWatchState();console.log('[opps] selfcheck done code='+code,JSON.stringify(r))}catch(e){console.warn('[opps] selfcheck apply failed',String(e.message).slice(0,120))}});
+  p.on('exit',code=>{SELFCHECKING=false;try{console.log('[opps] selfcheck log',String(wout).replace(/\s+/g,' ').slice(0,3000));}catch{};try{const j=readOpps();const r=applyOpps(j.rows,{prune:false});OPPH=sha1s(fs.readFileSync(OPPF));markOpps(OPPH,r.total,'selfcheck',j.updated,j.lastCheck);saveCatalog();saveWatchState();console.log('[opps] selfcheck done code='+code,JSON.stringify(r))}catch(e){console.warn('[opps] selfcheck apply failed',String(e.message).slice(0,120))}try{if(typeof BKR!=='undefined'&&BKR.flush)BKR.flush().catch(()=>{})}catch{}});
  }catch(e){SELFCHECKING=false;console.warn('[opps] selfcheck failed',String(e.message).slice(0,120))}
 }
 setInterval(selfCheck,9e5).unref();setTimeout(selfCheck,2e4).unref();
@@ -282,14 +282,14 @@ const R={
 'GET exam/plan':async(req)=>{const u=user(req),t=exToday();return{date:t.date,day:exDay(),k:EXK,sets:EXS,questions:EXN,tracks:TRACKS.map(k=>{const s=exSet(k,u&&u.id);return{t:k,setId:s.set.id,setNo:s.i+1,n:s.set.qs.length}})}},
 'GET exam/today':async(req)=>{const u=user(req),q=new URL(req.url,'http://x').searchParams,t=exTrack(q.get('t'),u),s=exSet(t,u&&u.id),tp=exToday();return{track:t,setId:s.set.id,setNo:s.i+1,k:EXK,date:tp.date,n:s.set.qs.length,qs:s.set.qs.map(x=>({c:x.c,q:x.q,o:x.o,a:x.a,e:x.e}))}},
 'GET exam/bank':async()=>EXB,
-'GET health':async()=>{const b=BK.state();let alarm='ok';if(RESTORE_FAILED())alarm='backup_restore_failed';else if(b.enabled&&!b.ok)alarm='backup_save_failing';else if(b.enabled&&(b.loopAgoSec==null||b.loopAgoSec>300))alarm='backup_loop_dead';else if(b.enabled&&b.lastSaveAgoSec!=null&&b.lastSaveAgoSec>900)alarm='backup_save_stale';const rows=db.prepare("SELECT count(*) c FROM items WHERE type='opp' AND COALESCE(json_extract(data,'$.archived'),0)=0").get().c;
+'GET health':async()=>{const b=BK.state();let alarm='ok';if(RESTORE_FAILED())alarm='backup_restore_failed';else if(b.enabled&&!b.ok)alarm='backup_save_failing';else if(b.enabled&&(b.loopAgoSec==null||b.loopAgoSec>300))alarm='backup_loop_dead';else if(b.enabled&&b.unsavedAgoSec!=null&&b.unsavedAgoSec>900)alarm='backup_save_stale';else if(b.enabled&&b.saves===0&&b.upSec!=null&&b.upSec>300)alarm='backup_save_stale';const rows=db.prepare("SELECT count(*) c FROM items WHERE type='opp' AND COALESCE(json_extract(data,'$.archived'),0)=0").get().c;
  const upd=OPPSTATE.updated?Date.parse(OPPSTATE.updated):null;
  const oppsAgeSec=upd?Math.max(0,Math.round((Date.now()-upd)/1000)):null;
  const lc=OPPSTATE.lastCheck||{},lcAt=lc.at?Date.parse(lc.at):null;
  const checkAgeSec=lcAt?Math.max(0,Math.round((Date.now()-lcAt)/1000)):null;
  let oalarm='ok';if(!rows)oalarm='catalog_empty';else if(checkAgeSec==null||checkAgeSec>93600)oalarm='check_stale';
  if(alarm==='ok'&&oalarm!=='ok')alarm=oalarm;
- return {ok:alarm==='ok'?1:0,alarm,ts:Date.now(),db:db.prepare('SELECT 1 x').get().x,opps:{updated:OPPSTATE.updated,ageSec:oppsAgeSec,rows,fileSha:OPPSTATE.fileSha,source:OPPSTATE.source,lastCheck:lc.at||null,checkAgeSec,sourcesChecked:lc.sourcesChecked==null?null:lc.sourcesChecked,sourcesReachable:lc.sourcesReachable==null?null:lc.sourcesReachable,runId:lc.runId||null,alarm:oalarm},backup:{enabled:b.enabled,ok:b.ok,saves:b.saves,restores:b.restores,restoreState:b.restoreState,snapshotBytes:b.snapshotBytes,lastSaveAgoSec:b.lastSaveAgoSec,loopAgoSec:b.loopAgoSec,upSec:b.upSec,firstSavePending:b.firstSavePending,lastError:b.lastError||''}}},
+ return {ok:alarm==='ok'?1:0,alarm,ts:Date.now(),db:db.prepare('SELECT 1 x').get().x,opps:{updated:OPPSTATE.updated,ageSec:oppsAgeSec,rows,fileSha:OPPSTATE.fileSha,source:OPPSTATE.source,lastCheck:lc.at||null,checkAgeSec,sourcesChecked:lc.sourcesChecked==null?null:lc.sourcesChecked,sourcesReachable:lc.sourcesReachable==null?null:lc.sourcesReachable,runId:lc.runId||null,alarm:oalarm},backup:{enabled:b.enabled,ok:b.ok,saveOk:b.saveOk,saves:b.saves,restores:b.restores,restoreState:b.restoreState,snapshotBytes:b.snapshotBytes,lastSaveAgoSec:b.lastSaveAgoSec,unsavedAgoSec:b.unsavedAgoSec,saveNeeded:b.saveNeeded,probeAgoSec:b.probeAgoSec,probeOk:b.probeOk,loopAgoSec:b.loopAgoSec,upSec:b.upSec,firstSavePending:b.firstSavePending,lastError:b.lastError||''}}},
 'GET journey':async(req)=>{const u=user(req),J=require('./journey.json');
  const byUrl=new Map(items('course').map(c=>[c.u,c]));
  let en=new Set(),ex=[],pst=new Set();

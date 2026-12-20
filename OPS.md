@@ -38,6 +38,27 @@ WAL content. Only the trigger was.
 If you ever simplify that signature back to the main file alone, the backup becomes
 theatre again.
 
+**And a save only happens when the signature moves.** That is deliberate: a quiet site has
+nothing to write. The trap in the other direction is the alarm: it used to fire on
+`lastSaveAgoSec > 900`, which on an idle site reads as an outage while every part of the
+backup is healthy (Dec 20, 2026: one save 19 s after boot, then nothing for 26 min and
+`alarm: backup_save_stale` with `lastError` empty). Health now reads:
+
+- `unsavedAgoSec` — how long a database change has waited for a save. `> 900` is the only
+  thing that raises `backup_save_stale`. `null` means the snapshot already matches the
+  database, which is the normal state of an idle site, however long ago the last save was.
+- `probeOk` / `probeAgoSec` — a read-only GET of the same contents endpoint every 5 min.
+  A dead token or an API the site cannot reach turns `backup_save_failing` even when there
+  is nothing to save. It never writes, so it cannot bloat the repo.
+- `saves === 0` after 5 min up is still `backup_save_stale`: a process that never saved once
+  is broken.
+
+`lastSaveAgoSec` is informational now. Do not make it an alarm condition again; on a site
+nobody is using it grows for hours by design.
+
+After every completed sweep the server calls `BKR.flush()` so a fresh snapshot lands even if
+the sweep changed nothing, and `ok`/`lastError` prove the write path end to end.
+
 ## 3. The hourly pull merges, never overwrites
 
 `pullOpps()` fetches `opps.json` from GitHub every hour (and 90 s after boot). If the file's
