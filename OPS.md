@@ -127,3 +127,24 @@ The site is meant to open and work with no connection.
   `MAH.flush()` and `MAH.refresh()` are the handles for testing from the console.
 - The warm pass (`refresh`) runs at most once per ten minutes, and only marks itself done when it
   actually landed, so an interrupted pass retries on the next visit instead of leaving a cold cache.
+
+## 11. Admin routes and SEED_SECRET
+
+`POST /api/admin/seed`, `POST /api/admin/unseed` and `POST /api/admin/post-delete` all read the
+`SEED_SECRET` environment variable and answer `503 {"error":"disabled"}` when it is unset, `401` on a
+wrong or missing `x-seed-secret` header (constant-time compare), and are rate limited per IP. The
+header is the only way in; there is no session or admin-cookie path.
+
+The value of `SEED_SECRET` is not recorded anywhere in the repo, and it cannot be read back out of the
+running service. Before any of those three routes can be called again, someone has to set a new value:
+Render dashboard -> the `mahara` service -> Environment -> edit `SEED_SECRET` -> save and deploy. That
+form is a controlled React input and does not always accept a programmatic fill; a human editing it in
+the browser is the reliable path.
+
+Consequences worth knowing:
+
+- The seeding path is live and was used against production, but `--remove` / `unseed` has never been
+  exercised on production - only the dry run was, and only while the secret was known.
+- `post-delete` has been verified for its `401` path on production. Its success path is unverified
+  because the secret was already lost when the route was added.
+- Rotating the secret is safe: nothing else reads it, and the routes are dead weight until it is set.
