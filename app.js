@@ -899,32 +899,78 @@ function asst(){let w=document.getElementById('as');if(!w){w=document.createElem
  const g=id=>document.getElementById(id);g('pn').classList.toggle('open',AO);g('pt').textContent=T(U.as_t);g('pi').placeholder=T(U.as_ph);g('pi').setAttribute('aria-label',T(['سؤالك للمساعد','Your question for the assistant']));g('as-launcher').setAttribute('aria-label',T(['افتح المساعد الذكي','Open smart assistant']));g('as-launcher').setAttribute('aria-expanded',String(AO));g('as-close').setAttribute('aria-label',T(['اقفل المساعد','Close assistant']));g('as-send').setAttribute('aria-label',T(['ابعت السؤال','Send question']));g('as-send').disabled=AB;
  const go=g('as-go');go.hidden=!ASG;if(ASG){go.href=ASG+'.html';go.textContent=T(['افتح الصفحة المقترحة','Open the suggested page']);}const vle=g('as-live-end');if(vle)vle.textContent=T(['إنهاء','End']);const vlg=g('vl');if(vlg)vlg.innerHTML=navI('wave');asLivePaint();
  g('pm').innerHTML=(AM.length?'':`<div class="as-empty"><span class="as-empty-icon">${navI('chat')}</span><b>${T(['إزاي أقدر أساعدك؟','How can I help?'])}</b><p class="mut">${T(['اسألني عن الفرص أو الكورسات أو خطتك، أو ابدأ محادثة صوتية: هيسألك ويسمع ردك ويرد عليك بصوت من غير ما تدوس مايك.','Ask about openings, courses or your plan, or start a voice conversation: it asks, hears your answer and replies aloud, with no mic tap each turn.'])}</p><button type="button" class="as-voice-cta" onclick="asLiveStart()">${navI('wave')}<span>${T(['ابدأ محادثة صوتية','Start a voice conversation'])}</span></button><div class="as-sugg">${[['افتح صفحة الكورسات','Open the courses page'],['إيه الفرص المتاحة ليا؟','What openings fit me?'],['ساعدني أختار تخصصي','Help me choose a track']].map(s=>`<button type="button" onclick="asSuggest('${esc(T(s))}')">${T(s)}</button>`).join('')}</div></div>`)+AM.map(m=>`<div class="msg ${m.role==='assistant'?'ai':'me'}"><div dir="auto">${md(m.content)}</div></div>`).join('')+(AB?`<div class="msg ai"><div class="dots2"><i></i><i></i><i></i></div></div>`:'');if(AM.length)g('pm').scrollTop=g('pm').scrollHeight;asVoicePaint();}
-function asStopSpeech(){clearTimeout(AST);AST=0;ASVoicePending=null;if(ASU){ASU.onstart=ASU.onend=ASU.onerror=null;ASU=null;}if(SY)SY.cancel();if(ASD==='speaking'||ASD==='preparing'){ASM=null;ASD='';asVoicePaint();}}
+function asStopSpeech(){clearTimeout(AST);AST=0;ASVoicePending=null;if(ASU){ASU.onstart=ASU.onend=ASU.onerror=null;ASU=null;}asTtsStop();if(SY)SY.cancel();if(ASD==='speaking'||ASD==='preparing'){ASM=null;ASD='';asVoicePaint();}}
 function asStopMic(){clearTimeout(ASMicTimer);ASMicTimer=0;const r=AR;AR=null;if(r){r.onstart=r.onend=r.onerror=r.onresult=null;try{r.abort()}catch{}}asVoicePaint();}
 function asToggle(){AO=!AO;if(!AO){asLiveStop(false);asStopMic();asStopSpeech();if(ASD==='listening'||ASD==='starting'){ASM=null;ASD='';}}asSave();asst();if(AO){mhVoiceClose();document.getElementById('pi')?.focus()}else document.getElementById('as-launcher')?.focus();}
 function asToggleMute(){AV=AV?0:1;S('mh_av',AV);if(!AV&&ASL.on)asLiveStop(['الصوت اتكتم فالمحادثة الصوتية وقفت. شغّل الصوت وجرب تاني.','Replies were muted, so the voice conversation stopped. Unmute and try again.']);if(!AV){asStopSpeech();asStatus('الرد الصوتي مكتوم. النص لسه ظاهر.','Spoken replies muted. Text is still visible.');}else asStatus('الرد الصوتي شغّال لو فيه صوت مناسب على الجهاز.','Spoken replies are on when a matching device voice is available.');asVoicePaint();}
-function asDraftEdit(){if(ASU||ASVoicePending)asStopSpeech();}
-function asVoiceSelect(lang){const voices=SY?.getVoices()||[];return voices.find(v=>v.lang.toLowerCase()===lang.toLowerCase())||voices.find(v=>v.lang.toLowerCase().startsWith(lang.slice(0,2)+'-')||v.lang.toLowerCase()===lang.slice(0,2));}
-function asSpeak(text,lang){
+function asDraftEdit(){if(ASU||ASTTS||ASVoicePending)asStopSpeech();}
+function asVoiceList(){try{return (SY&&SY.getVoices&&SY.getVoices())||[]}catch{return []}}
+let ASWARM=0;
+function asWarmVoices(){if(ASWARM)return;ASWARM=1;try{if(SY.resume)SY.resume();SY.speak(new SpeechSynthesisUtterance(' '));}catch{}}
+function asVoicesWait(ms){
+ asWarmVoices();
+ return new Promise(res=>{const t0=Date.now();const tick=()=>{const v=asVoiceList();if(v.length||Date.now()-t0>=(ms||1800))return res(v);setTimeout(tick,180)};tick()})
+}
+function asPickVoice(lang){
+ const vs=asVoiceList();if(!vs.length)return null;
+ const l=String(lang||'ar-EG').toLowerCase(),p=l.slice(0,2);
+ return vs.find(v=>String(v.lang||'').toLowerCase()===l)
+  ||vs.find(v=>{const vl=String(v.lang||'').toLowerCase();return vl.startsWith(p+'-')||vl===p})
+  ||(p==='ar'?null:vs.find(v=>String(v.lang||'').toLowerCase().startsWith('ar-')))
+  ||vs.find(v=>v.localService)
+  ||vs[0];
+}
+function asVoiceSelect(lang){return asPickVoice(lang)}
+const AS_TTS=(t,lang)=>'api/tts?lang='+encodeURIComponent(String(lang||'ar').slice(0,2))+'&text='+encodeURIComponent(t);
+let ASTTS=null;
+function asTtsStop(){if(ASTTS){const a=ASTTS;ASTTS=null;try{a.onended=a.onerror=a.onplaying=null;a.pause()}catch{}}}
+function asServerSpeak(text,lang,onEnd){
+ const parts=[];let cur='';
+ for(const w of String(text||'').split(/\s+/)){if(!w)continue;const nx=cur?cur+' '+w:w;if(nx.length>170){if(cur)parts.push(cur);cur=w.slice(0,170)}else cur=nx}
+ if(cur)parts.push(cur);
+ if(!parts.length)return Promise.resolve(false);
+ return new Promise(res=>{
+  let started=false;const ok=v=>{if(!started){started=true;res(v)}};
+  const play=i=>{
+   if(i>=parts.length){if(onEnd)onEnd();return}
+   if(!AV||!AO)return;
+   const a=new Audio(AS_TTS(parts[i],lang));ASTTS=a;
+   a.onended=()=>{if(ASTTS===a)ASTTS=null;play(i+1)};
+   a.onerror=()=>{if(ASTTS===a)ASTTS=null;if(i===0)ok(false);else if(onEnd)onEnd()};
+   a.onplaying=()=>{if(i===0)ok(true)};
+   try{const pr=a.play();if(pr&&pr.catch)pr.catch(()=>{if(ASTTS===a)ASTTS=null;if(i===0)ok(false)})}catch{if(i===0)ok(false)}
+   if(i===0)setTimeout(()=>ok(false),7000);
+  };
+  play(0);
+ });
+}
+function asSpeakDevice(words,lang,voice,onDone){
+ return new Promise(res=>{
+  const u=new SpeechSynthesisUtterance(words);u.voice=voice;u.lang=(voice&&voice.lang)||lang;ASU=u;
+  let settled=false,started=false;
+  const fin=v=>{if(settled)return;settled=true;res(v)};
+  u.onstart=()=>{started=true;if(ASU===u)asStatus('بقرأ الرد دلوقتي…','Reading the reply aloud…','speaking')};
+  u.onend=()=>{if(ASU===u)ASU=null;fin(true);if(onDone)onDone()};
+  u.onerror=()=>{if(ASU===u)ASU=null;fin(started);if(onDone)onDone()};
+  try{SY.speak(u)}catch{fin(false);if(onDone)onDone()}
+  setTimeout(()=>{if(!started)fin(false)},2500);
+ });
+}
+async function asSpeak(text,lang){
  if(!AV||!AO||document.hidden||!text)return;
  if(!SY||!window.SpeechSynthesisUtterance){asStatus('المتصفح مش بيدعم قراءة الرد. الرد مكتوب تحت.','This browser cannot read out replies. The answer is shown as text.');return;}
  asStopSpeech();
  const words=text.replace(/\[([^\]]+)\]\([^)]+\)/g,'$1').replace(/https?:\/\/\S+/g,'').replace(/[*_#`]/g,'').trim();if(!words)return;
- const start=()=>{
-  const voice=asVoiceSelect(lang);if(!voice)return false;
-  clearTimeout(AST);AST=0;ASVoicePending=null;
-  const u=new SpeechSynthesisUtterance(words);u.voice=voice;u.lang=voice.lang;ASU=u;
-  u.onstart=()=>{if(ASU===u)asStatus('بقرأ الرد دلوقتي…','Reading the reply aloud…','speaking');};
-  u.onend=()=>{if(ASU===u){ASU=null;asStatus('الرد مكتوب فوق وتقدر ترجع له.','The reply is still available above.');}};
-  u.onerror=()=>{if(ASU===u){ASU=null;asStatus('قراءة الرد ما اشتغلتش. تقدر تقراه فوق.','Could not read the reply aloud. You can still read it above.');}};
-  asStatus('بجهّز الرد الصوتي…','Preparing spoken reply…','preparing');try{SY.speak(u);}catch{u.onerror?.();}return true;
- };
- if(start())return;
- const noVoice=()=>asStatus(lang.startsWith('ar')?'مفيش صوت عربي متاح على الجهاز. الرد مكتوب فوق.':'مفيش صوت إنجليزي متاح على الجهاز. الرد مكتوب فوق.',lang.startsWith('ar')?'There is no Arabic voice available on this device. The reply is shown above.':'There is no English voice available on this device. The reply is shown above.');
- if(SY.getVoices().length){noVoice();return;}
- ASVoicePending=()=>{if(AV&&AO&&!document.hidden)start();};AST=setTimeout(()=>{ASVoicePending=null;AST=0;noVoice();},1300);
+ asStatus('بجهّز الرد الصوتي…','Preparing spoken reply…','preparing');
+ await asVoicesWait(1800);
+ if(!AV||!AO||document.hidden)return;
+ const voice=asPickVoice(lang),wantAr=String(lang||'').toLowerCase().startsWith('ar'),hasAr=!!voice&&String(voice.lang||'').toLowerCase().startsWith('ar');
+ if(hasAr&&await asSpeakDevice(words,lang,voice))return;
+ if(await asServerSpeak(words,lang)){asStatus('بقرأ الرد بصوت…','Reading the reply aloud…','speaking');return;}
+ if(voice&&await asSpeakDevice(words,lang,voice))return;
+ asStatus(wantAr?'مقدرتش أشغّل صوت على الجهاز ده. الرد مكتوب فوق.':'Could not start speech on this device. The reply is shown above.',wantAr?'Speech is unavailable on this device. The reply is shown above.':'Speech is unavailable on this device. The reply is shown above.');
 }
-SY?.addEventListener('voiceschanged',()=>ASVoicePending?.());
+SY?.addEventListener('voiceschanged',()=>{asVoiceList();});
 /* ===== hands-free voice conversation: the assistant asks, he answers by voice ===== */
 const ASL={on:false,phase:'',tries:0,gen:0,lastSpoken:'',watch:0};
 const asLiveLang=()=>L?'en-US':'ar-EG';
@@ -967,23 +1013,31 @@ async function asLiveStart(){
  if(gen!==ASL.gen||!ASL.on)return;
  asLiveSpeak(T(AM.length?['يلا نكمل بالصوت. تحب نعمل إيه؟','Let us continue by voice. What would you like to do?']:['أهلاً! أنا مساعد مِهارة. تحب أساعدك في إيه: اختيار تخصص، فرص تدريب، ولا كورسات؟ اتكلم عادي وأنا هسمعك.','Hi! I am the Mehara assistant. What can I help with: choosing a track, internships, or courses? Just talk and I will listen.']),asLiveLang());
 }
-function asLiveSpeak(text,lang){
+async function asLiveSpeak(text,lang){
  if(!ASL.on)return;const gen=ASL.gen;
  if(!AV){asLiveStop(['الصوت مكتوم، والمحادثة محتاجة تسمع الرد. شغّل الصوت من زرار السماعة وجرب تاني.','Replies are muted, and the conversation needs sound. Unmute with the speaker button and try again.']);return;}
  if(!SY){asLiveStop(['المتصفح ده مش بيقرا الردود بصوت.','This browser cannot speak replies.']);return;}
- const v=asVoiceSelect(lang);
- if(!v){asLiveStop(['مفيش صوت عربي متاح على الجهاز ده، فمش هقدر أرد بصوت. الرد مكتوب في الشات.','There is no Arabic voice on this device, so I cannot speak replies. Answers are in the chat.']);return;}
  const words=asSpeechText(text);
  if(!words){asLiveListen();return;}
+ const cont=()=>{if(ASL.on&&gen===ASL.gen)asLiveListen()};
+ await asVoicesWait(1600);
+ if(!ASL.on||gen!==ASL.gen)return;
+ const v=asPickVoice(lang),vAr=!!v&&String(v.lang||'').toLowerCase().startsWith('ar');
+ if(!vAr){
+  asLivePhase('speaking');
+  if(await asServerSpeak(words,lang,cont))return;
+  if(!ASL.on||gen!==ASL.gen)return;
+  if(!v){asStatus(['مفيش صوت متاح على الجهاز ده، فهكمل معاك بالكتابة.','No voice is available on this device, so I will continue in text.'],'info');cont();return;}
+ }
  asStopSpeech();
  ASL.lastSpoken=asNormSpeech(words);
  asLivePhase('speaking');
- const u=new SpeechSynthesisUtterance(words);u.voice=v;u.lang=v.lang;ASU=u;
+ const u=new SpeechSynthesisUtterance(words);u.voice=v;u.lang=(v&&v.lang)||lang;ASU=u;
  let done=false;
- const next=()=>{if(done)return;done=true;clearTimeout(ASL.watch);ASL.watch=0;if(ASU===u)ASU=null;if(!ASL.on||gen!==ASL.gen)return;setTimeout(()=>{if(ASL.on&&gen===ASL.gen)asLiveListen();},430);};
- u.onend=next;u.onerror=next;
- clearTimeout(ASL.watch);ASL.watch=setTimeout(next,Math.min(45000,2500+words.length*95));
- try{SY.speak(u);}catch{next();}
+ const fin=()=>{if(done)return;done=true;clearTimeout(ASL.watch);ASL.watch=0;if(ASU===u)ASU=null;cont()};
+ u.onend=fin;u.onerror=fin;
+ clearTimeout(ASL.watch);ASL.watch=setTimeout(fin,Math.min(45000,2500+words.length*95));
+ try{SY.speak(u)}catch{fin()}
 }
 function asLiveEmpty(){
  if(!ASL.on)return;const gen=ASL.gen;
