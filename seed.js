@@ -178,14 +178,16 @@ function seed(db){
  return {ok:true,counts,week};
 }
 
-function unseed(db){
+function unseed(db,opts={}){
+ // opts.dry counts exactly what would be deleted, using the same statements, and writes nothing.
+ const dry=!!opts.dry;
  const users=db.prepare('SELECT id FROM users WHERE email LIKE ?').all('%@'+DOMAIN).map(r=>r.id);
  const out={users:0,posts:0,replies:0,likes:0,points:0,results:0,enroll:0,apps:0,subs:0,votes:0,challenges:0};
  const state=kvGet(db,KVK),s=state?JSON.parse(state):{};
- if(!users.length){kvDel(db,KVK);return out}
+ if(!users.length){if(!dry)kvDel(db,KVK);return out}
  const ph=users.map(()=>'?').join(',');
  const posts=db.prepare(`SELECT id FROM posts WHERE uid IN (${ph})`).all(...users).map(r=>r.id);
- const run=(sql,args)=>{try{return db.prepare(sql).run(...args).changes}catch{return 0}};
+ const run=(sql,args)=>{try{return dry?db.prepare(sql.replace(/^DELETE FROM /,'SELECT count(*) c FROM ')).get(...args).c:db.prepare(sql).run(...args).changes}catch{return 0}};
  const list=a=>a.map(()=>'?').join(',');
  if(posts.length){
   const q=list(posts);
@@ -200,22 +202,26 @@ function unseed(db){
  out.results+=run(`DELETE FROM results WHERE uid IN (${ph})`,users);
  out.enroll+=run(`DELETE FROM enroll WHERE uid IN (${ph})`,users);
  out.apps+=run(`DELETE FROM apps WHERE uid IN (${ph})`,users);
- out.votes+=run(`DELETE FROM chvotes WHERE voter IN (${ph})`,users);
- out.subs+=run(`DELETE FROM chsubs WHERE uid IN (${ph})`,users);
- run(`DELETE FROM notifs WHERE uid IN (${ph}) OR actor IN (${ph})`,[...users,...users]);
- run(`DELETE FROM sessions WHERE uid IN (${ph})`,users);
- run(`DELETE FROM leaders WHERE uid IN (${ph})`,users);
+ // the seeded challenges go first, so the uid-based deletes below find nothing left to count twice
  if(Array.isArray(s.ids&&s.ids.challenges)&&s.ids.challenges.length){
   const cq=list(s.ids.challenges);
   out.votes+=run(`DELETE FROM chvotes WHERE cid IN (${cq})`,s.ids.challenges);
   out.subs+=run(`DELETE FROM chsubs WHERE cid IN (${cq})`,s.ids.challenges);
   out.challenges+=run(`DELETE FROM challenges WHERE id IN (${cq})`,s.ids.challenges);
  }
+ const cids=Array.isArray(s.ids&&s.ids.challenges)?s.ids.challenges:[];
+ // rows already taken by the seeded challenges above are excluded, so a dry run counts them once
+ const notCid=cids.length?` AND cid NOT IN (${list(cids)})`:'';
+ out.votes+=run(`DELETE FROM chvotes WHERE voter IN (${ph})${notCid}`,[...users,...cids]);
+ out.subs+=run(`DELETE FROM chsubs WHERE uid IN (${ph})${notCid}`,[...users,...cids]);
+ run(`DELETE FROM notifs WHERE uid IN (${ph}) OR actor IN (${ph})`,[...users,...users]);
+ run(`DELETE FROM sessions WHERE uid IN (${ph})`,users);
+ run(`DELETE FROM leaders WHERE uid IN (${ph})`,users);
  // replies and likes left behind by real accounts on posts that no longer exist
  out.replies+=run('DELETE FROM replies WHERE pid NOT IN (SELECT id FROM posts)');
  out.likes+=run('DELETE FROM plikes WHERE pid NOT IN (SELECT id FROM posts)');
  out.users+=run(`DELETE FROM users WHERE id IN (${ph})`,users);
- kvDel(db,KVK);
+ if(!dry)kvDel(db,KVK);
  return out;
 }
 

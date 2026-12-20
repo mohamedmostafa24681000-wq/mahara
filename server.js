@@ -298,11 +298,11 @@ const R={
  if(got.length!==sec.length||!crypto.timingSafeEqual(Buffer.from(got),Buffer.from(sec)))throw new HE(401,'auth');
  limit('seed'+req.ip,6,6e5);const r=SEED.seed(db);rcClear();dropItems();
  console.log('[seed] via http',JSON.stringify(r.counts||{}));return{ok:1,...r}},
-'POST admin/unseed':async(req,res)=>{const sec=E.SEED_SECRET||'';if(!sec||!SEED)throw new HE(503,'disabled');
+'POST admin/unseed':async(req,res,b)=>{const sec=E.SEED_SECRET||'';if(!sec||!SEED)throw new HE(503,'disabled');
  const got=String(req.headers['x-seed-secret']||'');
  if(got.length!==sec.length||!crypto.timingSafeEqual(Buffer.from(got),Buffer.from(sec)))throw new HE(401,'auth');
- limit('unseed'+req.ip,6,6e5);const r=SEED.unseed(db);rcClear();dropItems();
- console.log('[seed] removed via http',JSON.stringify(r));return{ok:1,...r}},
+ limit('unseed'+req.ip,6,6e5);const dry=!!(b&&b.dry),r=SEED.unseed(db,{dry});if(!dry){rcClear();dropItems()}
+ console.log('[seed] '+(dry?'dry-run':'removed')+' via http',JSON.stringify(r));return{ok:1,dry,...r}},
 'POST refresh':async(req,res)=>{const sec=E.REFRESH_SECRET||'';if(!sec)throw new HE(503,'disabled');const got=String(req.headers['x-refresh-secret']||'');if(got.length!==sec.length||!crypto.timingSafeEqual(Buffer.from(got),Buffer.from(sec)))throw new HE(401,'auth');limit('ref'+req.ip,20,6e5);const r=await pullOpps(true);return{ok:1,...r}},
 'POST register':async(req,res,b)=>{limit('reg'+req.ip,60,9e5);const name=str(b.name,2,60),email=str(b.email,5,120).toLowerCase();limit('regE'+email,3,864e5);const pw=str(b.password,8,200),domain=['voc','tech','both'].includes(b.domain)?b.domain:'both';if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email))throw new HE(400,'invalid');
  const salt=crypto.randomBytes(16).toString('hex');let id;try{id=db.prepare('INSERT INTO users(name,email,hash,salt,domain,created) VALUES(?,?,?,?,?,?)').run(name,email,hashPw(pw,salt),salt,domain,Date.now()).lastInsertRowid}catch{throw new HE(409,'exists')}login(res,id);return{user:{id:Number(id),name,email,domain,role:'user'}}},
