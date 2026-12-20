@@ -529,6 +529,23 @@ function sendStatic(req,res,f,mime,cc){const e=stEntry(f),h={'Content-Type':mime
  return send(res,200,e.buf,h)}
 const HTMLHEAD='<link rel="manifest" href="manifest.webmanifest"><link rel="icon" type="image/svg+xml" href="favicon.svg"><link rel="apple-touch-icon" href="/icons/mark-180-v2.png"><meta name="theme-color" content="#08080B">';
 const send=(res,s,body,h={})=>{res.writeHead(s,{...SEC,...h});res.end(body)};
+const TTSC=new Map();
+async function ttsRoute(req,res,url){
+ const text=String(url.searchParams.get('text')||'').replace(/\s+/g,' ').trim().slice(0,400);
+ const lang=(String(url.searchParams.get('lang')||'ar').toLowerCase().replace(/[^a-z]/g,'').slice(0,2))||'ar';
+ if(!text)return send(res,400,'{"error":"empty"}',{'Content-Type':'application/json','Cache-Control':'no-store'});
+ const ck=lang+'|'+text,hdr={'Content-Type':'audio/mpeg','Cache-Control':'public, max-age=604800'};
+ if(TTSC.has(ck)){const b=TTSC.get(ck);return send(res,200,b,{...hdr,'Content-Length':String(b.length)})}
+ try{
+  const r=await fetch('https://translate.google.com/translate_tts?ie=UTF-8&client=tw-ob&tl='+encodeURIComponent(lang)+'&q='+encodeURIComponent(text),{headers:{'User-Agent':'Mozilla/5.0 (Linux; Android 13; Pixel 7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Mobile Safari/537.36','Referer':'https://translate.google.com/','Accept':'*/*'}});
+  if(!r.ok)return send(res,502,'{"error":"ttsfail"}',{'Content-Type':'application/json','Cache-Control':'no-store'});
+  const b=Buffer.from(await r.arrayBuffer());
+  if(b.length<600||b[0]!==0xFF)return send(res,502,'{"error":"ttsfail"}',{'Content-Type':'application/json','Cache-Control':'no-store'});
+  if(TTSC.size>=80)TTSC.clear();
+  TTSC.set(ck,b);
+  return send(res,200,b,{...hdr,'Content-Length':String(b.length)});
+ }catch(e){return send(res,502,'{"error":"ttsfail"}',{'Content-Type':'application/json','Cache-Control':'no-store'})}
+}
 const SRV=http.createServer(async(req,res)=>{try{
  req.ip=E.TRUST_PROXY?String(req.headers['x-forwarded-for']||'').split(',')[0].trim()||req.socket.remoteAddress:req.socket.remoteAddress;
  const url=new URL(req.url,'http://x');
@@ -536,6 +553,7 @@ const SRV=http.createServer(async(req,res)=>{try{
   if(url.pathname==='/api/health')return send(res,503,JSON.stringify(loud),{'Content-Type':'application/json','Cache-Control':'no-store'});
   return send(res,503,'<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Mahara</title><div style="font-family:system-ui;background:#08080B;color:#F4F4F6;min-height:100vh;display:grid;place-items:center;text-align:center;padding:24px;line-height:1.8"><div><h1 style="font-size:22px;margin:0 0 12px">الموقع متوقف مؤقتًا لحماية بياناتك</h1><p style="color:#A0A0AC;margin:0 0 8px">Site paused on purpose: the database snapshot could not be restored, so we are not starting from an empty database.</p><p style="color:#A0A0AC;font-size:13px;margin:0">لو محتاج تكلمنا: واتساب +201283070797</p></div></div>',{'Content-Type':'text/html; charset=utf-8','Cache-Control':'no-store','Retry-After':'300'})}
 
+ if(url.pathname==='/api/tts')return ttsRoute(req,res,url);
  if(url.pathname.startsWith('/api/')){const key=`${req.method} ${url.pathname.slice(5)}`,fn=R[key];if(!fn)return send(res,404,'{"error":"notfound"}',{'Content-Type':'application/json'});
   let b={},raw='';if(req.method!=='GET'){
    if(!/application\/json/.test(req.headers['content-type']||''))throw new HE(415,'invalid');
