@@ -106,3 +106,24 @@ UTC on `429` or `403`. The run line in the log names every backed-off source:
 - Durability: put a fixture source in a temp copy, let the sweep publish a row, then restart
   against the same database with the old `opps.json` restored and confirm the row survives.
   Never put a fixture in the public catalog.
+
+## 10. Offline
+
+The site is meant to open and work with no connection.
+
+- `sw.js` caches the shell: every page, the hashed `style.*.css` / `app.*.js` this deploy serves, the
+  icons, the covers and the three JSON files. It deliberately does **not** intercept `/api/`: a dead
+  connection has to reach the page as a connection error, because that is what `offline.js` listens for.
+- `offline.js` (loaded by the server's HTML rewrite, before `app.js`) replaces `window.fetch` for
+  `/api/`. Reads are network-first and the last good answer is kept in IndexedDB; when the network
+  fails, the cached body is served. `/api/me` is cached the same way, so a signed-in user stays signed
+  in offline. The daily exam set falls back to the cached `/api/exam/bank`.
+- Writes go to an outbox when the connection is down (or when the request fails): each carries an
+  `x-op-id`. The server stores the first response for that id in the `ops` table and replays it, so a
+  retry after a lost response cannot create a second post. 401 keeps the change queued; other 4xx drop it.
+- AI routes (`/api/ai`, `/api/ai/exam`, `/api/assistant`) are never queued. Offline they answer
+  `503 {error:"offline"}`, and `app.js` shows `e_offline`.
+- A strip at the top says the site is offline and how many changes are waiting. `MAH.pending()`,
+  `MAH.flush()` and `MAH.refresh()` are the handles for testing from the console.
+- The warm pass (`refresh`) runs at most once per ten minutes, and only marks itself done when it
+  actually landed, so an interrupted pass retries on the next visit instead of leaving a cold cache.
