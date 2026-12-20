@@ -313,6 +313,16 @@ const R={
  if(got.length!==sec.length||!crypto.timingSafeEqual(Buffer.from(got),Buffer.from(sec)))throw new HE(401,'auth');
  limit('unseed'+req.ip,6,6e5);const dry=!!(b&&b.dry),r=SEED.unseed(db,{dry});if(!dry){rcClear();dropItems()}
  console.log('[seed] '+(dry?'dry-run':'removed')+' via http',JSON.stringify(r));return{ok:1,dry,...r}},
+// One-off cleanup: delete a single post by id, guarded like the seed routes.
+'POST admin/post-delete':async(req,res,b)=>{const sec=E.SEED_SECRET||'';if(!sec)throw new HE(503,'disabled');
+ const got=String(req.headers['x-seed-secret']||'');
+ if(got.length!==sec.length||!crypto.timingSafeEqual(Buffer.from(got),Buffer.from(sec)))throw new HE(401,'auth');
+ limit('postdel'+req.ip,10,6e5);
+ const id=num(b&&b.id,1,1e9);
+ const p=db.prepare('SELECT id,track,title FROM posts WHERE id=?').get(id);if(!p)throw new HE(404,'notfound');
+ db.prepare('DELETE FROM replies WHERE pid=?').run(id);db.prepare('DELETE FROM plikes WHERE pid=?').run(id);db.prepare('DELETE FROM posts WHERE id=?').run(id);
+ rcClear();dropItems();
+ console.log('[admin] post deleted',id,JSON.stringify(p.title));return{ok:1,id,title:p.title,track:p.track}},
 'POST refresh':async(req,res)=>{const sec=E.REFRESH_SECRET||'';if(!sec)throw new HE(503,'disabled');const got=String(req.headers['x-refresh-secret']||'');if(got.length!==sec.length||!crypto.timingSafeEqual(Buffer.from(got),Buffer.from(sec)))throw new HE(401,'auth');limit('ref'+req.ip,20,6e5);const r=await pullOpps(true);return{ok:1,...r}},
 'POST register':async(req,res,b)=>{limit('reg'+req.ip,60,9e5);const name=str(b.name,2,60),email=str(b.email,5,120).toLowerCase();limit('regE'+email,3,864e5);const pw=str(b.password,8,200),domain=['voc','tech','both'].includes(b.domain)?b.domain:'both';if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email))throw new HE(400,'invalid');
  const salt=crypto.randomBytes(16).toString('hex');let id;try{id=db.prepare('INSERT INTO users(name,email,hash,salt,domain,created) VALUES(?,?,?,?,?,?)').run(name,email,hashPw(pw,salt),salt,domain,Date.now()).lastInsertRowid}catch{throw new HE(409,'exists')}login(res,id);return{user:{id:Number(id),name,email,domain,role:'user'}}},
