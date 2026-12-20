@@ -47,6 +47,8 @@ CREATE INDEX IF NOT EXISTS enroll_cid ON enroll(cid);
 CREATE INDEX IF NOT EXISTS apps_uid ON apps(uid);
 CREATE INDEX IF NOT EXISTS points_kind ON points(kind,value);`);
 db.exec(`CREATE TABLE IF NOT EXISTS kv(k TEXT PRIMARY KEY,v TEXT,updated INTEGER);`);
+// a queued write that is retried with the same x-op-id returns the first result instead of repeating
+db.exec(`CREATE TABLE IF NOT EXISTS ops(k TEXT PRIMARY KEY,res TEXT,created INTEGER);`);
 const load=f=>JSON.parse(fs.readFileSync(path.join(__dirname,f),'utf8'));
 const ASSETV=f=>{try{return crypto.createHash('sha1').update(fs.readFileSync(path.join(__dirname,f))).digest('hex').slice(0,10)}catch{return '0000000000'}};
 const CSSH=ASSETV('style.css'),APPH=ASSETV('app.js');
@@ -67,7 +69,7 @@ function rcClear(){RC.clear()}
 function rcGet(k){const e=RC.get(k);if(!e)return null;if(Date.now()-e.at>e.ttl){RC.delete(k);return null}return e}
 function rcSet(k,body,ttl){const buf=Buffer.isBuffer(body)?body:Buffer.from(body);const etag='"'+crypto.createHash('sha1').update(buf).digest('hex').slice(0,16)+'"';
  const e={buf,gz:zlib.gzipSync(buf,{level:6}),etag,at:Date.now(),ttl};RC.set(k,e);return e}
-const CACHE={'GET catalog':300000,'GET journey':15000,'GET community':10000,'GET exam/plan':300000,'GET exam/today':300000,'GET leaderboard':15000};
+const CACHE={'GET catalog':300000,'GET journey':15000,'GET community':10000,'GET exam/plan':300000,'GET exam/today':300000,'GET exam/bank':86400000,'GET leaderboard':15000};
 const ckey=(key,req,search)=>{const m=/\bsid=([^;\s]+)/.exec(req.headers.cookie||'');return key+'|'+(m?crypto.createHash('sha1').update(m[1]).digest('hex').slice(0,16):'')+'|'+(search||'')};
 const wantsGzip=req=>/\bgzip\b/.test(String(req.headers['accept-encoding']||''));
 if(!db.prepare("SELECT 1 FROM items WHERE type='company'").get()){
@@ -194,7 +196,10 @@ const sha=s=>crypto.createHash('sha256').update(s).digest('hex');
 const hashPw=(pw,salt)=>crypto.scryptSync(pw,salt,64).toString('hex');
 const hits=new Map();
 function limit(key,max,ms){const n=Date.now(),a=(hits.get(key)||[]).filter(x=>n-x<ms);if(a.length>=max)throw new HE(429,'rate');a.push(n);hits.set(key,a)}
-setInterval(()=>{const n=Date.now();for(const[k,a]of hits){if(!a.some(x=>n-x<9e5))hits.delete(k)}db.prepare('DELETE FROM sessions WHERE exp<?').run(n)},6e5).unref();
+setInterval(()=>{const n=Date.now();for(const[k,a]of hits){if(!a.some(x=>n-x<9e5))hits.delete(k)}db.prepare('DELETE FROM sessions WHERE exp<?').run(n);try{db.prepare('DELETE FROM ops WHERE created<?').run(n-7*864e5)}catch{}},6e5).unref();
+// key for an idempotent write: the signed-in user plus the client's operation id
+function opKey(req){const h=String(req.headers['x-op-id']||'');if(!/^[A-Za-z0-9_-]{8,64}$/.test(h))return null;
+ const t=cookie(req,'sid');if(!t)return null;const r=db.prepare('SELECT uid FROM sessions WHERE th=?').get(sha(t));return r?'u'+r.uid+'|'+h:null}
 const cookie=(req,k)=>{const m=(req.headers.cookie||'').split(/;\s*/).find(x=>x.startsWith(k+'='));return m?m.slice(k.length+1):null};
 function user(req){const t=cookie(req,'sid');if(!t)return null;return db.prepare('SELECT u.id,u.name,u.email,u.domain,u.role,u.track,u.photo,u.accent FROM sessions s JOIN users u ON u.id=s.uid WHERE s.th=? AND s.exp>?').get(sha(t),Date.now())||null}
 function login(res,uid){const t=crypto.randomBytes(32).toString('hex');db.prepare('INSERT INTO sessions VALUES(?,?,?)').run(sha(t),uid,Date.now()+30*864e5);res.setHeader('Set-Cookie',`sid=${t}; HttpOnly; SameSite=Lax; Path=/; Max-Age=${30*86400}${E.NODE_ENV==='production'?'; Secure':''}`)}
@@ -270,6 +275,7 @@ const R={
 'GET catalog':async()=>({companies:items('company'),courses:items('course'),opps:items('opp').filter(o=>!o.archived),ai:!!provider(),exams:{questions:EXN,sets:EXS,k:EXK}}),
 'GET exam/plan':async(req)=>{const u=user(req),t=exToday();return{date:t.date,day:exDay(),k:EXK,sets:EXS,questions:EXN,tracks:TRACKS.map(k=>{const s=exSet(k,u&&u.id);return{t:k,setId:s.set.id,setNo:s.i+1,n:s.set.qs.length}})}},
 'GET exam/today':async(req)=>{const u=user(req),q=new URL(req.url,'http://x').searchParams,t=exTrack(q.get('t'),u),s=exSet(t,u&&u.id),tp=exToday();return{track:t,setId:s.set.id,setNo:s.i+1,k:EXK,date:tp.date,n:s.set.qs.length,qs:s.set.qs.map(x=>({c:x.c,q:x.q,o:x.o,a:x.a,e:x.e}))}},
+'GET exam/bank':async()=>EXB,
 'GET health':async()=>{const b=BK.state();let alarm='ok';if(RESTORE_FAILED())alarm='backup_restore_failed';else if(b.enabled&&!b.ok)alarm='backup_save_failing';else if(b.enabled&&(b.loopAgoSec==null||b.loopAgoSec>300))alarm='backup_loop_dead';const rows=db.prepare("SELECT count(*) c FROM items WHERE type='opp' AND COALESCE(json_extract(data,'$.archived'),0)=0").get().c;
  const upd=OPPSTATE.updated?Date.parse(OPPSTATE.updated):null;
  const oppsAgeSec=upd?Math.max(0,Math.round((Date.now()-upd)/1000)):null;
@@ -562,6 +568,9 @@ const SRV=http.createServer(async(req,res)=>{try{
    for await(const c of req){raw+=c;if(raw.length>cap)throw new HE(413,'invalid')}
    try{b=raw?JSON.parse(raw):{}}catch{throw new HE(400,'invalid')}
    if(!b||typeof b!=='object')throw new HE(400,'invalid')}
+  const opk=req.method==='GET'?null:opKey(req);
+  if(opk){const hit=db.prepare('SELECT res FROM ops WHERE k=?').get(opk);
+   if(hit)return send(res,200,hit.res,{'Content-Type':'application/json','Cache-Control':'no-store'})}
   let dk=null;
   if(req.method==='POST'&&DEDROUTES.has(key)){dk=(req.headers.cookie||'')+'|'+key+'|'+crypto.createHash('sha1').update(raw).digest('hex');const hit=DED.get(dk);if(hit&&Date.now()-hit.t<DEDT)return send(res,200,hit.body,{'Content-Type':'application/json','Cache-Control':'no-store'})}
   const t0=Date.now(),ttl=req.method==='GET'?(CACHE[key]||0):0,ck=ttl?ckey(key,req,url.search):null;
@@ -569,6 +578,7 @@ const SRV=http.createServer(async(req,res)=>{try{
   if(ms>1500)console.warn('[slow]',key,ms+'ms');
   if(req.method!=='GET')rcClear();
   if(dk)DED.set(dk,{t:Date.now(),body:JSON.stringify(out)});
+  if(opk)try{db.prepare('INSERT OR IGNORE INTO ops(k,res,created) VALUES(?,?,?)').run(opk,JSON.stringify(out),Date.now())}catch{}
   if(ttl){const e=hit||rcSet(ck,JSON.stringify(out),ttl);
    // private + must-revalidate: the browser keeps the body and revalidates with the ETag,
    // so a returning visitor costs a 304 instead of 34KB, and nobody ever sees a stale catalog.
@@ -588,8 +598,8 @@ const SRV=http.createServer(async(req,res)=>{try{
   return send(res,200,buf,{'Content-Type':'image/webp','Cache-Control':'public, max-age=604800','Content-Length':String(buf.length)});}
  let f=decodeURIComponent(url.pathname);if(f==='/')f='/index.html';const full=path.resolve(__dirname,'.'+f);
  if(path.basename(full)==='exams.json')return send(res,404,'Not found',{'Content-Type':'text/plain'});
- if((path.dirname(full)!==__dirname&&path.dirname(full)!==AVDIR&&path.dirname(full)!==path.join(__dirname,'img'))||!MIME[path.extname(full)]||(path.extname(full)==='.js'&&!['app.js','sw.js'].includes(path.basename(full)))||!fs.existsSync(full))return send(res,404,'Not found',{'Content-Type':'text/plain'});
- if(path.extname(full)==='.html'){let e=HTMLC.get(full);if(!e){const t=fs.readFileSync(full,'utf8');const b=Buffer.from(t.replace('href="style.css"','href="/style.'+CSSH+'.css"').replace('src="app.js"','src="/app.'+APPH+'.js"').replace('</head>',HTMLHEAD+'</head>').replace('href="apple-touch-icon.png"','href="/icons/mark-180-v2.png"').replace('content="#0A0714"','content="#08080B"'));
+ if((path.dirname(full)!==__dirname&&path.dirname(full)!==AVDIR&&path.dirname(full)!==path.join(__dirname,'img'))||!MIME[path.extname(full)]||(path.extname(full)==='.js'&&!['app.js','sw.js','offline.js'].includes(path.basename(full)))||!fs.existsSync(full))return send(res,404,'Not found',{'Content-Type':'text/plain'});
+ if(path.extname(full)==='.html'){let e=HTMLC.get(full);if(!e){const t=fs.readFileSync(full,'utf8');const b=Buffer.from(t.replace('href="style.css"','href="/style.'+CSSH+'.css"').replace('src="app.js"','<script src="/offline.js"></script><script src="/app.'+APPH+'.js"></script>').replace('</head>',HTMLHEAD+'</head>').replace('href="apple-touch-icon.png"','href="/icons/mark-180-v2.png"').replace('content="#0A0714"','content="#08080B"'));
   e={buf:b,etag:'"'+crypto.createHash('sha1').update(b).digest('hex').slice(0,16)+'"'};HTMLC.set(full,e)}
   const h={'Content-Type':MIME['.html'],'Cache-Control':'no-cache','ETag':e.etag};
   if(req.headers['if-none-match']===e.etag)return send(res,304,'',h);
