@@ -184,13 +184,33 @@ function isoWeek(d){const t=new Date(Date.UTC(d.getUTCFullYear(),d.getUTCMonth()
  const first=new Date(Date.UTC(t.getUTCFullYear(),0,4));const fday=(first.getUTCDay()+6)%7;first.setUTCDate(first.getUTCDate()-fday+3);
  return t.getUTCFullYear()+'-W'+String(1+Math.round((t-first)/6048e5)).padStart(2,'0')}
 // ---------- AI ----------
-const provider=()=>{const p=(E.AI_PROVIDER||'').toLowerCase();if(p==='groq'&&E.GROQ_API_KEY)return'groq';if(p==='claude'&&E.ANTHROPIC_API_KEY)return'claude';if(p==='gemini'&&E.GEMINI_API_KEY)return'gemini';return E.GROQ_API_KEY?'groq':E.ANTHROPIC_API_KEY?'claude':E.GEMINI_API_KEY?'gemini':null};
-async function ask(system,messages,max=1200){const p=provider();if(!p)throw new HE(503,'noai');
- try{let r,j;
-  if(p==='groq'){r=await fetch((E.GROQ_URL||'https://api.groq.com/openai/v1')+'/chat/completions',{method:'POST',headers:{'content-type':'application/json',authorization:'Bearer '+E.GROQ_API_KEY},body:JSON.stringify({model:E.GROQ_MODEL||'openai/gpt-oss-120b',max_tokens:max,messages:[{role:'system',content:system},...messages]}),signal:AbortSignal.timeout(45000)});j=await r.json();if(!r.ok)throw new Error(JSON.stringify(j));return j.choices[0].message.content||''}
-  if(p==='claude'){r=await fetch((E.ANTHROPIC_URL||'https://api.anthropic.com')+'/v1/messages',{method:'POST',headers:{'content-type':'application/json','x-api-key':E.ANTHROPIC_API_KEY,'anthropic-version':'2023-06-01'},body:JSON.stringify({model:E.ANTHROPIC_MODEL||'claude-sonnet-4-6',max_tokens:max,system,messages}),signal:AbortSignal.timeout(45000)});j=await r.json();if(!r.ok)throw new Error(JSON.stringify(j));return j.content.filter(b=>b.type==='text').map(b=>b.text).join('')}
-  r=await fetch(`${E.GEMINI_URL||'https://generativelanguage.googleapis.com'}/v1beta/models/${E.GEMINI_MODEL||'gemini-2.5-flash'}:generateContent`,{method:'POST',headers:{'content-type':'application/json','x-goog-api-key':E.GEMINI_API_KEY},body:JSON.stringify({systemInstruction:{parts:[{text:system}]},contents:messages.map(m=>({role:m.role==='assistant'?'model':'user',parts:[{text:m.content}]})),generationConfig:{maxOutputTokens:max}}),signal:AbortSignal.timeout(45000)});j=await r.json();if(!r.ok)throw new Error(JSON.stringify(j));return j.candidates[0].content.parts.map(x=>x.text||'').join('')
- }catch(e){console.error('AI error:',String(e.message).slice(0,300));throw new HE(502,'aifail')}}
+// Free keys run out, so the server holds a list of keys per provider and fails over on the same
+// request: Groq first, then Gemini, then Claude. AI_PROVIDER still forces a single provider.
+// Keys are comma-separated in GROQ_API_KEYS / GEMINI_API_KEYS / ANTHROPIC_API_KEYS; the older
+// single-key names (GROQ_API_KEY, GEMINI_API_KEY, ANTHROPIC_API_KEY) keep working.
+const AI_VARS={groq:['GROQ_API_KEYS','GROQ_API_KEY'],gemini:['GEMINI_API_KEYS','GEMINI_API_KEY'],claude:['ANTHROPIC_API_KEYS','ANTHROPIC_API_KEY']};
+const aiKeys=p=>{const out=[];for(const v of (AI_VARS[p]||[]))for(const k of String(E[v]||'').split(',')){const t=k.trim();if(t&&!out.includes(t))out.push(t)}return out};
+const aiOrder=()=>{const p=(E.AI_PROVIDER||'').toLowerCase();if(AI_VARS[p]&&aiKeys(p).length)return[p];return ['groq','gemini','claude'].filter(x=>aiKeys(x).length)};
+const provider=()=>aiOrder()[0]||null;
+const aiQuota=e=>/HTTP (401|403|429)|quota|rate.?limit|insufficient|exceeded|expired|invalid.?api.?key|unauthor/i.test(String(e&&e.message||''));
+async function aiOnce(p,key,system,messages,max){
+ let r,j;
+ if(p==='groq'){r=await fetch((E.GROQ_URL||'https://api.groq.com/openai/v1')+'/chat/completions',{method:'POST',headers:{'content-type':'application/json',authorization:'Bearer '+key},body:JSON.stringify({model:E.GROQ_MODEL||'openai/gpt-oss-120b',max_tokens:max+800,messages:[{role:'system',content:system},...messages]}),signal:AbortSignal.timeout(45000)});j=await r.json().catch(()=>({}));if(!r.ok)throw new Error('HTTP '+r.status+' '+(j.error&&j.error.message?j.error.message:JSON.stringify(j).slice(0,200)));const c=(j.choices&&j.choices[0])||{},t=c.message&&c.message.content;if(!t)throw new Error('empty reply (finish_reason='+(c.finish_reason||'?')+')');return t}
+ if(p==='claude'){r=await fetch((E.ANTHROPIC_URL||'https://api.anthropic.com')+'/v1/messages',{method:'POST',headers:{'content-type':'application/json','x-api-key':key,'anthropic-version':'2023-06-01'},body:JSON.stringify({model:E.ANTHROPIC_MODEL||'claude-sonnet-4-6',max_tokens:max,system,messages}),signal:AbortSignal.timeout(45000)});j=await r.json().catch(()=>({}));if(!r.ok)throw new Error('HTTP '+r.status+' '+(j.error&&j.error.message?j.error.message:JSON.stringify(j).slice(0,200)));const t=(j.content||[]).filter(b=>b.type==='text').map(b=>b.text).join('');if(!t)throw new Error('empty reply (stop_reason='+(j.stop_reason||'?')+')');return t}
+ r=await fetch(`${E.GEMINI_URL||'https://generativelanguage.googleapis.com'}/v1beta/models/${E.GEMINI_MODEL||'gemini-2.5-flash'}:generateContent`,{method:'POST',headers:{'content-type':'application/json','x-goog-api-key':key},body:JSON.stringify({systemInstruction:{parts:[{text:system}]},contents:messages.map(m=>({role:m.role==='assistant'?'model':'user',parts:[{text:m.content}]})),generationConfig:{maxOutputTokens:max}}),signal:AbortSignal.timeout(45000)});j=await r.json().catch(()=>({}));if(!r.ok)throw new Error('HTTP '+r.status+' '+(j.error&&j.error.message?j.error.message:JSON.stringify(j).slice(0,200)));const c=(j.candidates&&j.candidates[0])||{},t=c.content&&c.content.parts?c.content.parts.map(x=>x.text||'').join(''):'';if(!t)throw new Error('empty reply ('+(j.promptFeedback?JSON.stringify(j.promptFeedback).slice(0,160):'finishReason='+(c.finishReason||'?')+')'));return t
+}
+// Walk the providers in order, and the keys inside each one. An empty reply counts as a failure,
+// so a request either returns real text or a real error - never a 200 with nothing in it.
+async function ask(system,messages,max=1200){
+ const order=aiOrder();if(!order.length)throw new HE(503,'noai');
+ for(const p of order){const keys=aiKeys(p);
+  for(let i=0;i<keys.length;i++){
+   try{const t=await aiOnce(p,keys[i],system,messages,max);console.log('[ai] answered by '+p+' key '+(i+1)+'/'+keys.length);return t}
+   catch(e){console.error('[ai] '+p+' key '+(i+1)+'/'+keys.length+' failed'+(aiQuota(e)?' (quota/limit)':'')+': '+String(e.message).slice(0,200))}
+  }}
+ console.error('[ai] every provider failed for this request');
+ throw new HE(502,'aifail');
+}
 const BASE='You are the AI assistant inside Mehara, a platform helping Egyptian technical-education students and graduates find internships and skills. Be warm, concrete and concise (under 180 words unless asked). Use simple Markdown only. Language rule: always reply in the same language the user writes in - simple Egyptian Arabic when they write Arabic, English when they write English. A role below that practices English overrides this, but even then, if the learner writes Arabic, add a brief Egyptian Arabic explanation alongside the English practice.';
 const MODES={
 speak:'Role: English conversation partner for a beginner/intermediate learner. Speak English, keep sentences short, ask ONE question at a time. After each learner reply, add a line starting "Correction:" fixing mistakes (if any) with a one-line reason. Keep the practice in English even if the learner writes Arabic, but after the Correction line you may add one short Egyptian Arabic explanation when the learner seems lost.',
@@ -245,7 +265,7 @@ const R={
   out[t]={nm:v.nm,stages:stg,cur:cur<0?stg.length-1:cur,pct:total?Math.round(done/total*100):0,done,total};
  }
  return {tracks:out,me:u?{track:u.track}:null};},
-'GET me':async(req)=>{const u=need(req);u.unread=db.prepare('SELECT count(*) c FROM notifs WHERE uid=? AND seen=0').get(u.id).c;return{user:u,results:db.prepare('SELECT kind,data,created FROM results WHERE uid=? ORDER BY id DESC LIMIT 200').all(u.id).map(r=>({kind:r.kind,data:JSON.parse(r.data),created:r.created})),enroll:db.prepare('SELECT cid FROM enroll WHERE uid=?').all(u.id).map(r=>r.cid),apps:db.prepare('SELECT oid,status,created FROM apps WHERE uid=?').all(u.id)}},
+'GET me':async(req)=>{const u=need(req);u.unread=db.prepare('SELECT count(*) c FROM notifs WHERE uid=? AND seen=0').get(u.id).c;return{user:u,results:db.prepare('SELECT kind,data,created FROM results WHERE uid=? ORDER BY id DESC LIMIT 200').all(u.id).map(r=>({kind:r.kind,data:JSON.parse(r.data),created:r.created})),enroll:db.prepare('SELECT cid FROM enroll WHERE uid=?').all(u.id).map(r=>r.cid),apps:db.prepare("SELECT a.oid,a.status,a.created,json_extract(i.data,'$.id') pid FROM apps a LEFT JOIN items i ON i.id=a.oid WHERE a.uid=?").all(u.id).map(a=>({oid:a.pid!=null?a.pid:a.oid,status:a.status,created:a.created}))}},
 'POST refresh':async(req,res)=>{const sec=E.REFRESH_SECRET||'';if(!sec)throw new HE(503,'disabled');const got=String(req.headers['x-refresh-secret']||'');if(got.length!==sec.length||!crypto.timingSafeEqual(Buffer.from(got),Buffer.from(sec)))throw new HE(401,'auth');limit('ref'+req.ip,20,6e5);const r=await pullOpps(true);return{ok:1,...r}},
 'POST register':async(req,res,b)=>{limit('reg'+req.ip,60,9e5);const name=str(b.name,2,60),email=str(b.email,5,120).toLowerCase();limit('regE'+email,3,864e5);const pw=str(b.password,8,200),domain=['voc','tech','both'].includes(b.domain)?b.domain:'both';if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email))throw new HE(400,'invalid');
  const salt=crypto.randomBytes(16).toString('hex');let id;try{id=db.prepare('INSERT INTO users(name,email,hash,salt,domain,created) VALUES(?,?,?,?,?,?)').run(name,email,hashPw(pw,salt),salt,domain,Date.now()).lastInsertRowid}catch{throw new HE(409,'exists')}login(res,id);return{user:{id:Number(id),name,email,domain,role:'user'}}},
@@ -259,7 +279,7 @@ const R={
  if(d.setId!=null)data.setId=str(d.setId,1,24);
  if(Array.isArray(d.qids)&&d.qids.length&&d.qids.length<=10)data.qids=d.qids.slice(0,10).map(x=>str(String(x),1,24));}else if(b.kind==='interview'){const s=+d.score;if(!(s>=0&&s<=100))throw new HE(400,'invalid');data={role:str(d.role,1,60),score:s|0}}else throw new HE(400,'invalid');const rid=Number(db.prepare('INSERT INTO results(uid,kind,data,created) VALUES(?,?,?,?)').run(u.id,b.kind,JSON.stringify(data),Date.now()).lastInsertRowid);if(b.kind==='exam')award(u.id,'exam',rid);return{ok:1}},
 'POST enroll':async(req,res,b)=>{const u=need(req);if(!db.prepare("SELECT 1 FROM items WHERE id=? AND type='course'").get(b.id|0))throw new HE(400,'invalid');db.prepare('INSERT OR IGNORE INTO enroll VALUES(?,?)').run(u.id,b.id|0);award(u.id,'course',b.id|0);return{ok:1}},
-'POST ai':async(req,res,b)=>{const u=need(req);limit('ai'+u.id,40,6e5);if(b.mode!=='interview'&&!MODES[b.mode])throw new HE(400,'invalid');return{text:(await ask(sysFor(b.mode,b.role),cleanMsgs(b.messages))).trim()}},
+'POST ai':async(req,res,b)=>{const u=need(req);limit('ai'+u.id,40,6e5);if(b.mode!=='interview'&&!MODES[b.mode])throw new HE(400,'invalid');const at=(await ask(sysFor(b.mode,b.role),cleanMsgs(b.messages))).trim();if(!at)throw new HE(502,'aifail');return{text:at}},
 'POST ai/exam':async(req,res,b)=>{const u=need(req);limit('ai'+u.id,40,6e5);const topic=str(b.topic,2,80).replace(/[\r\n"]/g,' '),lv=['easy','medium','hard'].includes(b.level)?b.level:'medium';
  const sys=`${BASE}\nYou write multiple-choice exams. Output ONLY a JSON array, no prose, no code fences.`,msg=`Write 10 ${lv}-level multiple-choice questions about "${topic}" for a student/junior. Each item: {"q":"question","o":["opt A","opt B","opt C","opt D"],"a":<index 0-3 of the single correct option>,"e":"one-sentence explanation"}. Vary the position of the correct answer. Use the same language as the topic (Arabic topic -> Arabic questions). Only include facts you are sure about.`;
  for(let i=0;i<2;i++){try{return{questions:parseQs(await ask(sys,[{role:'user',content:msg}],3500))}}catch(e){if(e instanceof HE)throw e}}throw new HE(502,'aifail')}};
@@ -273,7 +293,20 @@ course:b=>({n:s2(b.n,150),p:str(b.p,1,60),t:trk(b.t),u:url(b.u),f:+b.f?1:0,pc:+b
 opp:b=>{if(!db.prepare("SELECT 1 FROM items WHERE id=? AND type='company'").get(b.cid|0))throw new HE(400,'invalid');if(!/^\d{4}-\d{2}-\d{2}$/.test(b.dl||''))throw new HE(400,'invalid');return{title:s2(b.title,120),cid:b.cid|0,t:trk(b.t),dur:s2(b.dur,60),pay:s2(b.pay,60),dl:b.dl||null,rolling:+b.rolling===1?1:0,org:b.org||'',u:s2(b.u,300,0),loc:b.loc||'',paid:b.paid||'',open:+b.open===0?0:1,req:s2(b.req,600,0),desc:s2(b.desc,800,0)}}};
 const STATUS=['applied','review','interview','accepted','rejected'],PAGES=['index','advisor','internships','companies','courses','community','leaderboard','challenge','exam','interview','tutor','account','legal'];
 Object.assign(R,{
-'POST apply':async(req,res,b)=>{const u=need(req);const o=db.prepare("SELECT data FROM items WHERE id=? AND type='opp'").get(b.id|0);if(!o)throw new HE(400,'invalid');const d=JSON.parse(o.data);if(d.state!=='open'||!d.open||(!d.rolling&&d.dl&&d.dl<new Date().toISOString().slice(0,10)))throw new HE(409,'closed');try{db.prepare('INSERT INTO apps(uid,oid,status,created) VALUES(?,?,?,?)').run(u.id,b.id|0,'applied',Date.now())}catch{throw new HE(409,'dup')}award(u.id,'apply',b.id|0);return{ok:1}},
+'POST apply':async(req,res,b)=>{
+ const u=need(req);
+ // opportunities are addressed by their public id, which the catalog sends as data.id (a string like
+ // "itida-summer"); the items row id is an internal integer. Accept either, never coerce a string with |0.
+ const raw=b.id;
+ let o=null;
+ if(typeof raw==='string'&&raw.length&&raw.length<=64)o=db.prepare("SELECT id,data FROM items WHERE type='opp' AND json_extract(data,'$.id')=?").get(raw);
+ else if(Number.isFinite(+raw))o=db.prepare("SELECT id,data FROM items WHERE type='opp' AND id=?").get(+raw);
+ if(!o)throw new HE(400,'invalid');
+ const d=JSON.parse(o.data);
+ if(d.state!=='open'||!d.open||(!d.rolling&&d.dl&&d.dl<new Date().toISOString().slice(0,10)))throw new HE(409,'closed');
+ try{db.prepare('INSERT INTO apps(uid,oid,status,created) VALUES(?,?,?,?)').run(u.id,o.id,'applied',Date.now())}catch{throw new HE(409,'dup')}
+ award(u.id,'apply',o.id);
+ return{ok:1,oid:d.id!=null?d.id:o.id}},
 'POST password':async(req,res,b)=>{const u=need(req);limit('pw'+u.id,10,9e5);const r=db.prepare('SELECT * FROM users WHERE id=?').get(u.id),np=str(b.newPassword,8,200);if(!crypto.timingSafeEqual(Buffer.from(hashPw(str(b.password,1,200),r.salt),'hex'),Buffer.from(r.hash,'hex')))throw new HE(401,'creds');const salt=crypto.randomBytes(16).toString('hex');db.prepare('UPDATE users SET hash=?,salt=? WHERE id=?').run(hashPw(np,salt),salt,u.id);return{ok:1}},
 'POST admin/save':async(req,res,b)=>{need(req,1);if(!SCH[b.type])throw new HE(400,'invalid');const d=SCH[b.type](b.data||{});if(b.id){if(!db.prepare('UPDATE items SET data=? WHERE id=? AND type=?').run(JSON.stringify(d),b.id|0,b.type).changes)throw new HE(404,'invalid')}else addItem(b.type,d);return{ok:1}},
 'POST admin/delete':async(req,res,b)=>{need(req,1);if(!SCH[b.type])throw new HE(400,'invalid');const id=b.id|0;if(b.type==='company')for(const o of items('opp').filter(o=>o.cid===id)){db.prepare('DELETE FROM apps WHERE oid=?').run(o.id);db.prepare('DELETE FROM items WHERE id=?').run(o.id)}if(b.type==='opp')db.prepare('DELETE FROM apps WHERE oid=?').run(id);if(b.type==='course')db.prepare('DELETE FROM enroll WHERE cid=?').run(id);db.prepare('DELETE FROM items WHERE id=? AND type=?').run(id,b.type);return{ok:1}},
@@ -295,7 +328,7 @@ Object.assign(R,{
  const crs=items('course').slice(0,40).map(c=>`${[].concat(c.n)[0]} [${c.p}, ${c.t}, ${c.f?'free':'paid'}]`).join('; ');
  let me='Guest (not logged in).';if(u){const adv=db.prepare("SELECT data FROM results WHERE uid=? AND kind='advisor' ORDER BY id DESC LIMIT 1").get(u.id),ap=db.prepare('SELECT oid,status FROM apps WHERE uid=?').all(u.id);me=`User: ${u.name}. Top tracks: ${adv?JSON.parse(adv.data).recs.map(r=>r.t+' '+r.pc+'%').join(', '):'none yet'}. Applications: ${ap.map(a=>'#'+a.oid+' '+a.status).join(', ')||'none'}.`}
  const sys=`${BASE}\nRole: the voice/chat assistant of the Mehara site; user is on page "${String(b.page||'').slice(0,20)}". Reply in the language of the user\'s latest message: simple Egyptian Arabic if they write Arabic, English if they write English. Use at most 60 words, plain text, no Markdown or lists (replies may be read aloud).${vo?' This turn is a live spoken conversation and your reply is read aloud: answer in one or two short sentences (max 30 words), sound natural when heard, no lists, no links, and finish with one short follow-up question that keeps the conversation going.':''} Use ONLY the site data below for facts about companies, opportunities and courses; if something is not there, say you don't know. Never invent opportunities.\nTo open a page, end your reply with [[GO:page]] and only when the user asks to open or go somewhere. Pages: ${PAGES.join(', ')}. Tracks: prog (Programming), english, mkt (Digital Marketing), data (Data Analysis), biz (Business), mech (Mechatronics).\n${me}\nCompanies: ${Object.values(cn).length}. Open internships:\n${open||'none'}\nCourses: ${crs}`;
- return{text:(await ask(sys,cleanMsgs(b.messages).slice(-12),500)).trim()}},
+ const at=(await ask(sys,cleanMsgs(b.messages).slice(-12),500)).trim();if(!at)throw new HE(502,'aifail');return{text:at}},
 });
 // ---------- community (v2 feature) ----------
 const COM={
@@ -477,6 +510,6 @@ const SRV=http.createServer(async(req,res)=>{try{
 SRV.requestTimeout=30000;SRV.headersTimeout=20000;SRV.keepAliveTimeout=65000;
 SRV.on('clientError',(e,sock)=>{try{sock.destroy()}catch{}});
 process.on('unhandledRejection',e=>console.error('[unhandled]',String(e&&e.stack||e).slice(0,300)));
-SRV.listen(PORT,()=>console.log(`Mehara on http://localhost:${PORT}  AI: ${provider()||'OFF (set ANTHROPIC_API_KEY or GEMINI_API_KEY)'}`));
+SRV.listen(PORT,()=>console.log(`Mehara on http://localhost:${PORT}  AI: ${provider()?provider()+' ('+aiKeys(provider()).length+' key'+(aiKeys(provider()).length>1?'s':'')+')':'OFF (set GROQ_API_KEYS or GEMINI_API_KEYS)'}`));
 const BKR=backupOk?BK.start(db,DBF):{flush:async()=>{}};
 for(const sg of['SIGTERM','SIGINT'])process.on(sg,()=>{BKR.flush().finally(()=>process.exit(0))});

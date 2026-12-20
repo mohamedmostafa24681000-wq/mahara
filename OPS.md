@@ -64,6 +64,8 @@ which once produced a doubled `server.js`. The reliable route:
   `sw.js` caches them.
 - **Bump the cache name in `sw.js`** (`mh-vN-YYYYMMDD`) on any deploy that changes
   `app.js` or `style.css`, or returning phones keep the old bundle.
+  Treat the bump as a deploy step, not a nicety: it goes in the same commit as the
+  change, and the deploy is not done until the live `/sw.js` serves the new name.
 - The install prompt is a strip in the page flow — first child of `main`, under the header —
   never a fixed overlay. It must not cover a card, a badge or a count. Dismissing it leaves
   a one-line link that reopens it.
