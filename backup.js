@@ -4,8 +4,8 @@
 const fs=require('node:fs'),path=require('node:path');
 const E=process.env,API=E.GITHUB_API||'https://api.github.com',REPO=E.BACKUP_REPO,TOKEN=E.GITHUB_TOKEN,FILE='mehara.db';
 const enabled=()=>!!(REPO&&TOKEN);
-const ST={enabled:enabled(),ok:enabled(),lastSaveAt:0,lastCheckAt:0,lastError:'',restores:0,restoredBytes:0,snapshotBytes:0,saves:0,restoreState:'none'};
-const state=()=>({...ST,lastSaveAgoSec:ST.lastSaveAt?Math.round((Date.now()-ST.lastSaveAt)/1000):null,loopAgoSec:ST.lastCheckAt?Math.round((Date.now()-ST.lastCheckAt)/1000):null});
+const ST={enabled:enabled(),ok:enabled(),lastSaveAt:0,lastCheckAt:0,lastError:'',restores:0,restoredBytes:0,snapshotBytes:0,saves:0,restoreState:'none',bootAt:0};
+const state=()=>({...ST,lastSaveAgoSec:ST.lastSaveAt?Math.round((Date.now()-ST.lastSaveAt)/1000):null,loopAgoSec:ST.lastCheckAt?Math.round((Date.now()-ST.lastCheckAt)/1000):null,upSec:ST.bootAt?Math.round((Date.now()-ST.bootAt)/1000):null,firstSavePending:ST.saves===0&&ST.bootAt?Date.now()-ST.bootAt<120000:false});
 const H=(extra)=>({authorization:'Bearer '+TOKEN,'user-agent':'mahara-backup','x-github-api-version':'2022-11-28',...extra});
 const url=()=>`${API}/repos/${REPO}/contents/${FILE}`;
 async function restore(dbFile){
@@ -44,8 +44,16 @@ function start(db,dbFile){
       }
     }catch(e){ST.ok=false;ST.lastError=String(e.message).slice(0,200);console.error('[backup] error:',ST.lastError)}finally{busy=false}
   }
-  ST.lastCheckAt=Date.now();
-  const t=setInterval(()=>{ST.lastCheckAt=Date.now();save(false)},60000);t.unref();
+  ST.lastCheckAt=Date.now();ST.bootAt=Date.now();
+  // save a few seconds after writes stop, instead of waiting for the next loop tick:
+  // the WAL file is where SQLite actually writes, so watching it is watching real changes
+  let pend=0;
+  const schedule=()=>{if(pend)clearTimeout(pend);pend=setTimeout(()=>{pend=0;ST.lastCheckAt=Date.now();save(false)},3000);};
+  const watchers=[];
+  for(const f of [dbFile+'-wal',dbFile]){
+   try{const w=fs.watch(f,{persistent:false},()=>schedule());watchers.push(w)}catch(e){}
+  }
+  const t=setInterval(()=>{ST.lastCheckAt=Date.now();save(false)},15000);t.unref();
   return{flush:()=>save(true)};
 }
 const markRestored=(existed)=>{if(existed){ST.restores++;ST.restoreState='restored'}else{ST.restoreState='no_snapshot'}};
