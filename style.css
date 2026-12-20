@@ -190,7 +190,7 @@ h1 em,.big{background:linear-gradient(100deg,var(--a1),var(--a2) 60%,var(--a3));
 @media(max-width:560px){.combar{flex-direction:column;align-items:flex-start;gap:8px}.cav{width:34px;height:34px;font-size:.95rem}}
 /* leaderboard */
 /* leaderboard: portrait tiles - avatar centred on top, name and score under it */
-.mh-content .lbgrid{grid-template-columns:repeat(auto-fill,minmax(168px,1fr));gap:12px}
+.mh-content .g.lbgrid{grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
 .lbcard{position:relative;align-items:center;text-align:center;gap:7px;padding:26px 12px 16px}
 .lbcard .lbava{display:grid;place-items:center;width:74px;height:74px;border-radius:50%;overflow:hidden;border:1px solid color-mix(in srgb,var(--pri) 24%,var(--ln));background:color-mix(in srgb,var(--pri) 10%,var(--sf2));box-shadow:0 10px 22px -16px color-mix(in srgb,var(--pri) 70%,transparent)}
 .lbcard .lbava .cav{width:100%;height:100%;display:grid;place-items:center;font-size:1.6rem;font-weight:600;border:0}
@@ -212,7 +212,25 @@ h1 em,.big{background:linear-gradient(100deg,var(--a1),var(--a2) 60%,var(--a3));
 .lbme{margin:16px 0 6px}
 .lbhow ul{margin:8px 0 0;padding-inline-start:20px}
 .lbhow li{margin:5px 0;opacity:.85}
-@media(max-width:560px){.mh-content .lbgrid{grid-template-columns:repeat(2,minmax(0,1fr))}.lbcard{padding:22px 10px 14px;gap:6px}.lbcard .lbava{width:62px;height:62px}.lbcard .lbava .cav{font-size:1.35rem}}
+/* community reads as a chat, not a wall of cards */
+.chatwrap{display:flex;flex-direction:column;gap:10px;padding:14px;margin-top:14px;border-radius:18px;border:1px solid var(--ln);background:color-mix(in srgb,var(--sf2) 55%,var(--bg))}
+.chatday{display:flex;justify-content:center;margin:6px 0 2px}
+.chatday span{font-size:.76rem;padding:4px 12px;border-radius:999px;background:color-mix(in srgb,var(--pri) 12%,var(--sf));border:1px solid color-mix(in srgb,var(--pri) 22%,var(--ln));color:color-mix(in srgb,var(--ink) 78%,transparent)}
+.chatmsg{display:flex;align-items:flex-start;gap:8px;max-width:86%;text-decoration:none;color:inherit}
+.chatmsg.mine{align-self:flex-end;flex-direction:row-reverse}
+.chatava{flex:none}
+.chatava .cav{width:34px;height:34px;font-size:.92rem}
+.chatbody{min-width:0;display:flex;flex-direction:column;gap:4px}
+.chatmsg.mine .chatbody{align-items:flex-end}
+.chatmeta{display:flex;align-items:center;gap:6px;font-size:.8rem;padding-inline-start:2px}
+.chatmeta b{font-weight:600}
+.bubble{position:relative;padding:9px 12px 22px;border-radius:14px;border-start-start-radius:4px;background:color-mix(in srgb,var(--pri) 8%,var(--sf));border:1px solid color-mix(in srgb,var(--pri) 16%,var(--ln));box-shadow:0 6px 16px -14px rgba(0,0,0,.9)}
+.chatmsg.mine .bubble{background:color-mix(in srgb,var(--pri) 18%,var(--sf));border-start-start-radius:14px;border-start-end-radius:4px}
+.chatttl{font-weight:600;font-size:.95rem;margin-bottom:2px}
+.chattxt{font-size:.9rem;opacity:.85;line-height:1.65;overflow-wrap:anywhere}
+.chatfoot{position:absolute;inset-inline-end:10px;bottom:5px;display:flex;gap:9px;font-size:.72rem;opacity:.72}
+@media(max-width:560px){.chatmsg{max-width:92%}.chatwrap{padding:11px;gap:9px}}
+@media(max-width:560px){.mh-content .g.lbgrid{grid-template-columns:repeat(2,minmax(0,1fr))}.lbcard{padding:22px 10px 14px;gap:6px}.lbcard .lbava{width:62px;height:62px}.lbcard .lbava .cav{font-size:1.35rem}}
 /* weekly challenge */
 .reply.mine{border-color:#B58EF8}
 @media(max-width:560px){.tbl{overflow-x:auto}}
