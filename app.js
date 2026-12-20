@@ -556,11 +556,11 @@ if(P==='leaderboard'){
  else if(!LB.data)b=LB.err?`<section><div class="w narrow"><div class="card"><p class="mut">${esc(LB.err)}</p><button onclick="lbLoad().then(R)">${T(U.again)}</button></div></div></section>`:`<section><div class="w narrow"><div class="card" style="align-items:center"><div class="dots2"><i></i><i></i><i></i></div></div></div></section>`;
  else{const d=LB.data,rows=LB.t==='all'?d.board:(d.tracks[LB.t]||[]),me=d.me;
   const chips=[['all',T(U.lb_all)]].concat(Object.keys(TRC).map(k=>[k,T(TRC[k])])).map(x=>`<button class="chip ${LB.t===x[0]?'on':''}" onclick="lbGo('${x[0]}')">${x[1]}</button>`).join('');
-  const row=r=>`<div class="card lbrow ${r.id===me.id?'mine':''}"><span class="lbrank ${r.rank<=3?'t'+r.rank:''}">${num(r.rank)}</span>${ava(r.name,r.photo)}<div class="lbnm"><b>${esc(r.name)}</b><div class="mut">${r.track?T(TRC[r.track]):''}</div></div><span class="lbpts">${num(r.pts)} <i>${T(U.lb_pts)}</i></span></div>`;
+  const row=r=>`<div class="card lbcard ${r.id===me.id?'mine':''} ${r.rank<=3?'top'+r.rank:''}"><span class="lbrank ${r.rank<=3?'t'+r.rank:'std'}">${num(r.rank)}</span><div class="lbava">${ava(r.name,r.photo)}</div><b class="lbnm">${esc(r.name)}</b>${r.track?`<div class="lbtrack mut">${T(TRC[r.track])}</div>`:''}<div class="lbpts">${num(r.pts)} <i>${T(U.lb_pts)}</i></div></div>`;
   b=`<section><div class="w narrow"><h1 class="comhd">${T(U.lb_h)}</h1><p class="mut comsub">${T(U.lb_p)}</p>
    <div class="card lbme"><div class="row ph">${ava(me.name,me.photo)}<div><b>${T(U.lb_you)}</b><div class="mut">${me.rank?T(U.lb_rank)+' '+num(me.rank)+' • '+num(me.pts)+' '+T(U.lb_pts):T(U.lb_me0)}</div></div></div></div>
    <div class="row" style="margin:14px 0 6px">${chips}</div>
-   <div class="g">${rows.map(row).join('')||`<div class="card"><p class="mut">${T(U.lb_empty)}</p></div>`}</div>
+   <div class="g lbgrid">${rows.map(row).join('')||`<div class="card"><p class="mut">${T(U.lb_empty)}</p></div>`}</div>
    <div class="card lbhow"><b>${T(U.lb_how)}</b><ul>${[U.lb_v_exam,U.lb_v_course,U.lb_v_apply,U.lb_v_post,U.lb_v_reply].map(x=>`<li>${T(x)}</li>`).join('')}</ul></div>
    </div></section>`}
 }
