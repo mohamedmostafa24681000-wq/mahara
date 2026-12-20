@@ -264,7 +264,7 @@ const exTrack=(v,u)=>TRACKS.includes(v)?v:(u&&TRACKS.includes(u.track)?u.track:'
 // hot statements, prepared once
 const JQ={en:db.prepare('SELECT cid FROM enroll WHERE uid=?'),ex:db.prepare("SELECT data FROM results WHERE uid=? AND kind='exam'"),pst:db.prepare('SELECT DISTINCT track FROM posts WHERE uid=?')};
 const MQ={unread:db.prepare('SELECT count(*) c FROM notifs WHERE uid=? AND seen=0'),results:db.prepare('SELECT kind,data,created FROM results WHERE uid=? ORDER BY id DESC LIMIT 200'),enroll:db.prepare('SELECT cid FROM enroll WHERE uid=?'),apps:db.prepare("SELECT a.oid,a.status,a.created,json_extract(i.data,'$.id') pid FROM apps a LEFT JOIN items i ON i.id=a.oid WHERE a.uid=?")};
-const LBQ={board:db.prepare("SELECT u.id,u.name,u.photo,u.track,COALESCE(SUM(p.value),0) pts FROM users u LEFT JOIN points p ON p.uid=u.id GROUP BY u.id HAVING pts>0 ORDER BY pts DESC,u.id"),everyone:db.prepare("SELECT u.id,u.name,u.photo,u.track,COALESCE(SUM(p.value),0) pts FROM users u LEFT JOIN points p ON p.uid=u.id GROUP BY u.id ORDER BY pts DESC,u.id"),mine:db.prepare('SELECT kind,SUM(value) v,COUNT(*) n FROM points WHERE uid=? GROUP BY kind')};
+const LBQ={board:db.prepare("SELECT u.id,u.name,u.photo,u.track,CASE WHEN u.email LIKE '%@seed.mehara.local' THEN 1 ELSE 0 END demo,COALESCE(SUM(p.value),0) pts FROM users u LEFT JOIN points p ON p.uid=u.id WHERE COALESCE(u.role,'user')<>'admin' AND u.email<>'team@mehara.local' GROUP BY u.id HAVING pts>0 ORDER BY pts DESC,u.id"),everyone:db.prepare("SELECT u.id,u.name,u.photo,u.track,CASE WHEN u.email LIKE '%@seed.mehara.local' THEN 1 ELSE 0 END demo,COALESCE(SUM(p.value),0) pts FROM users u LEFT JOIN points p ON p.uid=u.id WHERE COALESCE(u.role,'user')<>'admin' AND u.email<>'team@mehara.local' GROUP BY u.id ORDER BY pts DESC,u.id"),mine:db.prepare('SELECT kind,SUM(value) v,COUNT(*) n FROM points WHERE uid=? GROUP BY kind')};
 // ---------- routes ----------
 const R={
 'GET catalog':async()=>({companies:items('company'),courses:items('course'),opps:items('opp').filter(o=>!o.archived),ai:!!provider(),exams:{questions:EXN,sets:EXS,k:EXK}}),
@@ -427,7 +427,7 @@ Object.assign(R,{
 'POST admin/challenge/delete':async(req,res,b)=>{need(req,1);const id=num(b.id,1,1e9);
  db.prepare('DELETE FROM chvotes WHERE cid=?').run(id);db.prepare('DELETE FROM chsubs WHERE cid=?').run(id);db.prepare('DELETE FROM challenges WHERE id=?').run(id);return{ok:1}},
 'GET leaderboard':async(req)=>{const u=need(req);
- const all=LBQ.everyone.all().map((r,i)=>({rank:i+1,id:r.id,name:r.name,photo:r.photo||null,track:r.track||null,pts:r.pts}));
+ const all=LBQ.everyone.all().map((r,i)=>({rank:i+1,id:r.id,name:r.name,photo:r.photo||null,track:r.track||null,pts:r.pts,demo:!!r.demo}));
  const byTrack={};for(const t of TRACKS)byTrack[t]=all.filter(x=>x.track===t).map((x,i)=>({...x,rank:i+1}));
  const tracks={};for(const t of TRACKS)tracks[t]=byTrack[t].slice(0,24);
  const posOf=(arr,id)=>{const k=arr.findIndex(x=>x.id===id);if(k<0)return{rank:null,total:arr.length,pts:0,gap:null};
@@ -435,7 +435,7 @@ Object.assign(R,{
  const mine=LBQ.mine.all(u.id);
  const me={...posOf(all,u.id),name:u.name,photo:u.photo||null,track:u.track||null};
  const meTrack=u.track&&byTrack[u.track]?{t:u.track,...posOf(byTrack[u.track],u.id)}:null;
- return{board:all.slice(0,3),tracks,total:all.length,me,meTrack,mine}},
+ return{board:all.slice(0,3),tracks,total:all.length,demoTotal:all.filter(x=>x.demo).length,me,meTrack,mine}},
 'GET community':async(req)=>{
  const q=new URL(req.url,'http://x').searchParams,u=user(req),uid=u?u.id:-1,sel=q.get('t');
  const track=TRACKS.includes(sel)?sel:(u&&TRACKS.includes(u.track)?u.track:'prog');

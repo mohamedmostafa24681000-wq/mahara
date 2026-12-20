@@ -1,5 +1,5 @@
 'use strict';
-const V='mh-v22-20261220';
+const V='mh-v23-20261220';
 const STATIC=['./','./offline.html','./icons/mark-192-v2.png','./icons/mark-512-v2.png','./icons/mark-maskable-512-v2.png','./manifest.webmanifest','./logo-icon.svg','./favicon.svg'];
 const IMMUTABLE=/^\/(style\.[0-9a-f]{10}\.css|app\.[0-9a-f]{10}\.js)$/;
 self.addEventListener('install',e=>{self.skipWaiting();e.waitUntil(caches.open(V).then(c=>c.addAll(STATIC)).catch(()=>{}))});

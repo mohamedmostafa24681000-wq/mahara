@@ -223,6 +223,8 @@ h1 em,.big{background:linear-gradient(100deg,var(--a1),var(--a2) 60%,var(--a3));
 .lbpod .lbmedal.t3{background:linear-gradient(140deg,#e8bb8d,#b97a45)}
 .lbpod.p1 .lbmedal{width:42px;height:42px;font-size:1.08rem;top:-21px}
 .lbcard.mine,.lbpod.mine{box-shadow:0 0 0 1px color-mix(in srgb,var(--pri) 45%,transparent) inset}
+.lbdemo{font-size:.66rem;font-weight:600;letter-spacing:.02em;padding:1px 7px;border-radius:999px;color:color-mix(in srgb,var(--ink) 62%,transparent);border:1px dashed color-mix(in srgb,var(--ink) 26%,transparent);background:transparent}
+.lbnote{font-size:.8rem;opacity:.7;margin-top:2px}
 .lbme{margin:16px 0 6px}
 .lbhow ul{margin:8px 0 0;padding-inline-start:20px}
 .lbhow li{margin:5px 0;opacity:.85}
