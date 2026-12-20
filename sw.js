@@ -1,7 +1,7 @@
 'use strict';
 /* Shell cache. Pages and assets are kept so the site opens with no connection;
  * API reads and the outbox live in IndexedDB (offline.js), not here. */
-const V='mh-v29-20261220';
+const V='mh-v30-20261220';
 const PAGES=['/','/index.html','/journey.html','/advisor.html','/internships.html','/companies.html','/courses.html','/community.html',
  '/leaderboard.html','/challenge.html','/exam.html','/interview.html','/tutor.html','/account.html','/admin.html',
  '/auth.html','/legal.html','/offline.html'];
@@ -9,7 +9,7 @@ const BASE=['/manifest.webmanifest','/favicon.svg','/logo-icon.svg','/logo-mark.
  '/icons/mark-192-v2.png','/icons/mark-512-v2.png','/icons/mark-maskable-512-v2.png','/icons/mark-180-v2.png',
  '/cover-hero.webp','/cover-prog.webp','/cover-english.webp','/cover-mkt.webp','/cover-data.webp','/cover-biz.webp','/cover-mech.webp','/cover-soft.webp',
  '/courses.json','/journey.json','/companies.json',
- '/img/hero.webp?v=3','/img/prog.webp?v=3','/img/english.webp?v=3','/img/mkt.webp?v=3','/img/data.webp?v=3','/img/biz.webp?v=3','/img/mech.webp?v=3','/img/soft.webp?v=3'];
+ '/img/hero.webp?v=4','/img/prog.webp?v=4','/img/english.webp?v=4','/img/mkt.webp?v=4','/img/data.webp?v=4','/img/biz.webp?v=4','/img/mech.webp?v=4','/img/soft.webp?v=4'];
 const HASHED=/^\/(style\.[0-9a-f]{10}\.css|app\.[0-9a-f]{10}\.js)$/;
 const STATIC_EXT=/\.(css|js|png|webp|svg|woff2?|json|webmanifest)$/;
 
