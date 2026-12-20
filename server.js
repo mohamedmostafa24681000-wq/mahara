@@ -20,6 +20,10 @@ try{db.exec("ALTER TABLE users ADD COLUMN role TEXT DEFAULT 'user'")}catch{}
 try{db.exec("ALTER TABLE users ADD COLUMN track TEXT")}catch{}
 try{db.exec("ALTER TABLE users ADD COLUMN photo TEXT")}catch{}
 if(!db.prepare('PRAGMA table_info(users)').all().some(c=>c.name==='accent'))db.exec('ALTER TABLE users ADD COLUMN accent TEXT');
+// The seeded demo accounts carry a portrait so the boards look alive. Real accounts are never touched:
+// the update only matches the seed domain's addresses and only when no photo is set.
+try{const upAv=db.prepare("UPDATE users SET photo=? WHERE email=? AND (photo IS NULL OR photo='')");
+ for(let i=1;i<=32;i++)upAv.run('/avatars/'+String(i).padStart(2,'0')+'.jpg','seed+'+String(i).padStart(2,'0')+'@seed.mehara.local')}catch(e){console.error('[avatars]',String(e.message).slice(0,120))}
 db.exec(`CREATE TABLE IF NOT EXISTS posts(id INTEGER PRIMARY KEY AUTOINCREMENT,uid INTEGER,track TEXT,title TEXT,body TEXT,created INTEGER,pin INTEGER DEFAULT 0);
 CREATE TABLE IF NOT EXISTS replies(id INTEGER PRIMARY KEY AUTOINCREMENT,pid INTEGER,uid INTEGER,body TEXT,created INTEGER);
 CREATE TABLE IF NOT EXISTS plikes(pid INTEGER,uid INTEGER,PRIMARY KEY(pid,uid));
@@ -260,7 +264,7 @@ const exTrack=(v,u)=>TRACKS.includes(v)?v:(u&&TRACKS.includes(u.track)?u.track:'
 // hot statements, prepared once
 const JQ={en:db.prepare('SELECT cid FROM enroll WHERE uid=?'),ex:db.prepare("SELECT data FROM results WHERE uid=? AND kind='exam'"),pst:db.prepare('SELECT DISTINCT track FROM posts WHERE uid=?')};
 const MQ={unread:db.prepare('SELECT count(*) c FROM notifs WHERE uid=? AND seen=0'),results:db.prepare('SELECT kind,data,created FROM results WHERE uid=? ORDER BY id DESC LIMIT 200'),enroll:db.prepare('SELECT cid FROM enroll WHERE uid=?'),apps:db.prepare("SELECT a.oid,a.status,a.created,json_extract(i.data,'$.id') pid FROM apps a LEFT JOIN items i ON i.id=a.oid WHERE a.uid=?")};
-const LBQ={board:db.prepare("SELECT u.id,u.name,u.photo,u.track,COALESCE(SUM(p.value),0) pts FROM users u LEFT JOIN points p ON p.uid=u.id GROUP BY u.id HAVING pts>0 ORDER BY pts DESC,u.id"),mine:db.prepare('SELECT kind,SUM(value) v,COUNT(*) n FROM points WHERE uid=? GROUP BY kind')};
+const LBQ={board:db.prepare("SELECT u.id,u.name,u.photo,u.track,COALESCE(SUM(p.value),0) pts FROM users u LEFT JOIN points p ON p.uid=u.id GROUP BY u.id HAVING pts>0 ORDER BY pts DESC,u.id"),everyone:db.prepare("SELECT u.id,u.name,u.photo,u.track,COALESCE(SUM(p.value),0) pts FROM users u LEFT JOIN points p ON p.uid=u.id GROUP BY u.id ORDER BY pts DESC,u.id"),mine:db.prepare('SELECT kind,SUM(value) v,COUNT(*) n FROM points WHERE uid=? GROUP BY kind')};
 // ---------- routes ----------
 const R={
 'GET catalog':async()=>({companies:items('company'),courses:items('course'),opps:items('opp').filter(o=>!o.archived),ai:!!provider(),exams:{questions:EXN,sets:EXS,k:EXK}}),
@@ -423,11 +427,15 @@ Object.assign(R,{
 'POST admin/challenge/delete':async(req,res,b)=>{need(req,1);const id=num(b.id,1,1e9);
  db.prepare('DELETE FROM chvotes WHERE cid=?').run(id);db.prepare('DELETE FROM chsubs WHERE cid=?').run(id);db.prepare('DELETE FROM challenges WHERE id=?').run(id);return{ok:1}},
 'GET leaderboard':async(req)=>{const u=need(req);
- const rows=LBQ.board.all();
- const all=rows.map((r,i)=>({rank:i+1,id:r.id,name:r.name,photo:r.photo||null,track:r.track||null,pts:r.pts}));
- const tracks={};for(const t of TRACKS)tracks[t]=all.filter(x=>x.track===t).slice(0,10);
+ const all=LBQ.everyone.all().map((r,i)=>({rank:i+1,id:r.id,name:r.name,photo:r.photo||null,track:r.track||null,pts:r.pts}));
+ const byTrack={};for(const t of TRACKS)byTrack[t]=all.filter(x=>x.track===t).map((x,i)=>({...x,rank:i+1}));
+ const tracks={};for(const t of TRACKS)tracks[t]=byTrack[t].slice(0,24);
+ const posOf=(arr,id)=>{const k=arr.findIndex(x=>x.id===id);if(k<0)return{rank:null,total:arr.length,pts:0,gap:null};
+  const above=k>0?arr[k-1]:null;return{rank:k+1,total:arr.length,pts:arr[k].pts,gap:above?above.pts-arr[k].pts:null}};
  const mine=LBQ.mine.all(u.id);
- return{board:all.slice(0,20),tracks,total:all.length,me:all.find(x=>x.id===u.id)||{rank:null,id:u.id,name:u.name,photo:u.photo||null,track:u.track||null,pts:0},mine}},
+ const me={...posOf(all,u.id),name:u.name,photo:u.photo||null,track:u.track||null};
+ const meTrack=u.track&&byTrack[u.track]?{t:u.track,...posOf(byTrack[u.track],u.id)}:null;
+ return{board:all.slice(0,3),tracks,total:all.length,me,meTrack,mine}},
 'GET community':async(req)=>{
  const q=new URL(req.url,'http://x').searchParams,u=user(req),uid=u?u.id:-1,sel=q.get('t');
  const track=TRACKS.includes(sel)?sel:(u&&TRACKS.includes(u.track)?u.track:'prog');
@@ -479,7 +487,8 @@ const DED=new Map(),DEDT=8000;
 const DEDROUTES=new Set(['POST community/post','POST community/reply','POST challenge/submit','POST challenge/vote','POST community/join']);
 setInterval(()=>{const now=Date.now();for(const[k,v]of DED)if(now-v.t>DEDT)DED.delete(k)},60000).unref();
 // ---------- server ----------
-const MIME={'.html':'text/html; charset=utf-8','.css':'text/css; charset=utf-8','.js':'text/javascript; charset=utf-8','.webmanifest':'application/manifest+json; charset=utf-8','.png':'image/png','.webp':'image/webp','.svg':'image/svg+xml','.json':'application/json; charset=utf-8'};
+const AVDIR=path.join(__dirname,'avatars');
+const MIME={'.jpg':'image/jpeg','.jpeg':'image/jpeg','.html':'text/html; charset=utf-8','.css':'text/css; charset=utf-8','.js':'text/javascript; charset=utf-8','.webmanifest':'application/manifest+json; charset=utf-8','.png':'image/png','.webp':'image/webp','.svg':'image/svg+xml','.json':'application/json; charset=utf-8'};
 const SEC={'X-Content-Type-Options':'nosniff','X-Frame-Options':'DENY','Referrer-Policy':'same-origin','Content-Security-Policy':"default-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; script-src 'self' 'unsafe-inline'; connect-src 'self'; frame-ancestors 'none'"};
 
 // ---------- generated PWA icons (no binary assets in the repo) ----------
@@ -556,7 +565,7 @@ const SRV=http.createServer(async(req,res)=>{try{
  if(req.method!=='GET'&&req.method!=='HEAD')return send(res,405,'');
  let f=decodeURIComponent(url.pathname);if(f==='/')f='/index.html';const full=path.resolve(__dirname,'.'+f);
  if(path.basename(full)==='exams.json')return send(res,404,'Not found',{'Content-Type':'text/plain'});
- if(path.dirname(full)!==__dirname||!MIME[path.extname(full)]||(path.extname(full)==='.js'&&!['app.js','sw.js'].includes(path.basename(full)))||!fs.existsSync(full))return send(res,404,'Not found',{'Content-Type':'text/plain'});
+ if((path.dirname(full)!==__dirname&&path.dirname(full)!==AVDIR)||!MIME[path.extname(full)]||(path.extname(full)==='.js'&&!['app.js','sw.js'].includes(path.basename(full)))||!fs.existsSync(full))return send(res,404,'Not found',{'Content-Type':'text/plain'});
  if(path.extname(full)==='.html'){let e=HTMLC.get(full);if(!e){const t=fs.readFileSync(full,'utf8');const b=Buffer.from(t.replace('href="style.css"','href="/style.'+CSSH+'.css"').replace('src="app.js"','src="/app.'+APPH+'.js"').replace('</head>',HTMLHEAD+'</head>').replace('href="apple-touch-icon.png"','href="/icons/mark-180-v2.png"').replace('content="#0A0714"','content="#08080B"'));
   e={buf:b,etag:'"'+crypto.createHash('sha1').update(b).digest('hex').slice(0,16)+'"'};HTMLC.set(full,e)}
   const h={'Content-Type':MIME['.html'],'Cache-Control':'no-cache','ETag':e.etag};

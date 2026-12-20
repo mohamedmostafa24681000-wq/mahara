@@ -189,29 +189,44 @@ h1 em,.big{background:linear-gradient(100deg,var(--a1),var(--a2) 60%,var(--a3));
 .reply{padding:14px 16px;gap:8px}
 @media(max-width:560px){.combar{flex-direction:column;align-items:flex-start;gap:8px}.cav{width:34px;height:34px;font-size:.95rem}}
 /* leaderboard */
-/* leaderboard: portrait tiles - avatar centred on top, name and score under it */
+/* leaderboard: champions podium on "all", per-track boards each in their own tint */
 .mh-content .g.lbgrid{grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
-.lbcard{position:relative;align-items:center;text-align:center;gap:7px;padding:26px 12px 16px}
-.lbcard .lbava{display:grid;place-items:center;width:74px;height:74px;border-radius:50%;overflow:hidden;border:1px solid color-mix(in srgb,var(--pri) 24%,var(--ln));background:color-mix(in srgb,var(--pri) 10%,var(--sf2));box-shadow:0 10px 22px -16px color-mix(in srgb,var(--pri) 70%,transparent)}
-.lbcard .lbava .cav{width:100%;height:100%;display:grid;place-items:center;font-size:1.6rem;font-weight:600;border:0}
-.lbcard .lbnm{display:block;max-width:100%;font-size:.98rem;line-height:1.3;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.lbcard .lbtrack{font-size:.78rem;opacity:.72;margin-top:-3px}
-.lbcard .lbpts{margin-top:1px;font-weight:700;font-size:1.04rem;color:var(--pri);white-space:nowrap}
-.lbcard .lbpts i{font-style:normal;font-weight:400;opacity:.6;font-size:.8em}
-/* rank: the top three carry a medal, everyone else a quiet chip */
-.lbcard .lbrank{position:absolute;top:10px;inset-inline-start:10px;display:grid;place-items:center;min-width:26px;height:26px;padding:0 7px;border-radius:999px;font-size:.82rem;font-weight:700;line-height:1;font-variant-numeric:tabular-nums}
-.lbcard .lbrank.std{color:color-mix(in srgb,var(--ink) 60%,transparent);border:1px solid color-mix(in srgb,var(--ink) 15%,transparent);background:color-mix(in srgb,var(--sf2) 72%,transparent)}
-.lbcard .lbrank.t1,.lbcard .lbrank.t2,.lbcard .lbrank.t3{color:#22190a;border:1px solid color-mix(in srgb,var(--pri) 22%,transparent);box-shadow:0 7px 16px -11px rgba(0,0,0,.8)}
-.lbcard .lbrank.t1{background:linear-gradient(140deg,color-mix(in srgb,#f7de9f 88%,var(--pri)),color-mix(in srgb,#c99b3f 80%,var(--pri)))}
-.lbcard .lbrank.t2{background:linear-gradient(140deg,color-mix(in srgb,#e4e9f4 88%,var(--pri)),color-mix(in srgb,#a8b3c6 80%,var(--pri)))}
-.lbcard .lbrank.t3{background:linear-gradient(140deg,color-mix(in srgb,#e8bb8d 88%,var(--pri)),color-mix(in srgb,#b97a45 80%,var(--pri)))}
-.lbcard.top1{border-color:color-mix(in srgb,#e6c27a 46%,var(--ln));box-shadow:0 0 0 1px color-mix(in srgb,#e6c27a 20%,transparent) inset,var(--sh)}
-.lbcard.top2{border-color:color-mix(in srgb,#ccd5e3 42%,var(--ln))}
-.lbcard.top3{border-color:color-mix(in srgb,#d9a377 42%,var(--ln))}
-.lbcard.mine{border-color:color-mix(in srgb,var(--pri) 55%,var(--ln));box-shadow:0 0 0 1px color-mix(in srgb,var(--pri) 28%,transparent) inset}
+.lbcard,.lbpod{position:relative;align-items:center;text-align:center;gap:6px;padding:26px 12px 16px;animation:lbIn .45s cubic-bezier(.22,.61,.36,1) both;animation-delay:calc(var(--i,0)*38ms)}
+.lbcard:hover,.lbpod:hover{transform:translateY(-3px);border-color:color-mix(in srgb,var(--tk,var(--pri)) 55%,var(--ln));box-shadow:0 20px 36px -26px color-mix(in srgb,var(--tk,var(--pri)) 85%,transparent)}
+@keyframes lbIn{from{opacity:0;transform:translateY(12px) scale(.985)}to{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){.lbcard,.lbpod{animation:none}.lbcard:hover,.lbpod:hover{transform:none}}
+.lbava{display:grid;place-items:center;width:84px;height:84px;border-radius:50%;overflow:hidden;border:2px solid color-mix(in srgb,var(--tk,var(--pri)) 52%,transparent);background:color-mix(in srgb,var(--tk,var(--pri)) 12%,var(--sf2));box-shadow:0 12px 26px -18px color-mix(in srgb,var(--tk,var(--pri)) 90%,transparent)}
+.lbava .cav{width:100%;height:100%;object-fit:cover;display:grid;place-items:center;font-size:1.7rem;font-weight:600;border:0}
+.lbcard .lbnm,.lbpod .lbnm{display:block;max-width:100%;font-size:.98rem;line-height:1.3;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lbcard .lbtrack,.lbpod .lbtrack{font-size:.75rem;font-weight:600;padding:2px 9px;border-radius:999px;color:color-mix(in srgb,var(--tk,var(--pri)) 78%,var(--ink));background:color-mix(in srgb,var(--tk,var(--pri)) 12%,transparent)}
+.lbcard .lbpts,.lbpod .lbpts{margin-top:3px;font-weight:800;font-size:1.16rem;line-height:1;color:color-mix(in srgb,var(--tk,var(--pri)) 82%,var(--ink))}
+.lbcard .lbpts i,.lbpod .lbpts i{font-style:normal;font-weight:500;font-size:.62em;opacity:.7;margin-inline-start:4px}
+/* rank: designed badge on every tile, medal on the top three */
+.lbcard .lbrank{position:absolute;top:10px;inset-inline-start:10px;display:grid;place-items:center;min-width:27px;height:27px;padding:0 7px;border-radius:9px;font-size:.8rem;font-weight:700;line-height:1;font-variant-numeric:tabular-nums}
+.lbcard .lbrank.std{color:color-mix(in srgb,var(--tk,var(--pri)) 72%,var(--ink));border:1px solid color-mix(in srgb,var(--tk,var(--pri)) 42%,var(--ln));background:color-mix(in srgb,var(--tk,var(--pri)) 14%,var(--sf))}
+.lbcard .lbrank.t1,.lbcard .lbrank.t2,.lbcard .lbrank.t3{color:#20170a;border:0;box-shadow:0 8px 18px -12px rgba(0,0,0,.9)}
+.lbcard .lbrank.t1{background:linear-gradient(140deg,#f7de9f,#c99b3f)}
+.lbcard .lbrank.t2{background:linear-gradient(140deg,#e4e9f4,#a8b3c6)}
+.lbcard .lbrank.t3{background:linear-gradient(140deg,#e8bb8d,#b97a45)}
+/* podium: three champions, winner lifted */
+.lbpodium{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;align-items:end;margin-top:18px}
+.lbpod{padding:34px 12px 20px;border-color:color-mix(in srgb,var(--tk,var(--pri)) 34%,var(--ln))}
+.lbpod .lbava{width:96px;height:96px}
+.lbpod .lbnm{font-size:1.06rem}
+.lbpod .lbpts{font-size:1.34rem}
+.lbpod.p1{transform:translateY(-14px);border-color:color-mix(in srgb,#e6c27a 55%,var(--ln));box-shadow:0 0 0 1px color-mix(in srgb,#e6c27a 26%,transparent) inset,0 26px 46px -32px color-mix(in srgb,#e6c27a 90%,transparent)}
+.lbpod.p1 .lbava{width:112px;height:112px;border-color:color-mix(in srgb,#e6c27a 70%,transparent)}
+.lbpod.p1:hover{transform:translateY(-17px)}
+.lbpod .lbmedal{position:absolute;top:-16px;left:50%;transform:translateX(-50%);display:grid;place-items:center;width:34px;height:34px;border-radius:50%;font-size:.95rem;font-weight:800;color:#20170a;box-shadow:0 10px 22px -12px rgba(0,0,0,.9),0 0 0 3px color-mix(in srgb,var(--bg) 85%,transparent)}
+.lbpod .lbmedal.t1{background:linear-gradient(140deg,#f7de9f,#c99b3f)}
+.lbpod .lbmedal.t2{background:linear-gradient(140deg,#e4e9f4,#a8b3c6)}
+.lbpod .lbmedal.t3{background:linear-gradient(140deg,#e8bb8d,#b97a45)}
+.lbpod.p1 .lbmedal{width:42px;height:42px;font-size:1.08rem;top:-21px}
+.lbcard.mine,.lbpod.mine{box-shadow:0 0 0 1px color-mix(in srgb,var(--pri) 45%,transparent) inset}
 .lbme{margin:16px 0 6px}
 .lbhow ul{margin:8px 0 0;padding-inline-start:20px}
 .lbhow li{margin:5px 0;opacity:.85}
+@media(max-width:560px){.mh-content .g.lbgrid{grid-template-columns:repeat(2,minmax(0,1fr))}.lbcard{padding:22px 9px 14px}.lbava{width:66px;height:66px}.lbava .cav{font-size:1.4rem}.lbpodium{gap:8px}.lbpod{padding:28px 7px 14px}.lbpod .lbava{width:70px;height:70px}.lbpod.p1 .lbava{width:82px;height:82px}.lbpod.p1{transform:translateY(-8px)}.lbcard .lbpts,.lbpod .lbpts{font-size:1.02rem}.lbpod .lbpts{font-size:1.12rem}.lbpod .lbnm{font-size:.95rem}}
 /* community reads as a chat, not a wall of cards */
 .chatwrap{display:flex;flex-direction:column;gap:10px;padding:14px;margin-top:14px;border-radius:18px;border:1px solid var(--ln);background:color-mix(in srgb,var(--sf2) 55%,var(--bg))}
 .chatday{display:flex;justify-content:center;margin:6px 0 2px}

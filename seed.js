@@ -99,7 +99,8 @@ function seed(db){
  const oppRows=db.prepare("SELECT id,data FROM items WHERE type='opp'").all().map(r=>({id:r.id,...JSON.parse(r.data)}));
  const counts={users:0,enroll:0,results:0,posts:0,replies:0,likes:0,apps:0,points:0,challenges:0,chsubs:0,chvotes:0};
  const ids={users:[],posts:[],replies:[],challenges:[]};
- const insUser=db.prepare('INSERT INTO users(name,email,hash,salt,domain,created,role,track,photo) VALUES(?,?,?,?,?,?,?,?,NULL)');
+ const insUser=db.prepare('INSERT INTO users(name,email,hash,salt,domain,created,role,track,photo) VALUES(?,?,?,?,?,?,?,?,?)');
+ const AV=i=>'/avatars/'+String(i+1).padStart(2,'0')+'.jpg';
  const insEnroll=db.prepare('INSERT OR IGNORE INTO enroll(uid,cid) VALUES(?,?)');
  const insRes=db.prepare('INSERT INTO results(uid,kind,data,created) VALUES(?,?,?,?)');
  const insPost=db.prepare('INSERT INTO posts(uid,track,title,body,created,pin) VALUES(?,?,?,?,?,0)');
@@ -111,7 +112,7 @@ function seed(db){
  NAMES.forEach((name,i)=>{
   const track=TRACKOF[i],created=now-ri(18,70)*DAY-ri(0,20)*36e5;
   const email=`seed+${String(i+1).padStart(2,'0')}@${DOMAIN}`;
-  const id=Number(insUser.run(name,email,crypto.randomBytes(64).toString('hex'),crypto.randomBytes(16).toString('hex'),pick(['voc','tech','both']),created,'user',track).lastInsertRowid);
+  const id=Number(insUser.run(name,email,crypto.randomBytes(64).toString('hex'),crypto.randomBytes(16).toString('hex'),pick(['voc','tech','both']),created,'user',track,AV(i)).lastInsertRowid);
   ids.users.push(id);counts.users++;users.push({id,name,track,created,level:i%7===0?'high':i%3===0?'mid':'light'});
  });
  const stageCount={high:3,mid:2,light:1};

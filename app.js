@@ -121,7 +121,7 @@ com_del:['حذف','Delete'],
 com_delq:['تحذف البوست ده وكل ردوده؟','Delete this post and all its replies?'],
 com_now:['دلوقتي','just now'],com_min:['دقيقة','min'],com_hr:['ساعة','h'],com_day:['يوم','d'],
 e_notfound:['الحاجة دي مش موجودة.','That item was not found.'],com_photo:['غيّر الصورة','Change photo'],com_ph_ok:['الصورة اتغيرت ✓','Photo updated ✓'],com_ph_big:['الصورة كبيرة قوي، جرب صورة أصغر.','That image is too big, try a smaller one.'],com_ph_bad:['مش قادرين نقرا الصورة دي. جرب صورة JPG أو PNG من الكاميرا أو من الاستوديو.','We could not read that image. Try a JPG or PNG photo.'],
-top:['المتصدرون','Leaderboard'],lb_h:['لوحة المتصدرين','Leaderboard'],lb_p:['النقاط بتتجمع من اللي بتعمله هنا: امتحان، كورس، تقديم على فرصة، أو بوست ورد في المجتمع.','Points come from what you do here: an exam, a course, applying to an opportunity, or a post and a reply in the community.'],
+top:['المتصدرون','Leaderboard'],lb_h:['لوحة المتصدرين','Leaderboard'],lb_scope:['على الموقع','site-wide'],lb_p:['النقاط بتتجمع من اللي بتعمله هنا: امتحان، كورس، تقديم على فرصة، أو بوست ورد في المجتمع.','Points come from what you do here: an exam, a course, applying to an opportunity, or a post and a reply in the community.'],
 lb_all:['الكل','All'],lb_pts:['نقطة','pts'],lb_you:['مكانك','Your place'],lb_rank:['الترتيب','Rank'],
 lb_empty:['لسه محدش جمع نقاط. ابدأ من امتحان أو كورس.','No points yet. Start with an exam or a course.'],
 lb_me0:['لسه من غير نقاط، ابدأ من امتحان أو كورس','No points yet, start with an exam or a course'],
@@ -555,13 +555,18 @@ if(P==='challenge'){
 if(P==='leaderboard'){
  if(!ME){b=`<section><div class="w narrow"><div class="card comgate"><div><h2>${T(U.lb_h)}</h2><p class="mut">${T(U.com_login)}</p></div><a class="btn pri" href="auth.html?next=leaderboard.html">${T(U.login)}</a></div></div></section>`}
  else if(!LB.data)b=LB.err?`<section><div class="w narrow"><div class="card"><p class="mut">${esc(LB.err)}</p><button onclick="lbLoad().then(R)">${T(U.again)}</button></div></div></section>`:`<section><div class="w narrow"><div class="card" style="align-items:center"><div class="dots2"><i></i><i></i><i></i></div></div></div></section>`;
- else{const d=LB.data,rows=LB.t==='all'?d.board:(d.tracks[LB.t]||[]),me=d.me;
+ else{const d=LB.data,me=d.me,allMode=LB.t==='all',rows=allMode?d.board:(d.tracks[LB.t]||[]);
+  const tkOf=t=>{const a=(typeof mhAccentNow==='function'?mhAccentNow():'#8e4bf4');const h=mhHSL(a);return mhHSLhex(h[0]+(LB_TINT[t]||0),Math.min(92,Math.max(44,h[1])),Math.min(74,Math.max(54,h[2]+4)))};
+  const curTint=allMode?tkOf('prog'):tkOf(LB.t);
   const chips=[['all',T(U.lb_all)]].concat(Object.keys(TRC).map(k=>[k,T(TRC[k])])).map(x=>`<button class="chip ${LB.t===x[0]?'on':''}" onclick="lbGo('${x[0]}')">${x[1]}</button>`).join('');
-  const row=r=>`<div class="card lbcard ${r.id===me.id?'mine':''} ${r.rank<=3?'top'+r.rank:''}"><span class="lbrank ${r.rank<=3?'t'+r.rank:'std'}">${num(r.rank)}</span><div class="lbava">${ava(r.name,r.photo)}</div><b class="lbnm">${esc(r.name)}</b>${r.track?`<div class="lbtrack mut">${T(TRC[r.track])}</div>`:''}<div class="lbpts">${num(r.pts)} <i>${T(U.lb_pts)}</i></div></div>`;
-  b=`<section><div class="w narrow"><h1 class="comhd">${T(U.lb_h)}</h1><p class="mut comsub">${T(U.lb_p)}</p>
-   <div class="card lbme"><div class="row ph">${ava(me.name,me.photo)}<div><b>${T(U.lb_you)}</b><div class="mut">${me.rank?T(U.lb_rank)+' '+num(me.rank)+' • '+num(me.pts)+' '+T(U.lb_pts):T(U.lb_me0)}</div></div></div></div>
-   <div class="row" style="margin:14px 0 6px">${chips}</div>
-   <div class="g lbgrid">${rows.map(row).join('')||`<div class="card"><p class="mut">${T(U.lb_empty)}</p></div>`}</div>
+  const tile=(r,i)=>`<div class="card lbcard ${r.id===me.id?'mine':''}" style="--tk:${tkOf(r.track||LB.t)};--i:${i}"><span class="lbrank ${r.rank<=3?'t'+r.rank:'std'}">${num(r.rank)}</span><div class="lbava">${ava(r.name,r.photo)}</div><b class="lbnm">${esc(r.name)}</b>${r.track?`<div class="lbtrack">${T(TRC[r.track])}</div>`:''}<div class="lbpts">${num(r.pts)}<i>${T(U.lb_pts)}</i></div></div>`;
+  const pod=(r,i)=>`<div class="card lbpod p${r.rank} ${r.id===me.id?'mine':''}" style="--tk:${tkOf(r.track||'prog')};--i:${i}"><span class="lbmedal t${r.rank}">${num(r.rank)}</span><div class="lbava">${ava(r.name,r.photo)}</div><b class="lbnm">${esc(r.name)}</b>${r.track?`<div class="lbtrack">${T(TRC[r.track])}</div>`:''}<div class="lbpts">${num(r.pts)}<i>${T(U.lb_pts)}</i></div></div>`;
+  const board=allMode?`<div class="lbpodium">${[rows[1],rows[0],rows[2]].filter(Boolean).map((r,i)=>pod(r,i)).join('')||`<div class="card"><p class="mut">${T(U.lb_empty)}</p></div>`}</div>`
+   :`<div class="g lbgrid" style="--tk:${curTint}">${rows.map(tile).join('')||`<div class="card"><p class="mut">${T(U.lb_empty)}</p></div>`}</div>`;
+  b=`<section><div class="w narrow" style="--tk:${curTint}"><h1 class="comhd">${T(U.lb_h)}</h1><p class="mut comsub">${T(U.lb_p)}</p>
+   <div class="card lbme"><div class="row ph">${ava(me.name,me.photo)}<div><b>${T(U.lb_you)}</b><div class="mut">${lbPos(me,T(U.lb_scope))}${!allMode&&d.meTrack?` • ${lbPos(d.meTrack,T(TRC[d.meTrack.t]))}`:''}</div></div></div></div>
+   <div class="row lbchips" style="margin:14px 0 6px">${chips}</div>
+   ${board}
    <div class="card lbhow"><b>${T(U.lb_how)}</b><ul>${[U.lb_v_exam,U.lb_v_course,U.lb_v_apply,U.lb_v_post,U.lb_v_reply].map(x=>`<li>${T(x)}</li>`).join('')}</ul></div>
    </div></section>`}
 }
@@ -570,6 +575,8 @@ if(P==='legal'){b=`<section><div class="w narrow"><h1>${T(U.lg_t)}</h1>${LG.map(
 document.getElementById('app').innerHTML=head()+'<main class="mh-content">'+b+'</main>'+foot();fx();asst()}
 let CM={data:null,err:''};
 let LB={data:null,err:'',t:'all'};
+const LB_TINT={prog:0,english:16,mkt:-18,data:30,biz:-32,mech:8};
+const lbPos=(p,label)=>{if(!p||!p.rank)return T(U.lb_me0);const gap=p.gap!=null&&p.gap>0?` • ${T(['فاضل','need'])} ${num(p.gap)} ${T(['نقطة','pts'])} ${T(['للي قبلك','to pass'])}`:'';return `${label}: ${T(U.lb_rank)} ${num(p.rank)} ${T(['من','of'])} ${num(p.total)} • ${num(p.pts)} ${T(U.lb_pts)}${gap}`};
 async function lbLoad(){try{LB.data=await api('leaderboard');LB.err=''}catch(e){LB.err=errT(e);LB.data=null}}
 function lbGo(t){LB.t=t;R()}
 let CH={data:null,err:'',t:null};
