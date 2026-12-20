@@ -626,7 +626,7 @@ main>.pwastrip{margin:12px auto 0}
 .card.c,.cta,.modal .card{background:linear-gradient(150deg,color-mix(in srgb,var(--pri) 13%,var(--sf)) 0%,var(--sf) 72%)}
 .mh-content>section:nth-of-type(even){background:color-mix(in srgb,var(--pri) 3.5%,transparent)}
 header{background:color-mix(in srgb,var(--bg) 78%,color-mix(in srgb,var(--pri) 10%,transparent))}
-input,select,textarea,button:not(.pri):not(.chip.on){background:color-mix(in srgb,var(--pri) 3%,var(--sf))}
+input,select,textarea,button:not(.pri):not(.chip.on):not([data-mh-accent]){background:color-mix(in srgb,var(--pri) 3%,var(--sf))}
 .badge,.chip{background:color-mix(in srgb,var(--pri) 7%,var(--sf2))}
 .bar,.stp b{background:color-mix(in srgb,var(--pri) 10%,var(--sf2))}
 footer{background:color-mix(in srgb,var(--pri) 4%,var(--sf))}
