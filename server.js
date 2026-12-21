@@ -435,12 +435,13 @@ Object.assign(R,{
   out.scope=o.scope==='courses'?'courses':'internships';
   const t=String(o.track||'').toLowerCase().trim();
   if(TRACKS.includes(t))out.track=t;
-  if(out.q){const q=out.q.toLowerCase(),flat=x=>[[].concat(x.title||[]).join(' '),[].concat(x.org||[]).join(' '),[].concat(x.loc||[]).join(' ')].join(' ').toLowerCase();
+  if(out.q){const q=out.q.toLowerCase(),flat=x=>[[].concat(x.title||[]).join(' '),[].concat(x.org||[]).join(' ')].join(' ').toLowerCase();
    const ok=out.scope==='courses'?items('course').some(c=>[].concat(c.n).join(' ').toLowerCase().includes(q)):opps.some(x=>flat(x).includes(q));
    if(!ok)out.q=''}
   if(!out.q&&!out.track){out.intent=say?'info':'clarify'}
  }
- if(out.intent==='clarify'&&!say)throw new HE(502,'aifail');
+ if(!out.say)out.say=out.intent==='nav'?'تمام، فتحتلك الصفحة.':out.intent==='search'?(out.q?'بدورلك على '+out.q+'.':'تمام، فتحتلك الفرص.'):out.intent==='account'?'هفتحلك حسابك.':out.intent==='logout'?'هسجّل خروجك.':'';
+ if(out.intent==='clarify'&&!out.say)throw new HE(502,'aifail');
  if(VOC.size>300)VOC.clear();
  VOC.set(ck,out);
  return out},
