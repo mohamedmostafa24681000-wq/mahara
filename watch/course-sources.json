@@ -1,0 +1,28 @@
+{
+ "_note": "Where the daily course watcher looks. Microsoft Learn publishes this JSON catalog for client use, so it is the one source read automatically. Everything published is a real, free learning path from that catalog with its own official link.",
+ "limits": {
+  "maxTotal": 240,
+  "maxPerRun": 6,
+  "minMinutes": 30,
+  "maxMinutes": 1200,
+  "levels": ["beginner", "intermediate"],
+  "roles": ["student", "developer", "data-scientist", "data-engineer", "ai-engineer", "devops-engineer", "security-engineer"],
+  "products": ["github", "vs-code", "dotnet", "aspnet-core", "fabric", "power-bi", "microsoft-copilot-studio", "ms-copilot", "m365", "office", "microsoft-foundry", "azure-ai-services", "visual-studio"],
+  "excludeTitle": "part\\s*\\d+\\s*of\\s*\\d+"
+ },
+ "sources": [
+  {
+   "id": "mslearn",
+   "name": "Microsoft Learn",
+   "provider": "Microsoft Learn",
+   "url": "https://learn.microsoft.com/api/catalog/?locale=en-us",
+   "type": "mslearn-catalog",
+   "maxPerRun": 6,
+   "tracks": [
+    { "track": "prog", "subjects": ["frontend-development", "backend-development", "app-development", "custom-app-development", "devops", "blockchain", "mobile-development", "cross-development"] },
+    { "track": "data", "subjects": ["data-analytics", "data-engineering", "data-visualization", "machine-learning", "artificial-intelligence", "generative-ai", "databases", "data-modeling"] },
+    { "track": "biz", "subjects": ["finance-accounting", "business-reporting", "supply-chain-management", "productivity", "process-workflow"] }
+   ]
+  }
+ ]
+}

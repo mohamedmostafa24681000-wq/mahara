@@ -1,0 +1,45 @@
+{
+ "runs": [
+  {
+   "at": "2026-12-21T09:26:58.360Z",
+   "added": [
+    {
+     "t": "prog",
+     "n": "Get started with AI-assisted development",
+     "u": "https://learn.microsoft.com/en-us/training/paths/accelerate-app-development-using-github-copilot/"
+    },
+    {
+     "t": "data",
+     "n": "AI concepts for developers and technology professionals",
+     "u": "https://learn.microsoft.com/en-us/training/paths/ai-concepts/"
+    },
+    {
+     "t": "prog",
+     "n": "Get Started with Python Programming: Part 1 - Fundamentals",
+     "u": "https://learn.microsoft.com/en-us/training/paths/get-started-with-python-fundamentals/"
+    },
+    {
+     "t": "data",
+     "n": "Get started with AI applications and agents on Azure",
+     "u": "https://learn.microsoft.com/en-us/training/paths/get-started-ai-apps-agents/"
+    },
+    {
+     "t": "prog",
+     "n": "Get started with Python programming: Part 2 - building programs",
+     "u": "https://learn.microsoft.com/en-us/training/paths/get-started-with-python-programs/"
+    },
+    {
+     "t": "data",
+     "n": "Design and build connected agent solutions in Microsoft Copilot Studio (Microsoft Copilot)",
+     "u": "https://learn.microsoft.com/en-us/training/paths/design-build-connected-agent-solutions-github-copilot-copilot-studio/"
+    }
+   ],
+   "checked": 1,
+   "ok": 1,
+   "candidates": 33,
+   "verified": 6,
+   "errors": []
+  }
+ ],
+ "total": 50
+}
