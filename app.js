@@ -858,9 +858,9 @@ function adHtml(){const tabs=[['opp',U.int],['company',U.cmp],['course',U.crs],[
 // legal
 const LG=[['سياسة الخصوصية','Privacy policy',['بنجمع اسمك وإيميلك وكلمة سرك (متشفرة، مش بنقدر نقراها) ونتايجك وطلبات التقديم وتسجيلات الكورسات، عشان الموقع يشتغل.','نستخدم كوكي جلسة واحد بس لتسجيل دخولك.','لما بتستخدم المساعد أو المدرس أو الانترفيو أو الامتحانات المولّدة، نص كلامك بيتبعت لمزود الذكاء الاصطناعي (Anthropic أو Google) عشان يرد عليك. متكتبش بيانات حساسة.','مش بنبيع بياناتك. تقدر تطلب حذف حسابك وبياناتك من إدارة الموقع في أي وقت.'],['We collect your name, email, password (hashed, we cannot read it), results, applications and course enrollments so the site can work.','We use a single session cookie to keep you logged in.','When you use the assistant, tutor, interview or generated exams, your text is sent to the AI provider (Anthropic or Google) to produce a reply. Do not enter sensitive data.','We do not sell your data. You can ask the site administrators to delete your account and data at any time.']],['شروط الاستخدام','Terms of use',['مِهارة منصة إرشادية: الفرص والشركات والكورسات المعروضة قد تتغير، ولا نضمن قبولك في أي تدريب.','الترشيحات وأسئلة الامتحانات وردود الذكاء الاصطناعي ممكن تغلط، فراجع المعلومات المهمة بنفسك.','نتايج الامتحانات والانترفيو للتدريب الشخصي فقط، وهي مش شهادات معتمدة.','إنت مسؤول عن حسابك وكلمة سرك، ومينفعش تستخدم الموقع بشكل يضر بالآخرين أو بالمنصة.'],['Mehara is a guidance platform: listings, companies and courses may change, and we do not guarantee acceptance to any internship.','Recommendations, exam questions and AI replies can be wrong, so verify important information yourself.','Exam and interview results are for personal practice only and are not certificates.','You are responsible for your account and password, and must not misuse the site or harm others.']]];
 // Voice navigation only runs after the user presses its button. No raw audio is stored here.
-const MH_VOICE={rec:null,timer:0,state:'idle',said:'',status:null,logout:false};
+const MH_VOICE={rec:null,timer:0,state:'idle',said:'',status:null,logout:false,turns:[],gen:0,audio:null,again:0};
 const voiceMic=()=>`<button class="ic mh-voice-trigger" id="mh-voice-button" type="button" aria-controls="mh-voice" aria-expanded="false" aria-label="${T(['أوامر الموقع بالصوت','Voice navigation'])}" onclick="mhVoiceOpen()">${navI('mic')}</button>`;
-const voicePanel=()=>`<section id="mh-voice" class="mh-voice" aria-labelledby="mh-voice-title" hidden><div class="mh-voice-head"><span>${navI('mic')}</span><h2 id="mh-voice-title">${T(['أوامر الموقع بالصوت','Voice navigation'])}</h2><button class="ic" type="button" aria-label="${T(['اقفل','Close'])}" onclick="mhVoiceClose(true)">${navI('close')}</button></div><p class="mh-voice-tip">${T(['جرّب: «افتح الكورسات»، «ارجع»، أو «دور على تدريب بايثون».','Try in Arabic: «افتح الكورسات», «ارجع», or «دور على تدريب بايثون».'])}</p><div class="mh-voice-feedback" role="status" aria-live="polite"><p id="mh-voice-status"></p><p id="mh-voice-said" dir="auto" hidden></p></div><div class="mh-voice-actions"><button class="mh-voice-retry" type="button" onclick="mhVoiceRun()">${T(['اسمعني تاني','Listen again'])}</button><button class="mh-voice-stop" type="button" onclick="mhVoiceStop()" hidden>${T(['وقف المايك','Stop microphone'])}</button><button class="mh-voice-confirm" type="button" onclick="mhVoiceLogout()" hidden>${T(['أيوه، سجّل خروجي','Yes, log me out'])}</button><a class="mh-voice-community btn" href="community.html" hidden>${T(['افتح المجتمع','Open community'])}</a></div><p class="mh-voice-privacy">${T(['المتصفح ممكن يعالج الصوت على الإنترنت.','Your browser may process audio online.'])}</p></section>`;
+const voicePanel=()=>`<section id="mh-voice" class="mh-voice" aria-labelledby="mh-voice-title" hidden><div class="mh-voice-head"><span>${navI('mic')}</span><h2 id="mh-voice-title">${T(['أوامر الموقع بالصوت','Voice navigation'])}</h2><button class="ic" type="button" aria-label="${T(['اقفل','Close'])}" onclick="mhVoiceClose(true)">${navI('close')}</button></div><p class="mh-voice-tip">${T(['اتكلم عادي: «دخلي على الحساب بتاعي»، «وريني كورسات البرمجة»، أو «إيه الفرص المتاحة ليا؟»','Speak naturally: «دخلي على الحساب بتاعي», «وريني كورسات البرمجة», or «إيه الفرص المتاحة ليا؟»'])}</p><div class="mh-voice-feedback" role="status" aria-live="polite"><p id="mh-voice-status"></p><p id="mh-voice-said" dir="auto" hidden></p></div><div class="mh-voice-actions"><button class="mh-voice-retry" type="button" onclick="mhVoiceRun()">${T(['اسمعني تاني','Listen again'])}</button><button class="mh-voice-stop" type="button" onclick="mhVoiceStop()" hidden>${T(['وقف المايك','Stop microphone'])}</button><button class="mh-voice-hush" type="button" onclick="mhVoiceHush()" hidden>${T(['اسكت','Stop voice'])}</button><button class="mh-voice-confirm" type="button" onclick="mhVoiceLogout()" hidden>${T(['أيوه، سجّل خروجي','Yes, log me out'])}</button><a class="mh-voice-community btn" href="community.html" hidden>${T(['افتح المجتمع','Open community'])}</a></div><p class="mh-voice-privacy">${T(['المتصفح ممكن يعالج الصوت على الإنترنت.','Your browser may process audio online.'])}</p></section>`;
 const voiceMessage=(ar,en)=>[ar,en];
 const voiceNorm=s=>s.normalize('NFKC').toLowerCase().replace(/[\u064b-\u065f\u0670\u0640]/g,'').replace(/[إأآٱ]/g,'ا').replace(/ى/g,'ي').replace(/ة/g,'ه').replace(/[^\p{L}\p{N}\s]/gu,' ').replace(/\s+/g,' ').trim();
 const VOICE_DEST=[['index',['الرئيسية','الصفحة الرئيسية','البيت','home']],['courses',['الكورسات','كورسات','الدورات','دورات','courses']],['internships',['الفرص','فرص التدريب','التدريب','التدريبات','فرص','internships']],['community',['المجتمع','مجتمعي','community']],['account',['حسابي','صفحتي','البروفايل','الملف الشخصي','الأكونت','الملف','profile','account']],['journey',['رحلتي','الرحلة','journey']],['companies',['الشركات','companies']],['advisor',['ساعدني أختار','المستشار','advisor']],['exam',['الاختبارات','الامتحانات','exams']],['interview',['الانترفيو','المقابلات','interview']],['tutor',['المدرس','مدرس الذكاء الاصطناعي','tutor']],['leaderboard',['المتصدرون','المتصدرين','leaderboard']],['challenge',['التحدي','التحدي الأسبوعي','challenge']]];
@@ -879,17 +879,18 @@ function mhVoicePaint(){
  const p=document.getElementById('mh-voice');if(!p)return;
  const m=MH_VOICE,status=p.querySelector('#mh-voice-status'),said=p.querySelector('#mh-voice-said');
  p.dataset.state=m.state;status.textContent=m.status?T(m.status):'';said.hidden=!m.said;said.textContent=m.said?T(['سمعت: ','Heard: '])+m.said:'';
- p.querySelector('.mh-voice-stop').hidden=!m.rec;p.querySelector('.mh-voice-retry').hidden=!!m.rec||m.logout;
+ p.querySelector('.mh-voice-stop').hidden=!m.rec;{const hb=p.querySelector('.mh-voice-hush');if(hb)hb.hidden=m.state!=='speaking';}p.querySelector('.mh-voice-retry').hidden=!!m.rec||m.logout;
  p.querySelector('.mh-voice-confirm').hidden=!m.logout;p.querySelector('.mh-voice-community').hidden=m.state!=='notifs';
 }
 function mhVoiceShow(){document.getElementById('mh-voice').hidden=false;document.getElementById('mh-voice-button').setAttribute('aria-expanded','true');mhVoicePaint()}
-function mhVoiceOpen(){if(!document.getElementById('mh-voice').hidden){mhVoiceClose(true);return;}navSet(false);if(AO)asToggle();mhVoiceShow();mhVoiceRun()}
+function mhVoiceOpen(){if(!document.getElementById('mh-voice').hidden){mhVoiceClose(true);return;}navSet(false);if(AO)asToggle();MH_VOICE.again=0;MH_VOICE.turns=[];mhVoiceShow();mhVoiceRun()}
 function mhVoiceStop(silent=false){
  const m=MH_VOICE,r=m.rec;clearTimeout(m.timer);m.rec=null;m.logout=false;
  if(r){r.onend=r.onresult=r.onerror=r.onstart=null;try{r.abort()}catch{}}
+ mhVoiceHush(true);
  if(!silent){m.state='idle';m.status=voiceMessage('وقفت المايك.','Microphone stopped.');mhVoicePaint();}
 }
-function mhVoiceClose(focus=false){mhVoiceStop(true);const p=document.getElementById('mh-voice'),b=document.getElementById('mh-voice-button');if(p)p.hidden=true;if(b){b.setAttribute('aria-expanded','false');if(focus)b.focus();}}
+function mhVoiceClose(focus=false){MH_VOICE.gen++;mhVoiceStop(true);const p=document.getElementById('mh-voice'),b=document.getElementById('mh-voice-button');if(p)p.hidden=true;if(b){b.setAttribute('aria-expanded','false');if(focus)b.focus();}}
 function mhVoiceRun(){
  const m=MH_VOICE;mhVoiceStop(true);m.said='';m.logout=false;
  const Rec=window.SpeechRecognition||window.webkitSpeechRecognition;
@@ -899,28 +900,107 @@ function mhVoiceRun(){
   const r=new Rec();m.rec=r;r.lang='ar-EG';r.continuous=false;r.interimResults=false;r.maxAlternatives=1;
   m.state='starting';m.status=voiceMessage('في انتظار إذن المايك…','Waiting for microphone permission…');mhVoicePaint();
   r.onstart=()=>{if(m.rec!==r)return;m.state='listening';m.status=voiceMessage('بسمعك دلوقتي…','Listening…');mhVoicePaint();};
-  r.onresult=e=>{if(m.rec!==r)return;const txt=e.results?.[e.resultIndex||0]?.[0]?.transcript||'';mhVoiceStop(true);m.said=txt.trim().slice(0,220);mhVoiceAct(voiceParse(m.said));};
+  r.onresult=e=>{if(m.rec!==r)return;const txt=e.results?.[e.resultIndex||0]?.[0]?.transcript||'';mhVoiceStop(true);m.said=txt.trim().slice(0,220);mhVoiceHandle(m.said);};
   r.onerror=e=>{if(m.rec!==r)return;mhVoiceStop(true);m.state='error';m.status=/not-allowed|service-not-allowed/.test(e.error)?voiceMessage('اسمح للمايك من إعدادات الموقع في المتصفح، وبعدين جرّب تاني.','Allow the microphone in your browser’s site settings and try again.'):e.error==='network'?voiceMessage('التعرّف على الصوت محتاج اتصال. اتأكد من الإنترنت وحاول تاني.','Speech recognition needs a connection. Check your internet and try again.'):e.error==='audio-capture'?voiceMessage('مش لاقي مايك شغّال.','No working microphone was found.'):voiceMessage('الصوت ماكانش واضح. جرّب تاني.','I didn’t catch that. Try again.');mhVoicePaint();};
   r.onend=()=>{if(m.rec!==r)return;mhVoiceStop(true);m.state='idle';m.status=voiceMessage('مسمعتش أمر واضح. جرّب تاني.','I didn’t hear a clear command. Try again.');mhVoicePaint();};
   r.start();m.timer=setTimeout(()=>{if(m.rec===r){mhVoiceStop(true);m.state='idle';m.status=voiceMessage('وقت الاستماع خلص. جرّب تاني.','Listening timed out. Try again.');mhVoicePaint();}},22000);
  }catch{mhVoiceStop(true);m.state='error';m.status=voiceMessage('المايك ماشتغلش. راجع إذن المايك وحاول تاني.','The microphone did not start. Check permissions and try again.');mhVoicePaint();}
 }
-function mhVoiceRemember(){try{sessionStorage.setItem('mh_voice_last',JSON.stringify({said:MH_VOICE.said,status:MH_VOICE.status,at:Date.now()}));}catch{}}
+function mhVoiceHush(silent){
+ const m=MH_VOICE;
+ if(m.audio){const a=m.audio;m.audio=null;try{a.onended=a.onerror=null;a.pause()}catch{}}
+ try{if(SY)SY.cancel()}catch{}
+ if(m.state==='speaking'){m.state='done';if(!silent)mhVoicePaint()}
+}
+function mhVoiceSpeak(text,onDone){
+ const m=MH_VOICE,words=String(text||'').replace(/[*_#`>|]/g,'').replace(/\s+/g,' ').trim();
+ let done=false,tm=0;
+ const fin=()=>{if(done)return;done=true;clearTimeout(tm);if(m.state==='speaking'){m.state='done';mhVoicePaint()}if(onDone)onDone()};
+ if(!words){fin();return}
+ mhVoiceHush(true);m.state='speaking';mhVoicePaint();
+ const ar=/[\u0600-\u06FF]/.test(words)||!L,vs=asVoiceList(),v=vs.find(x=>String(x.lang||'').toLowerCase().startsWith(ar?'ar':'en'));
+ tm=setTimeout(fin,16000);
+ const fromServer=()=>{
+  const parts=[];let cur='';
+  for(const w of words.split(' ')){if(!w)continue;const nx=cur?cur+' '+w:w;if(nx.length>170){if(cur)parts.push(cur);cur=w.slice(0,170)}else cur=nx}
+  if(cur)parts.push(cur);
+  const play=i=>{if(done)return;if(i>=parts.length)return fin();
+   const a=new Audio('api/tts?lang='+(ar?'ar':'en')+'&text='+encodeURIComponent(parts[i]));m.audio=a;
+   a.onended=()=>{if(m.audio===a)m.audio=null;play(i+1)};
+   a.onerror=()=>{if(m.audio===a)m.audio=null;if(i===0)fin();else play(i+1)};
+   try{const pr=a.play();if(pr&&pr.catch)pr.catch(()=>{if(i===0)fin()})}catch{if(i===0)fin()}
+  };
+  play(0);
+ };
+ if(v&&SY&&window.SpeechSynthesisUtterance){
+  try{const u=new SpeechSynthesisUtterance(words);u.voice=v;u.lang=v.lang;
+   u.onend=()=>{if(!done)fin()};u.onerror=()=>{if(!done)fromServer()};
+   SY.speak(u);return}catch{}
+ }
+ fromServer();
+}
+function mhVoiceRemember(say){try{sessionStorage.setItem('mh_voice_last',JSON.stringify({said:MH_VOICE.said,status:MH_VOICE.status,say:say||'',at:Date.now()}));}catch{}}
+async function mhVoiceHandle(text){
+ const m=MH_VOICE;m.said=text;m.state='thinking';m.status=voiceMessage('بفهم اللي قلته…','Understanding what you said…');mhVoicePaint();
+ const gen=++m.gen;let out=null;
+ try{out=await api('voice','POST',{text,page:P,history:m.turns.slice(-6)})}catch(e){out=null}
+ if(gen!==m.gen)return;
+ if(out&&out.intent){
+  m.turns.push({role:'user',content:text});
+  if(out.say)m.turns.push({role:'assistant',content:out.say});
+  m.turns=m.turns.slice(-8);
+  mhVoiceAct(out);return;
+ }
+ const local=voiceParse(text);
+ if(local.type==='nav'||local.type==='search'||local.type==='back'||local.type==='logout'||local.type==='notifs'){
+  mhVoiceAct({intent:local.type==='back'?'back':(local.type==='notifs'?'notifs':local.type),page:local.id,q:local.q,say:''});return;
+ }
+ mhVoiceAct({intent:'clarify',say:['معلش مش متأكد إني فهمت. تحب أفتحلك صفحة، أدور على كورس أو تدريب، ولا أسألك حاجة في الموقع؟','Sorry, I am not sure I understood. Do you want me to open a page, search for a course or internship, or answer a question about the site?']});
+}
 function mhVoiceAct(c){
  const m=MH_VOICE;m.state='done';
- if(c.type==='logout'){m.logout=!!ME;m.status=ME?voiceMessage('تأكيد تسجيل الخروج: اضغط الزر لو ده اللي تقصده.','Confirm logout by tapping the button.'):voiceMessage('إنت مش مسجّل دخول دلوقتي.','You are already logged out.');}
- else if(c.type==='notifs'){m.state='notifs';m.status=ME?voiceMessage(`${num(ME.unread||0)} ردود جديدة في المجتمع. افتح المجتمع عشان تشوفها.`,`${num(ME.unread||0)} new community replies. Open the community to see them.`):voiceMessage('سجّل دخول عشان تعرف لو فيه ردود جديدة.','Sign in to check for new replies.');}
- else if(c.type==='back'){let previous;try{previous=new URL(document.referrer);}catch{}if(previous?.origin===location.origin&&history.length>1){m.status=voiceMessage('رجعت للصفحة اللي فاتت.','Went back to the previous page.');mhVoiceRemember();history.back();}else m.status=voiceMessage('مفيش صفحة سابقة من مهارة أرجع لها.','There is no previous Mahara page to go back to.');}
- else if(c.type==='nav'){const label=U[nav.find(n=>n[0]===c.id)[1]];m.status=voiceMessage('فتحت '+label[0]+'.','Opened '+label[1]+'.');if(P!==c.id){mhVoiceRemember();location.assign(c.id+'.html');}}
- else if(c.type==='search'){m.status=voiceMessage('دورت في فرص التدريب عن «'+c.q+'».','Searched internships for “'+c.q+'”.');mhVoiceRemember();location.assign('internships.html?'+new URLSearchParams({q:c.q}));}
- else {m.state='error';m.status=voiceMessage('مفهمتش الأمر. جرّب تقول «افتح الكورسات» أو «دور على تدريب بايثون».','Command not recognized. Try «افتح الكورسات» or «دور على تدريب بايثون».');}
- mhVoicePaint();
+ const speak=t=>{m.status=t;mhVoicePaint();mhVoiceSpeak(T(t))};
+ const go=(url,t)=>{m.status=t;mhVoicePaint();mhVoiceRemember('');let moved=false;const mv=()=>{if(moved)return;moved=true;location.assign(url)};mhVoiceSpeak(T(t),mv);setTimeout(mv,3800)};
+ if(c.intent==='nav'&&c.page){
+  const item=nav.find(n=>n[0]===c.page),lab=item&&U[item[1]]?U[item[1]]:null;
+  const t=c.say||voiceMessage('فتحت '+(lab?lab[0]:c.page)+'.','Opened '+(lab?lab[1]:c.page)+'.');
+  if(P!==c.page)go(c.page+'.html',t);else speak(t);
+ }
+ else if(c.intent==='search'&&c.q){
+  const t=c.say||voiceMessage('بدور على «'+c.q+'».','Searching for “'+c.q+'”.');
+  if(c.scope==='courses')go('courses.html'+(c.track?'?t='+encodeURIComponent(c.track):''),t);
+  else go('internships.html?'+new URLSearchParams({q:c.q}).toString(),t);
+ }
+ else if(c.intent==='account'){
+  const t=c.say||(ME?voiceMessage('فتحتلك حسابك.','Opened your account.'):voiceMessage('محتاج تسجل دخول الأول، فتحتلك صفحة الدخول.','You need to sign in first, so I opened the sign-in page.'));
+  go(ME?'account.html':'auth.html?next=account.html',t);
+ }
+ else if(c.intent==='logout'){
+  m.logout=!!ME;
+  if(ME){m.status=voiceMessage('تأكيد تسجيل الخروج: اضغط الزر لو ده اللي تقصده.','Confirm logout by tapping the button.');mhVoicePaint();mhVoiceSpeak(T(['أكيد تحب أسجّل خروجك؟ اضغط زر التأكيد تحت.','Should I sign you out? Tap the confirm button below.']))}
+  else{m.status=voiceMessage('إنت مش مسجّل دخول دلوقتي.','You are already logged out.');mhVoicePaint();mhVoiceSpeak(T(['إنت مش مسجّل دخول أصلاً.','You are already logged out.']))}
+ }
+ else if(c.intent==='notifs'){
+  m.state='notifs';m.status=ME?voiceMessage(`${num(ME.unread||0)} ردود جديدة في المجتمع. افتح المجتمع عشان تشوفها.`,`${num(ME.unread||0)} new community replies. Open the community to see them.`):voiceMessage('سجّل دخول عشان تعرف لو فيه ردود جديدة.','Sign in to check for new replies.');
+  mhVoicePaint();mhVoiceSpeak(T(m.status));
+ }
+ else if(c.intent==='back'){
+  let previous;try{previous=new URL(document.referrer);}catch{}
+  if(previous?.origin===location.origin&&history.length>1){m.status=voiceMessage('رجعت للصفحة اللي فاتت.','Went back to the previous page.');mhVoiceRemember(T(m.status));history.back();}
+  else{m.status=voiceMessage('مفيش صفحة سابقة من مهارة أرجع لها.','There is no previous Mahara page to go back to.');mhVoicePaint();mhVoiceSpeak(T(m.status))}
+ }
+ else{
+  const t=c.say||voiceMessage('قولي تاني بجملة تانية وأنا أنفذ.','Say it again another way and I will do it.');
+  m.state='done';m.status=t;mhVoicePaint();
+  if(c.intent==='clarify'&&m.again<1){m.again++;mhVoiceSpeak(T(t),()=>{if(!MH_VOICE.rec)mhVoiceRun()})}
+  else mhVoiceSpeak(T(t));
+ }
 }
 async function mhVoiceLogout(){
  const m=MH_VOICE;if(!m.logout||!ME)return;m.logout=false;m.status=voiceMessage('بسجّل خروجك…','Logging out…');mhVoicePaint();
- try{await api('logout','POST',{});ME=null;m.status=voiceMessage('تم تسجيل خروجك.','Logged out.');mhVoiceRemember();location.assign('index.html');}catch{m.state='error';m.status=voiceMessage('تسجيل الخروج ما تمّش. حاول من حسابك.','Logout did not finish. Try from your account.');mhVoicePaint();}
+ try{await api('logout','POST',{});ME=null;m.status=voiceMessage('تم تسجيل خروجك.','Logged out.');mhVoiceRemember(T(['تم تسجيل خروجك.','Logged out.']));location.assign('index.html');}catch{m.state='error';m.status=voiceMessage('تسجيل الخروج ما تمّش. حاول من حسابك.','Logout did not finish. Try from your account.');mhVoicePaint();}
 }
-function mhVoiceRestore(){try{const raw=sessionStorage.getItem('mh_voice_last');sessionStorage.removeItem('mh_voice_last');if(raw){const n=JSON.parse(raw);if(Date.now()-n.at<20000){MH_VOICE.state='done';MH_VOICE.said=n.said;MH_VOICE.status=n.status;mhVoiceShow();}}}catch{}}
+function mhVoiceRestore(){try{const raw=sessionStorage.getItem('mh_voice_last');sessionStorage.removeItem('mh_voice_last');if(raw){const n=JSON.parse(raw);if(Date.now()-n.at<20000){MH_VOICE.state='done';MH_VOICE.said=n.said;MH_VOICE.status=n.status;mhVoiceShow();if(n.say)mhVoiceSpeak(n.say);}}}catch{}}
 window.addEventListener('pageshow',e=>{if(e.persisted)mhVoiceRestore()});
 window.addEventListener('pagehide',()=>mhVoiceStop(true));
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&MH_VOICE.rec)mhVoiceClose();});

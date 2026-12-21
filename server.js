@@ -392,6 +392,58 @@ Object.assign(R,{
  let me='Guest (not logged in).';if(u){const adv=db.prepare("SELECT data FROM results WHERE uid=? AND kind='advisor' ORDER BY id DESC LIMIT 1").get(u.id),ap=db.prepare('SELECT oid,status FROM apps WHERE uid=?').all(u.id);me=`User: ${u.name}. Top tracks: ${adv?JSON.parse(adv.data).recs.map(r=>r.t+' '+r.pc+'%').join(', '):'none yet'}. Applications: ${ap.map(a=>'#'+a.oid+' '+a.status).join(', ')||'none'}.`}
  const sys=`${BASE}\nRole: the voice/chat assistant of the Mehara site; user is on page "${String(b.page||'').slice(0,20)}". Reply in the language of the user\'s latest message: simple Egyptian Arabic if they write Arabic, English if they write English. Use at most 60 words, plain text, no Markdown or lists (replies may be read aloud).${vo?' This turn is a live spoken conversation and your reply is read aloud: answer in one or two short sentences (max 30 words), sound natural when heard, no lists, no links, and finish with one short follow-up question that keeps the conversation going.':''} Use ONLY the site data below for facts about companies, opportunities and courses; if something is not there, say you don't know. Never invent opportunities.\nTo open a page, end your reply with [[GO:page]] and only when the user asks to open or go somewhere. Pages: ${PAGES.join(', ')}. Tracks: prog (Programming), english, mkt (Digital Marketing), data (Data Analysis), biz (Business), mech (Mechatronics).\n${me}\nCompanies: ${Object.values(cn).length}. Open internships:\n${open||'none'}\nCourses: ${crs}`;
  const at=(await ask(sys,cleanMsgs(b.messages).slice(-12),500)).trim();if(!at)throw new HE(502,'aifail');return{text:at}},
+
+'POST voice':async(req,res,b)=>{
+ const u=user(req);
+ limit(u?'v'+u.id:'vg'+req.ip,u?90:40,6e5);
+ const text=str(b.text,1,240).replace(/[\r\n]+/g,' ');
+ const hist=(Array.isArray(b.history)?b.history:[]).slice(-6).map(x=>({role:x&&x.role==='assistant'?'assistant':'user',content:String((x&&x.content)||'').slice(0,240)})).filter(x=>x.content);
+ const NAVP=PAGES.concat(['journey']),page=NAVP.includes(b.page)?b.page:'index';
+ const td=new Date().toISOString().slice(0,10);
+ const cn=Object.fromEntries(items('company').map(c=>[c.id,[].concat(c.n)[0]]));
+ const open=items('opp').filter(o=>o.open&&(o.rolling||o.dl>=td)).slice(0,24).map(o=>`#${o.id} ${[].concat(o.title)[0]} @ ${o.org?[].concat(o.org)[0]:cn[o.cid]} | track ${o.t} | ${o.loc?[].concat(o.loc)[0]:'location not stated'}`).join('\n');
+ const crs=items('course').slice(0,44).map(c=>`${[].concat(c.n)[0]} | track ${c.t} | ${c.f?'free':'paid'}`).join('; ');
+ let me='Guest (not signed in).';
+ if(u){const adv=db.prepare("SELECT data FROM results WHERE uid=? AND kind='advisor' ORDER BY id DESC LIMIT 1").get(u.id),ap=db.prepare('SELECT oid,status FROM apps WHERE uid=?').all(u.id);
+  me=`Signed in as ${u.name}. Top tracks: ${adv?JSON.parse(adv.data).recs.map(r=>r.t+' '+r.pc+'%').join(', '):'none yet'}. Applications: ${ap.map(a=>'#'+a.oid+' '+a.status).join(', ')||'none'}.`}
+ const sys=`You are the voice brain of the Mehara site (Egyptian students and graduates finding internships, courses and skills). The user talks to the site by voice in Egyptian Arabic or English, and you both understand them and answer them.
+User is on page "${page}". ${me}
+Answer with ONE JSON object and nothing else: {"intent":"nav|search|account|logout|info|clarify","page":"","q":"","scope":"internships|courses","track":"","say":""}
+intent meanings:
+- "nav": open a page of the site. "page" must be one of: ${NAVP.join(', ')}.
+- "search": they want internships or courses by field, technology, city, company or level. "q" = a short search term in their own words (drop filler like عايز/وريني/دور على). "scope" = "internships" (default) or "courses". If the request clearly matches one track, also set "track" to one of: prog, data, mkt, biz, mech, english, soft.
+- "account": open their account page or sign them in.
+- "logout": sign out.
+- "info": greet them, answer a question, or tell them what the site has. Put the whole answer in "say".
+- "clarify": you truly cannot tell what they want. "say" = ONE short question.
+Hard rules:
+- Never refuse and never reply that you did not understand when any reasonable reading exists. Choose "info" with a helpful, concrete answer, or "clarify" with one question.
+- "say" is read aloud: 1-2 short, warm, natural Egyptian Arabic sentences (max 25 words). English only if the user wrote English. No lists, no Markdown, no links, no emoji.
+- For "nav", "search", "account", "logout", "say" confirms the action in the same short style.
+- Use ONLY the site data below for facts about internships, companies and courses; never invent a company, opening, deadline or course. If it is not below, say briefly what the site does have.
+- Tracks: prog (برمجة), data (تحليل بيانات), mkt (تسويق رقمي), biz (أعمال), mech (ميكاترونيكس), english (إنجليزي), soft (مهارات شخصية).
+- If the last assistant line in the history asked a question, read the user's answer as the answer to it.
+Open internships:
+${open||'none'}
+Courses: ${crs}`;
+ const raw=(await ask(sys,[...hist,{role:'user',content:text}],400)).trim();
+ let o=null;
+ try{o=JSON.parse(raw.replace(/^```[a-zA-Z]*\s*/,'').replace(/```$/,'').trim())}catch(e){const m=raw.match(/\{[\s\S]*\}/);if(m)try{o=JSON.parse(m[0])}catch(e2){}}
+ if(!o||typeof o!=='object'||Array.isArray(o))throw new HE(502,'aifail');
+ let intent=String(o.intent||'').toLowerCase().trim();
+ if(!['nav','search','account','logout','info','clarify'].includes(intent))throw new HE(502,'aifail');
+ const say=String(o.say||'').replace(/\s+/g,' ').trim().slice(0,240);
+ const out={intent,say};
+ if(intent==='nav'){if(!NAVP.includes(o.page)){out.intent=say?'info':'clarify'}else out.page=o.page}
+ if(intent==='search'){
+  out.q=String(o.q||'').replace(/[\r\n]+/g,' ').trim().slice(0,60);
+  out.scope=o.scope==='courses'?'courses':'internships';
+  const t=String(o.track||'').toLowerCase().trim();
+  if(TRACKS.includes(t))out.track=t;
+  if(!out.q){out.intent=say?'info':'clarify'}
+ }
+ if(out.intent==='clarify'&&!say)throw new HE(502,'aifail');
+ return out},
 });
 // ---------- community (v2 feature) ----------
 const COM={
