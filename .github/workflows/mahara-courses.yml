@@ -1,0 +1,53 @@
+name: mahara-courses
+on:
+ schedule:
+  # off the hour on purpose: GitHub queues scheduled runs and delays them most at :00
+  - cron: '41 4 * * *' # 04:41 UTC = 06:41 Cairo, first daily attempt
+  - cron: '11 6 * * *' # 06:11 UTC = 08:11 Cairo, second attempt if the first was delayed or dropped
+ workflow_dispatch:
+permissions:
+ contents: write
+ issues: write
+concurrency:
+ group: mahara-courses
+ cancel-in-progress: false
+jobs:
+ courses:
+  runs-on: ubuntu-latest
+  timeout-minutes: 20
+  steps:
+   - uses: actions/checkout@v4
+   - uses: actions/setup-node@v4
+     with:
+      node-version: '20'
+   - name: pull the course catalogs
+     run: node watch/courses.mjs
+   - name: commit courses.json when something was added
+     run: |
+      git config user.name "mahara-courses"
+      git config user.email "courses@mahara.local"
+      git add courses.json watch/course-state.json
+      if git diff --cached --quiet; then
+       echo "nothing new today"
+      else
+       git commit -m "courses: add new free courses $(date -u +%F)"
+       git push
+      fi
+   - name: alarms
+     if: always()
+     env:
+      GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+     run: |
+      set -e
+      node -e '
+      const s=require("./watch/course-state.json");
+      const r=(s.runs||[])[0]||{};
+      if(!r.checked||r.ok===0) console.log("SOURCE_DOWN "+(r.errors||[]).join("; ").slice(0,300));
+      ' > /tmp/state.txt
+      DOWN=$(sed -n 's/^SOURCE_DOWN //p' /tmp/state.txt)
+      if [ -n "$DOWN" ]; then
+       TITLE="courses: catalog unreachable"
+       if ! gh issue list --state open --search "$TITLE in:title" --json title -q '.[].title' | grep -q "$TITLE"; then
+        gh issue create --title "$TITLE" --body "The daily course watcher could not read the catalog today, so no courses were added: $DOWN. The site keeps the courses it already has."
+       fi
+      fi
