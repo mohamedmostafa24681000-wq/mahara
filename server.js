@@ -161,6 +161,21 @@ async function pullOpps(force){
  }catch(e){console.warn('[opps] pull failed',String(e.message).slice(0,120));return{changed:false,error:String(e.message).slice(0,120)}}
 }
 setInterval(()=>{pullOpps(false)},36e5).unref();setTimeout(()=>{pullOpps(false)},9e4).unref();
+// courses.json is the catalog the daily GitHub job keeps growing. The copy in the image only moves
+// on a deploy, so the site pulls the file itself and adds whatever it does not already hold, keyed
+// by the course link. Additive only: nothing is ever removed or overwritten here.
+const CRSURL=E.COURSES_URL||'https://raw.githubusercontent.com/mohamedmostafa24681000-wq/mahara/main/courses.json';
+async function pullCourses(){
+ try{const r=await fetch(CRSURL,{headers:{'cache-control':'no-cache','user-agent':'mehara-site'}});if(!r.ok)throw new Error('http '+r.status);
+  const arr=JSON.parse(Buffer.from(await r.arrayBuffer()).toString('utf8'));if(!Array.isArray(arr))throw new Error('shape');
+  const have=new Set(db.prepare("SELECT json_extract(data,'$.u') u FROM items WHERE type='course'").all().map(x=>String(x.u||'').replace(/\/+$/,'')));
+  let added=0;for(const c of arr){const u=String((c&&c.u)||'').replace(/\/+$/,'');if(!u||have.has(u))continue;addItem('course',{...c,ai:c.t==='english'?'speak':undefined});have.add(u);added++}
+  if(added)console.log('[courses] pulled',added,'new, total',have.size);
+  return{added,total:have.size};
+ }catch(e){console.warn('[courses] pull failed',String(e.message).slice(0,120));return{added:0,error:String(e.message).slice(0,120)}}
+}
+setInterval(()=>{pullCourses()},36e5).unref();setTimeout(()=>{pullCourses()},12e4).unref();
+
 // self-heal: if no completed check has landed in 6h, run the watcher here instead of waiting for GitHub.
 // The watcher ships in the image (watch/watch.mjs), so this needs no credential and commits nothing;
 // it refreshes what the site serves. GitHub stays the publisher.

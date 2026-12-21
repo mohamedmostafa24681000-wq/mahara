@@ -482,5 +482,77 @@
   "l": "en",
   "lv": "b",
   "note": ""
+ },
+ {
+  "t": "prog",
+  "p": "Microsoft Learn",
+  "n": "Get started with AI-assisted development",
+  "u": "https://learn.microsoft.com/en-us/training/paths/accelerate-app-development-using-github-copilot/",
+  "f": 1,
+  "pc": 0,
+  "l": "en",
+  "lv": "i",
+  "h": 8,
+  "note": "أُضيف تلقائيًا من كتالوج Microsoft Learn"
+ },
+ {
+  "t": "data",
+  "p": "Microsoft Learn",
+  "n": "AI concepts for developers and technology professionals",
+  "u": "https://learn.microsoft.com/en-us/training/paths/ai-concepts/",
+  "f": 1,
+  "pc": 0,
+  "l": "en",
+  "lv": "b",
+  "h": 4,
+  "note": "أُضيف تلقائيًا من كتالوج Microsoft Learn"
+ },
+ {
+  "t": "prog",
+  "p": "Microsoft Learn",
+  "n": "Get Started with Python Programming: Part 1 - Fundamentals",
+  "u": "https://learn.microsoft.com/en-us/training/paths/get-started-with-python-fundamentals/",
+  "f": 1,
+  "pc": 0,
+  "l": "en",
+  "lv": "b",
+  "h": 3,
+  "note": "أُضيف تلقائيًا من كتالوج Microsoft Learn"
+ },
+ {
+  "t": "data",
+  "p": "Microsoft Learn",
+  "n": "Get started with AI applications and agents on Azure",
+  "u": "https://learn.microsoft.com/en-us/training/paths/get-started-ai-apps-agents/",
+  "f": 1,
+  "pc": 0,
+  "l": "en",
+  "lv": "b",
+  "h": 6,
+  "note": "أُضيف تلقائيًا من كتالوج Microsoft Learn"
+ },
+ {
+  "t": "prog",
+  "p": "Microsoft Learn",
+  "n": "Get started with Python programming: Part 2 - building programs",
+  "u": "https://learn.microsoft.com/en-us/training/paths/get-started-with-python-programs/",
+  "f": 1,
+  "pc": 0,
+  "l": "en",
+  "lv": "b",
+  "h": 4,
+  "note": "أُضيف تلقائيًا من كتالوج Microsoft Learn"
+ },
+ {
+  "t": "data",
+  "p": "Microsoft Learn",
+  "n": "Design and build connected agent solutions in Microsoft Copilot Studio (Microsoft Copilot)",
+  "u": "https://learn.microsoft.com/en-us/training/paths/design-build-connected-agent-solutions-github-copilot-copilot-studio/",
+  "f": 1,
+  "pc": 0,
+  "l": "en",
+  "lv": "i",
+  "h": 1,
+  "note": "أُضيف تلقائيًا من كتالوج Microsoft Learn"
  }
 ]
