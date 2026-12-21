@@ -969,7 +969,7 @@ function mhVoiceAct(c){
  else if(c.intent==='search'&&c.q){
   const t=c.say||voiceMessage('بدور على «'+c.q+'».','Searching for “'+c.q+'”.');
   if(c.scope==='courses')go('courses.html'+(c.track?'?t='+encodeURIComponent(c.track):''),t);
-  else go('internships.html?'+new URLSearchParams({q:c.q}).toString(),t);
+  else go('internships.html'+(c.q?'?'+new URLSearchParams({q:c.q}).toString():(c.track?'?t='+encodeURIComponent(c.track):'')),t);
  }
  else if(c.intent==='account'){
   const t=c.say||(ME?voiceMessage('فتحتلك حسابك.','Opened your account.'):voiceMessage('محتاج تسجل دخول الأول، فتحتلك صفحة الدخول.','You need to sign in first, so I opened the sign-in page.'));
