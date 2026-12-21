@@ -397,36 +397,31 @@ Object.assign(R,{
  const u=user(req);
  limit(u?'v'+u.id:'vg'+req.ip,u?90:40,6e5);
  const text=str(b.text,1,240).replace(/[\r\n]+/g,' ');
- const hist=(Array.isArray(b.history)?b.history:[]).slice(-6).map(x=>({role:x&&x.role==='assistant'?'assistant':'user',content:String((x&&x.content)||'').slice(0,240)})).filter(x=>x.content);
+ const hist=(Array.isArray(b.history)?b.history:[]).slice(-4).map(x=>({role:x&&x.role==='assistant'?'assistant':'user',content:String((x&&x.content)||'').slice(0,160)})).filter(x=>x.content);
  const NAVP=PAGES.concat(['journey']),page=NAVP.includes(b.page)?b.page:'index';
+ const ck='v|'+page+'|'+text+'|'+hist.map(x=>x.content).join('|');
+ if(VOC.has(ck))return VOC.get(ck);
  const td=new Date().toISOString().slice(0,10);
  const cn=Object.fromEntries(items('company').map(c=>[c.id,[].concat(c.n)[0]]));
- const open=items('opp').filter(o=>o.open&&(o.rolling||o.dl>=td)).slice(0,24).map(o=>`#${o.id} ${[].concat(o.title)[0]} @ ${o.org?[].concat(o.org)[0]:cn[o.cid]} | track ${o.t} | ${o.loc?[].concat(o.loc)[0]:'location not stated'}`).join('\n');
- const crs=items('course').slice(0,44).map(c=>`${[].concat(c.n)[0]} | track ${c.t} | ${c.f?'free':'paid'}`).join('; ');
- let me='Guest (not signed in).';
- if(u){const adv=db.prepare("SELECT data FROM results WHERE uid=? AND kind='advisor' ORDER BY id DESC LIMIT 1").get(u.id),ap=db.prepare('SELECT oid,status FROM apps WHERE uid=?').all(u.id);
-  me=`Signed in as ${u.name}. Top tracks: ${adv?JSON.parse(adv.data).recs.map(r=>r.t+' '+r.pc+'%').join(', '):'none yet'}. Applications: ${ap.map(a=>'#'+a.oid+' '+a.status).join(', ')||'none'}.`}
- const sys=`You are the voice brain of the Mehara site (Egyptian students and graduates finding internships, courses and skills). The user talks to the site by voice in Egyptian Arabic or English, and you both understand them and answer them.
-User is on page "${page}". ${me}
-Answer with ONE JSON object and nothing else: {"intent":"nav|search|account|logout|info|clarify","page":"","q":"","scope":"internships|courses","track":"","say":""}
-intent meanings:
-- "nav": open a page of the site. "page" must be one of: ${NAVP.join(', ')}.
-- "search": they want internships or courses by field, technology, city, company or level. "q" = a short search term in their own words (drop filler like عايز/وريني/دور على). "scope" = "internships" (default) or "courses". If the request clearly matches one track, also set "track" to one of: prog, data, mkt, biz, mech, english, soft.
-- "account": open their account page or sign them in.
-- "logout": sign out.
-- "info": greet them, answer a question, or tell them what the site has. Put the whole answer in "say".
-- "clarify": you truly cannot tell what they want. "say" = ONE short question.
-Hard rules:
-- Never refuse and never reply that you did not understand when any reasonable reading exists. Choose "info" with a helpful, concrete answer, or "clarify" with one question.
-- "say" is read aloud: 1-2 short, warm, natural Egyptian Arabic sentences (max 25 words). English only if the user wrote English. No lists, no Markdown, no links, no emoji.
-- For "nav", "search", "account", "logout", "say" confirms the action in the same short style.
-- Use ONLY the site data below for facts about internships, companies and courses; never invent a company, opening, deadline or course. If it is not below, say briefly what the site does have.
-- Tracks: prog (برمجة), data (تحليل بيانات), mkt (تسويق رقمي), biz (أعمال), mech (ميكاترونيكس), english (إنجليزي), soft (مهارات شخصية).
-- If the last assistant line in the history asked a question, read the user's answer as the answer to it.
-Open internships:
-${open||'none'}
-Courses: ${crs}`;
- const raw=(await ask(sys,[...hist,{role:'user',content:text}],400)).trim();
+ const opps=items('opp').filter(o=>o.open&&(o.rolling||o.dl>=td));
+ const open=opps.slice(0,10).map(o=>`${[].concat(o.title)[0]} @ ${o.org?[].concat(o.org)[0]:cn[o.cid]} (${o.t}${o.loc?', '+[].concat(o.loc)[0]:''})`).join(' | ');
+ const crs=items('course').slice(0,20).map(c=>`${[].concat(c.n)[0]} (${c.t}${c.f?', free':''})`).join(' | ');
+ let me='زائر مش مسجل.';
+ if(u){const adv=db.prepare("SELECT data FROM results WHERE uid=? AND kind='advisor' ORDER BY id DESC LIMIT 1").get(u.id);
+  me=`مسجل باسم ${u.name}.`+(adv?' مساراته: '+JSON.parse(adv.data).recs.map(r=>r.t).join(', ')+'.':'')}
+ const sys=`أنت عقل الأوامر الصوتية في موقع مهارة (فرص تدريب وكورسات لطلاب وخريجي التعليم الفني في مصر). المستخدم بيتكلم بصوته بالمصري أو الإنجليزي، وإنت اللي تفهمه وترد عليه.
+الصفحة الحالية: "${page}". ${me}
+رد بـJSON واحد بس، ومفيش أي كلام بره: {"intent":"nav|search|account|logout|info|clarify","page":"","q":"","scope":"internships|courses","track":"","say":""}
+- nav: يفتح صفحة. page واحدة من: ${NAVP.join(', ')}
+- search: عايز يدور على تدريب أو كورس. q = كلمة أو كلمتين مفتاحيتين بس من غير كلام حشو (مثال: «برمجة»، «القاهرة»، «بايثون»)، scope = internships أو courses، و track لو واضح من: prog, data, mkt, biz, mech, english, soft
+- account: يفتح حسابه أو يسجّل دخول
+- logout: تسجيل خروج
+- info: بيسأل سؤال أو بيسلّم. الإجابة كلها في say
+- clarify: مش قادر أحدد قصده خالص. سؤال واحد قصير في say
+قواعد: ممنوع ترد إنك مش فاهم لو فيه أي قراءة معقولة — استخدم info بإجابة مفيدة أو clarify بسؤال. say بيتقرأ بصوت: جملة أو جملتين بالمصري (٢٥ كلمة كتير)، ودود ومحدد، بدون قوائم أو روابط أو رموز. استخدم بيانات الموقع اللي تحت بس ومتخترعش فرصة أو كورس. لو سأل عن حاجة محددة، اذكر في say اسم فرصة أو كورس موجود فعلاً من اللي تحت.
+فرص متاحة: ${open||'مفيش'}
+كورسات: ${crs||'مفيش'}`;
+ const raw=(await ask(sys,[...hist,{role:'user',content:text}],600)).trim();
  let o=null;
  try{o=JSON.parse(raw.replace(/^```[a-zA-Z]*\s*/,'').replace(/```$/,'').trim())}catch(e){const m=raw.match(/\{[\s\S]*\}/);if(m)try{o=JSON.parse(m[0])}catch(e2){}}
  if(!o||typeof o!=='object'||Array.isArray(o))throw new HE(502,'aifail');
@@ -436,15 +431,21 @@ Courses: ${crs}`;
  const out={intent,say};
  if(intent==='nav'){if(!NAVP.includes(o.page)){out.intent=say?'info':'clarify'}else out.page=o.page}
  if(intent==='search'){
-  out.q=String(o.q||'').replace(/[\r\n]+/g,' ').trim().slice(0,60);
+  out.q=String(o.q||'').replace(/[\r\n]+/g,' ').trim().slice(0,40);
   out.scope=o.scope==='courses'?'courses':'internships';
   const t=String(o.track||'').toLowerCase().trim();
   if(TRACKS.includes(t))out.track=t;
-  if(!out.q){out.intent=say?'info':'clarify'}
+  if(out.q){const q=out.q.toLowerCase(),flat=x=>[[].concat(x.title||[]).join(' '),[].concat(x.org||[]).join(' '),[].concat(x.loc||[]).join(' ')].join(' ').toLowerCase();
+   const ok=out.scope==='courses'?items('course').some(c=>[].concat(c.n).join(' ').toLowerCase().includes(q)):opps.some(x=>flat(x).includes(q));
+   if(!ok)out.q=''}
+  if(!out.q&&!out.track){out.intent=say?'info':'clarify'}
  }
  if(out.intent==='clarify'&&!say)throw new HE(502,'aifail');
+ if(VOC.size>300)VOC.clear();
+ VOC.set(ck,out);
  return out},
 });
+const VOC=new Map();
 // ---------- community (v2 feature) ----------
 const COM={
  posts:db.prepare("SELECT p.id,p.uid,p.title,p.body,p.created,p.pin,u.name,u.photo,(SELECT count(*) FROM replies r WHERE r.pid=p.id) replies,(SELECT count(*) FROM plikes l WHERE l.pid=p.id) likes FROM posts p JOIN users u ON u.id=p.uid WHERE p.track=? ORDER BY p.pin DESC,p.id DESC LIMIT 60"),
