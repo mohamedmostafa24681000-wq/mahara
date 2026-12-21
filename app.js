@@ -967,7 +967,8 @@ function mhVoiceAct(c){
   if(P!==c.page)go(c.page+'.html',t);else speak(t);
  }
  else if(c.intent==='search'&&c.q){
-  const t=c.say||voiceMessage('بدور على «'+c.q+'».','Searching for “'+c.q+'”.');
+  let q=c.q;if(c.scope!=='courses'){try{if(!CAT.opps.some(o=>(T(o.title)+' '+orgN(o)).toLowerCase().includes(q.toLowerCase())))q=''}catch{}}
+  const t=c.say||voiceMessage('بدور على «'+(q||c.q)+'».','Searching for “'+(q||c.q)+'”.');
   if(c.scope==='courses')go('courses.html'+(c.track?'?t='+encodeURIComponent(c.track):''),t);
   else go('internships.html'+(c.q?'?'+new URLSearchParams({q:c.q}).toString():(c.track?'?t='+encodeURIComponent(c.track):'')),t);
  }
