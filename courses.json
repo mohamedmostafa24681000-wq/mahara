@@ -554,5 +554,77 @@
   "lv": "i",
   "h": 1,
   "note": "أُضيف تلقائيًا من كتالوج Microsoft Learn"
+ },
+ {
+  "t": "prog",
+  "p": "Microsoft Learn",
+  "n": "Build .NET applications with C#",
+  "u": "https://learn.microsoft.com/en-us/training/paths/build-dotnet-applications-csharp/",
+  "f": 1,
+  "pc": 0,
+  "l": "en",
+  "lv": "b",
+  "h": 3,
+  "note": "أُضيف تلقائيًا من كتالوج Microsoft Learn"
+ },
+ {
+  "t": "data",
+  "p": "Microsoft Learn",
+  "n": "Design and transform analytics data in Microsoft Fabric",
+  "u": "https://learn.microsoft.com/en-us/training/paths/design-transform-analytics-data/",
+  "f": 1,
+  "pc": 0,
+  "l": "en",
+  "lv": "i",
+  "h": 5,
+  "note": "أُضيف تلقائيًا من كتالوج Microsoft Learn"
+ },
+ {
+  "t": "prog",
+  "p": "Microsoft Learn",
+  "n": "Implement classes, properties, and methods",
+  "u": "https://learn.microsoft.com/en-us/training/paths/implement-classes-properties-and-methods/",
+  "f": 1,
+  "pc": 0,
+  "l": "en",
+  "lv": "b",
+  "h": 5,
+  "note": "أُضيف تلقائيًا من كتالوج Microsoft Learn"
+ },
+ {
+  "t": "data",
+  "p": "Microsoft Learn",
+  "n": "Ingest data with Microsoft Fabric",
+  "u": "https://learn.microsoft.com/en-us/training/paths/ingest-data-with-microsoft-fabric/",
+  "f": 1,
+  "pc": 0,
+  "l": "en",
+  "lv": "i",
+  "h": 4,
+  "note": "أُضيف تلقائيًا من كتالوج Microsoft Learn"
+ },
+ {
+  "t": "prog",
+  "p": "Microsoft Learn",
+  "n": "Perform code maintenance tasks using GitHub Copilot Agent",
+  "u": "https://learn.microsoft.com/en-us/training/paths/perform-code-maintenance-tasks-github-copilot-agent/",
+  "f": 1,
+  "pc": 0,
+  "l": "en",
+  "lv": "i",
+  "h": 8,
+  "note": "أُضيف تلقائيًا من كتالوج Microsoft Learn"
+ },
+ {
+  "t": "data",
+  "p": "Microsoft Learn",
+  "n": "Explore analytics data stores in Microsoft Fabric",
+  "u": "https://learn.microsoft.com/en-us/training/paths/explore-analytics-data-stores/",
+  "f": 1,
+  "pc": 0,
+  "l": "en",
+  "lv": "b",
+  "h": 5,
+  "note": "أُضيف تلقائيًا من كتالوج Microsoft Learn"
  }
 ]
