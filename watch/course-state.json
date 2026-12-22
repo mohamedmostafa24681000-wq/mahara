@@ -1,6 +1,46 @@
 {
  "runs": [
   {
+   "at": "2026-12-22T13:57:57.413Z",
+   "added": [
+    {
+     "t": "prog",
+     "n": "Develop agents and applications using agentic programming tools",
+     "u": "https://learn.microsoft.com/en-us/training/paths/create-embed-custom-code-agents/"
+    },
+    {
+     "t": "data",
+     "n": "Manage a Microsoft Fabric environment",
+     "u": "https://learn.microsoft.com/en-us/training/paths/manage-microsoft-fabric-environment/"
+    },
+    {
+     "t": "prog",
+     "n": "Manage the lifecycle of your projects on GitHub",
+     "u": "https://learn.microsoft.com/en-us/training/paths/manage-project-lifecycle-github/"
+    },
+    {
+     "t": "data",
+     "n": "Evaluate, publish, and manage agents in Microsoft Copilot Studio (Microsoft Copilot)",
+     "u": "https://learn.microsoft.com/en-us/training/paths/evaluate-publish-manage-agents-github-copilot-copilot-studio/"
+    },
+    {
+     "t": "prog",
+     "n": "Get started with Python programming: Part 3 - Design quality code with AI",
+     "u": "https://learn.microsoft.com/en-us/training/paths/get-started-with-python-design-quality-code-ai/"
+    },
+    {
+     "t": "data",
+     "n": "Integrate agents with enterprise systems in Microsoft Copilot Studio (Microsoft Copilot)",
+     "u": "https://learn.microsoft.com/en-us/training/paths/integrate-agents-enterprise-systems-github-copilot-copilot-studio/"
+    }
+   ],
+   "checked": 1,
+   "ok": 1,
+   "candidates": 33,
+   "verified": 6,
+   "errors": []
+  },
+  {
    "at": "2026-12-22T12:00:19.512Z",
    "added": [
     {
@@ -81,5 +121,5 @@
    "errors": []
   }
  ],
- "total": 56
+ "total": 62
 }

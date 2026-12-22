@@ -626,5 +626,77 @@
   "lv": "b",
   "h": 5,
   "note": "أُضيف تلقائيًا من كتالوج Microsoft Learn"
+ },
+ {
+  "t": "prog",
+  "p": "Microsoft Learn",
+  "n": "Develop agents and applications using agentic programming tools",
+  "u": "https://learn.microsoft.com/en-us/training/paths/create-embed-custom-code-agents/",
+  "f": 1,
+  "pc": 0,
+  "l": "en",
+  "lv": "i",
+  "h": 8,
+  "note": "أُضيف تلقائيًا من كتالوج Microsoft Learn"
+ },
+ {
+  "t": "data",
+  "p": "Microsoft Learn",
+  "n": "Manage a Microsoft Fabric environment",
+  "u": "https://learn.microsoft.com/en-us/training/paths/manage-microsoft-fabric-environment/",
+  "f": 1,
+  "pc": 0,
+  "l": "en",
+  "lv": "i",
+  "h": 3,
+  "note": "أُضيف تلقائيًا من كتالوج Microsoft Learn"
+ },
+ {
+  "t": "prog",
+  "p": "Microsoft Learn",
+  "n": "Manage the lifecycle of your projects on GitHub",
+  "u": "https://learn.microsoft.com/en-us/training/paths/manage-project-lifecycle-github/",
+  "f": 1,
+  "pc": 0,
+  "l": "en",
+  "lv": "i",
+  "h": 7,
+  "note": "أُضيف تلقائيًا من كتالوج Microsoft Learn"
+ },
+ {
+  "t": "data",
+  "p": "Microsoft Learn",
+  "n": "Evaluate, publish, and manage agents in Microsoft Copilot Studio (Microsoft Copilot)",
+  "u": "https://learn.microsoft.com/en-us/training/paths/evaluate-publish-manage-agents-github-copilot-copilot-studio/",
+  "f": 1,
+  "pc": 0,
+  "l": "en",
+  "lv": "i",
+  "h": 4,
+  "note": "أُضيف تلقائيًا من كتالوج Microsoft Learn"
+ },
+ {
+  "t": "prog",
+  "p": "Microsoft Learn",
+  "n": "Get started with Python programming: Part 3 - Design quality code with AI",
+  "u": "https://learn.microsoft.com/en-us/training/paths/get-started-with-python-design-quality-code-ai/",
+  "f": 1,
+  "pc": 0,
+  "l": "en",
+  "lv": "i",
+  "h": 5,
+  "note": "أُضيف تلقائيًا من كتالوج Microsoft Learn"
+ },
+ {
+  "t": "data",
+  "p": "Microsoft Learn",
+  "n": "Integrate agents with enterprise systems in Microsoft Copilot Studio (Microsoft Copilot)",
+  "u": "https://learn.microsoft.com/en-us/training/paths/integrate-agents-enterprise-systems-github-copilot-copilot-studio/",
+  "f": 1,
+  "pc": 0,
+  "l": "en",
+  "lv": "i",
+  "h": 3,
+  "note": "أُضيف تلقائيًا من كتالوج Microsoft Learn"
  }
 ]
