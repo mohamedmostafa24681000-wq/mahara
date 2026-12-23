@@ -770,5 +770,77 @@
   "lv": "i",
   "h": 7,
   "note": "أُضيف تلقائيًا من كتالوج Microsoft Learn"
+ },
+ {
+  "t": "data",
+  "p": "Microsoft Learn",
+  "n": "Implement a data warehouse with Microsoft Fabric",
+  "u": "https://learn.microsoft.com/en-us/training/paths/work-with-data-warehouses-using-microsoft-fabric/",
+  "f": 1,
+  "pc": 0,
+  "l": "en",
+  "lv": "b",
+  "h": 7,
+  "note": "أُضيف تلقائيًا من كتالوج Microsoft Learn"
+ },
+ {
+  "t": "prog",
+  "p": "Microsoft Learn",
+  "n": "Access local files asynchronously",
+  "u": "https://learn.microsoft.com/en-us/training/paths/access-local-files-asynchronously/",
+  "f": 1,
+  "pc": 0,
+  "l": "en",
+  "lv": "b",
+  "h": 4,
+  "note": "أُضيف تلقائيًا من كتالوج Microsoft Learn"
+ },
+ {
+  "t": "data",
+  "p": "Microsoft Learn",
+  "n": "Get started with Microsoft Fabric",
+  "u": "https://learn.microsoft.com/en-us/training/paths/get-started-fabric/",
+  "f": 1,
+  "pc": 0,
+  "l": "en",
+  "lv": "b",
+  "h": 8,
+  "note": "أُضيف تلقائيًا من كتالوج Microsoft Learn"
+ },
+ {
+  "t": "prog",
+  "p": "Microsoft Learn",
+  "n": "Implement delegates and events",
+  "u": "https://learn.microsoft.com/en-us/training/paths/delegates-events-exceptions/",
+  "f": 1,
+  "pc": 0,
+  "l": "en",
+  "lv": "b",
+  "h": 2,
+  "note": "أُضيف تلقائيًا من كتالوج Microsoft Learn"
+ },
+ {
+  "t": "data",
+  "p": "Microsoft Learn",
+  "n": "Implement a data science and machine learning solution for AI in Microsoft Fabric",
+  "u": "https://learn.microsoft.com/en-us/training/paths/implement-data-science-machine-learning-fabric/",
+  "f": 1,
+  "pc": 0,
+  "l": "en",
+  "lv": "b",
+  "h": 6,
+  "note": "أُضيف تلقائيًا من كتالوج Microsoft Learn"
+ },
+ {
+  "t": "prog",
+  "p": "Microsoft Learn",
+  "n": "Extend Microsoft Viva Connections",
+  "u": "https://learn.microsoft.com/en-us/training/paths/m365-extend-viva-connections/",
+  "f": 1,
+  "pc": 0,
+  "l": "en",
+  "lv": "b",
+  "h": 4,
+  "note": "أُضيف تلقائيًا من كتالوج Microsoft Learn"
  }
 ]

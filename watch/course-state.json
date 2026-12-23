@@ -1,6 +1,46 @@
 {
  "runs": [
   {
+   "at": "2026-12-23T13:45:17.301Z",
+   "added": [
+    {
+     "t": "data",
+     "n": "Implement a data warehouse with Microsoft Fabric",
+     "u": "https://learn.microsoft.com/en-us/training/paths/work-with-data-warehouses-using-microsoft-fabric/"
+    },
+    {
+     "t": "prog",
+     "n": "Access local files asynchronously",
+     "u": "https://learn.microsoft.com/en-us/training/paths/access-local-files-asynchronously/"
+    },
+    {
+     "t": "data",
+     "n": "Get started with Microsoft Fabric",
+     "u": "https://learn.microsoft.com/en-us/training/paths/get-started-fabric/"
+    },
+    {
+     "t": "prog",
+     "n": "Implement delegates and events",
+     "u": "https://learn.microsoft.com/en-us/training/paths/delegates-events-exceptions/"
+    },
+    {
+     "t": "data",
+     "n": "Implement a data science and machine learning solution for AI in Microsoft Fabric",
+     "u": "https://learn.microsoft.com/en-us/training/paths/implement-data-science-machine-learning-fabric/"
+    },
+    {
+     "t": "prog",
+     "n": "Extend Microsoft Viva Connections",
+     "u": "https://learn.microsoft.com/en-us/training/paths/m365-extend-viva-connections/"
+    }
+   ],
+   "checked": 1,
+   "ok": 1,
+   "candidates": 33,
+   "verified": 6,
+   "errors": []
+  },
+  {
    "at": "2026-12-23T11:46:51.528Z",
    "added": [
     {
@@ -161,5 +201,5 @@
    "errors": []
   }
  ],
- "total": 68
+ "total": 74
 }
