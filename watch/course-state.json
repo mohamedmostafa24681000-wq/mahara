@@ -1,6 +1,46 @@
 {
  "runs": [
   {
+   "at": "2026-12-23T11:46:51.528Z",
+   "added": [
+    {
+     "t": "prog",
+     "n": "Collaborate with others with Markdown and GitHub Pages",
+     "u": "https://learn.microsoft.com/en-us/training/paths/collaborate-markdown-github-pages/"
+    },
+    {
+     "t": "data",
+     "n": "Prepare AI-ready analytics data in Microsoft Fabric",
+     "u": "https://learn.microsoft.com/en-us/training/paths/prepare-ai-ready-analytics-data/"
+    },
+    {
+     "t": "prog",
+     "n": "Implement interfaces",
+     "u": "https://learn.microsoft.com/en-us/training/paths/implement-interfaces-new/"
+    },
+    {
+     "t": "data",
+     "n": "Secure and govern analytics data in Microsoft Fabric",
+     "u": "https://learn.microsoft.com/en-us/training/paths/secure-govern-analytics-data/"
+    },
+    {
+     "t": "prog",
+     "n": "Extend declarative agents for Microsoft 365 Copilot with API plugins using Visual Studio Code",
+     "u": "https://learn.microsoft.com/en-us/training/paths/copilot-microsoft-365-declarative-agents-api-plugins-visual-studio-code/"
+    },
+    {
+     "t": "data",
+     "n": "Implement a Lakehouse with Microsoft Fabric",
+     "u": "https://learn.microsoft.com/en-us/training/paths/implement-lakehouse-microsoft-fabric/"
+    }
+   ],
+   "checked": 1,
+   "ok": 1,
+   "candidates": 33,
+   "verified": 6,
+   "errors": []
+  },
+  {
    "at": "2026-12-22T13:57:57.413Z",
    "added": [
     {
@@ -121,5 +161,5 @@
    "errors": []
   }
  ],
- "total": 62
+ "total": 68
 }
