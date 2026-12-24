@@ -842,5 +842,41 @@
   "lv": "b",
   "h": 4,
   "note": "أُضيف تلقائيًا من كتالوج Microsoft Learn"
+ },
+ {
+  "t": "data",
+  "p": "Microsoft Learn",
+  "n": "Work smarter with Copilot in Microsoft Fabric",
+  "u": "https://learn.microsoft.com/en-us/training/paths/work-smarter-with-copilot-in-microsoft-fabric/",
+  "f": 1,
+  "pc": 0,
+  "l": "en",
+  "lv": "i",
+  "h": 4,
+  "note": "أُضيف تلقائيًا من كتالوج Microsoft Learn"
+ },
+ {
+  "t": "data",
+  "p": "Microsoft Learn",
+  "n": "Get started with Fabric IQ",
+  "u": "https://learn.microsoft.com/en-us/training/paths/get-started-fabric-iq/",
+  "f": 1,
+  "pc": 0,
+  "l": "en",
+  "lv": "b",
+  "h": 5,
+  "note": "أُضيف تلقائيًا من كتالوج Microsoft Learn"
+ },
+ {
+  "t": "data",
+  "p": "Microsoft Learn",
+  "n": "Build and ship data-driven apps using Fabric Apps",
+  "u": "https://learn.microsoft.com/en-us/training/paths/build-ship-data-driven-apps-fabric-apps/",
+  "f": 1,
+  "pc": 0,
+  "l": "en",
+  "lv": "i",
+  "h": 7,
+  "note": "أُضيف تلقائيًا من كتالوج Microsoft Learn"
  }
 ]
