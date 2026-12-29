@@ -130,8 +130,18 @@
    }
   }
 
-  // writes never go into the outbox for AI: those need a live model, not a queue
-  if(ai)return json({error:'offline'},503);
+  // AI calls are never queued: they need a live model, not an outbox. They still go to the
+  // network. Answering them from here without ever trying is what told a connected user the
+  // feature "needs internet" on every request (the Dec 2026 assistant bug). Only a request
+  // that really fails says so, and each kind of failure says which one it was.
+  if(ai){
+   try{return await orig(input,init)}
+   catch(e){
+    if(e&&e.name==='AbortError')return json({error:'timeout'},503);
+    if(!navigator.onLine)return json({error:'offline'},503);
+    return json({error:'net'},503);
+   }
+  }
 
   const op=uid();
   const send=async()=>{

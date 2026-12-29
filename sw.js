@@ -1,7 +1,7 @@
 'use strict';
 /* Shell cache. Pages and assets are kept so the site opens with no connection;
  * API reads and the outbox live in IndexedDB (offline.js), not here. */
-const V='mh-v36-20261220';
+const V='mh-v37-20261229';
 const PAGES=['/','/index.html','/journey.html','/advisor.html','/internships.html','/companies.html','/courses.html','/community.html',
  '/leaderboard.html','/challenge.html','/exam.html','/interview.html','/tutor.html','/account.html','/admin.html',
  '/auth.html','/legal.html','/offline.html'];
@@ -15,7 +15,8 @@ const STATIC_EXT=/\.(css|js|png|webp|svg|woff2?|json|webmanifest)$/;
 
 self.addEventListener('install',e=>{self.skipWaiting();e.waitUntil((async()=>{
  const c=await caches.open(V);
- await Promise.all([...PAGES,...BASE].map(u=>c.add(u).catch(()=>{})));
+ // reload, not the HTTP cache: a returning browser must install the files this deploy serves
+ await Promise.all([...PAGES,...BASE].map(u=>fetch(u,{cache:'reload'}).then(r=>{if(r&&r.ok)return c.put(u,r)}).catch(()=>{})));
  // the pages point at hashed bundles; cache the exact names this deploy serves
  try{const r=await fetch('/index.html',{cache:'no-cache'});const t=await r.text();
   const names=[...t.matchAll(/(?:href|src)="(\/(?:style|app)\.[0-9a-f]{10}\.(?:css|js))"/g)].map(m=>m[1]);
